@@ -73,7 +73,7 @@ describe("callStructured", () => {
 
   it("reports cost as null for an unpriced model", async () => {
     const logger = createRunLogger({ system: "smoke", runsDir });
-    const res = await callStructured({ model: createMockModel({ modelId: "gpt-5.4" }), schema: Output, prompt: "x", logger, caseId: "c" });
+    const res = await callStructured({ model: createMockModel({ modelId: "unpriced-model-x" }), schema: Output, prompt: "x", logger, caseId: "c" });
     expect(res.costUsd).toBeNull();
   });
 });

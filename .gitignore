@@ -4,9 +4,10 @@ node_modules/
 !.env.example
 
 # Eval runs: per-case outputs and step logs stay local; summaries are committed.
-runs/*
-!runs/**/summary.json
-!runs/**/summary.md
+# (Ignore files, not run folders: git can't re-include a file inside an ignored folder.)
+runs/*/*
+!runs/*/summary.json
+!runs/*/summary.md
 
 # Raw downloads are re-fetchable; chunks, embeddings and snapshots are committed.
 data/filings/raw/

@@ -1,0 +1,77 @@
+# Failure log
+
+Failures and pivots from real runs and evaluations, kept for the README failure analysis. Each entry: what was tried, what broke, the evidence (run ID or metric), and the pivot.
+
+Newest first.
+
+## 2026-12-02 · S0 re-run with Langfuse tracing (same model, prompt and data)
+
+Run `2026-12-02T22-50-47Z-s0-b23100`, all 30 cases, no failed cases, $0.26 total. All 30 traces and 222 metric scores reached Langfuse (session = run id). Summary: [runs/2026-12-02T22-50-47Z-s0-b23100/summary.md](../runs/2026-12-02T22-50-47Z-s0-b23100/summary.md).
+
+### Same input, different picks
+
+- **Tried:** S0 re-run unchanged, so the cases would be traced.
+- **Broke:** the picks changed a lot between the two runs. Mean pick overlap per case (Jaccard) is 0.42, and only 1 of 30 cases got the same picks. Headline rates moved less:
+
+  | Metric | First run | Re-run |
+  | --- | --- | --- |
+  | Profile-rule pass | 74.3% | 72.0% |
+  | Invalid tickers | 0.7% | 2.1% |
+  | Numeric accuracy | 47.5% | 50.4% |
+  | Gap flag | 91.7% | 100% |
+
+  The balanced weakness held in both runs (18/49, then 17/48). agg-10 was missed in the first run and flagged in the re-run; con-06 was falsely flagged both times.
+- **Evidence:** both runs' results.jsonl.
+- **Pivot:** report S0 as a range, not one number. Run-to-run variance is a design-doc metric, so the 10-case × 3 variance runs (Dec 8) cover every system, S0 included. The first run stays the baseline of record because it was run first.
+
+### More invented tickers
+
+- **Broke:** the re-run picked 3 tickers outside the frozen S&P 100: DOW (con-10), HON (bal-04) and NKE (bal-05). The first run picked only HON. All three are plausible former or near-members, which is exactly the closed-book failure.
+- **Evidence:** re-run, invalid-ticker rate 2.1% (3/143).
+- **Pivot:** none for S0. In S1–S3 the validator and `screenUniverse` keep picks inside the snapshot.
+
+## 2026-12-02 · S0 closed-book baseline (gpt-5.4-mini, low reasoning effort)
+
+Run `2026-12-02T22-26-31Z-s0-6e7a51`, all 30 cases, no failed cases, $0.26 total ($0.0088/case), mean 7.9 s/case. Summary: [runs/2026-12-02T22-26-31Z-s0-6e7a51/summary.md](../runs/2026-12-02T22-26-31Z-s0-6e7a51/summary.md).
+
+### Remembered numbers don't match the snapshot
+
+- **Tried:** S0 answers from the model's own knowledge, filling key metrics only when confident.
+- **Broke:** numeric-claim accuracy is 47.5% (173/364). Sector labels are right (137/143) but betas almost never match (6/152), and dividend yields match about half the time (29/62). The model quotes typical published betas (XOM 0.56–1.0, T 0.65–0.7 across cases), while the frozen Finnhub snapshot has XOM 0.23 and T 0.23.
+- **Evidence:** run above, `numericClaims` in results.jsonl.
+- **Pivot:** none for S0, which is the floor. This is the gap `getFundamentals` must close in S1–S3: every number has to come from the snapshot, not from memory.
+
+### Balanced picks fail the beta band
+
+- **Tried:** S0 picks "balanced-looking" large caps.
+- **Broke:** profile-rule pass rate is 74.3% overall, but only 18/49 on balanced cases (31 fails), against 3 fails each for conservative and aggressive. On Finnhub's betas, many familiar mid-risk names sit outside 0.8–1.2: MA, V, COST, ORCL and GOOGL in bal-02 and bal-04, and every pick in bal-09 and bal-10.
+- **Evidence:** run above, per-case table.
+- **Pivot:** none for S0. It shows why S1's code filter (`screenUniverse`) matters most for the balanced profile.
+
+### Gap judged from guessed betas
+
+- **Tried:** S0 estimates the holdings' weighted beta itself.
+- **Broke:** it missed agg-10, a mismatch (snapshot beta 0.71 against a ≥ 1.1 band), with the estimate "roughly 1.15". It also flagged con-06, which fits (0.79 against ≤ 0.9), as "slightly above 0.9". Gap-flag rate is 91.7% (11/12) and false flags 5.6% (1/18), both inside target, but the two errors come from the same guessed numbers.
+- **Evidence:** run above, `profileGap.explanation` for agg-10 and con-06.
+- **Pivot:** S1–S3 get `getExposure`, so the gap is computed in code and the model only explains it.
+
+### Invalid ticker from an outdated universe
+
+- **Tried:** closed-book ticker choice.
+- **Broke:** S0 picked HON in bal-10. Honeywell is not in the S&P 100 list frozen on 2026-11-25, so the invalid-ticker rate is 0.7% (1/144) against a 0% target.
+- **Evidence:** run above, bal-10.
+- **Pivot:** none for S0. Later systems choose only from `screenUniverse` results, and the validator rejects tickers outside the snapshot.
+
+### Citations are 0% valid by design
+
+- **Tried:** S0 has no filing index, so it is told to cite chunkId "unavailable" rather than invent IDs.
+- **Broke:** citation validity is 0% (0/144). This is expected, since no 10-K index exists yet (0 chunks).
+- **Evidence:** run above. The summary records "10-K chunks indexed: 0".
+- **Pivot:** the 10-K index comes in Increment 3. The S0 score is not re-run against it, because S0 never sees chunks.
+
+### Metric bug found on a 2-case trial: "Healthcare" vs "Health Care"
+
+- **Tried:** sector claims were compared as exact strings (lower-cased).
+- **Broke:** a 2-case trial run before the baseline scored "Healthcare" against the snapshot's "Health Care" as a wrong claim. That is a spelling difference, not a factual error.
+- **Evidence:** trial run on con-01 and bal-09 (deleted after the fix). Three of the four con-01 sector claims were marked wrong.
+- **Pivot:** sectors are now compared on letters only (`sameSector`, with a test), before the baseline ran. Numeric tolerances were fixed at the same time and are unchanged since: beta ±0.05, yield ±0.15 pp, growth ±1 pp, FCF ±5%.

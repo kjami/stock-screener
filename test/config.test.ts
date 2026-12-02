@@ -28,6 +28,15 @@ describe("loadConfig", () => {
     expect(loadConfig({ API_PROVIDER: "mock" }).models.generator).toBe("mock-generator");
   });
 
+  it("turns Langfuse on only with all three keys, a real provider and LANGFUSE_ENABLED not false", () => {
+    const lf = { LANGFUSE_PUBLIC_KEY: "pk-lf-x", LANGFUSE_SECRET_KEY: "sk-lf-x", LANGFUSE_BASE_URL: "https://cloud.langfuse.com" };
+    expect(loadConfig({ ...base, ...lf }).langfuse).toEqual({ publicKey: "pk-lf-x", secretKey: "sk-lf-x", baseUrl: "https://cloud.langfuse.com" });
+    expect(loadConfig(base).langfuse).toBeUndefined();
+    expect(loadConfig({ ...base, ...lf, LANGFUSE_ENABLED: "false" }).langfuse).toBeUndefined();
+    expect(loadConfig({ API_PROVIDER: "mock", ...lf }).langfuse).toBeUndefined();
+    expect(() => loadConfig({ ...base, LANGFUSE_PUBLIC_KEY: "pk-lf-x" })).toThrow(/LANGFUSE_SECRET_KEY and LANGFUSE_BASE_URL/);
+  });
+
   it("rejects an unknown provider with a readable message", () => {
     expect(() => loadConfig({ API_PROVIDER: "cohere", API_KEY: "x" })).toThrow(ConfigError);
   });

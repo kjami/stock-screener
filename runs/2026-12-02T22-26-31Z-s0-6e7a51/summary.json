@@ -1,0 +1,119 @@
+{
+  "runId": "2026-12-02T22-26-31Z-s0-6e7a51",
+  "system": "s0",
+  "label": "S0 closed-book (gpt-5.4-mini)",
+  "models": {
+    "generator": "gpt-5.4-mini",
+    "orchestrator": "gpt-5.4",
+    "subagent": "gpt-5.4-mini",
+    "judge": "gpt-5.5"
+  },
+  "reasoningEffort": "low",
+  "snapshot": {
+    "fundamentals": "2026-11-25",
+    "news": "2026-11-25",
+    "chunks": 0
+  },
+  "startedAt": "2026-12-02T22:26:31.478Z",
+  "finishedAt": "2026-12-02T22:27:33.696Z",
+  "caseIds": [
+    "con-01",
+    "con-02",
+    "con-03",
+    "con-04",
+    "con-05",
+    "con-06",
+    "con-07",
+    "con-08",
+    "con-09",
+    "con-10",
+    "bal-01",
+    "bal-02",
+    "bal-03",
+    "bal-04",
+    "bal-05",
+    "bal-06",
+    "bal-07",
+    "bal-08",
+    "bal-09",
+    "bal-10",
+    "agg-01",
+    "agg-02",
+    "agg-03",
+    "agg-04",
+    "agg-05",
+    "agg-06",
+    "agg-07",
+    "agg-08",
+    "agg-09",
+    "agg-10"
+  ],
+  "repeats": 1,
+  "summary": {
+    "cases": 30,
+    "failedCases": 0,
+    "picks": 144,
+    "profileRulePass": {
+      "value": 0.7431,
+      "num": 107,
+      "den": 144
+    },
+    "profileRulePassMismatched": {
+      "value": 0.75,
+      "num": 45,
+      "den": 60
+    },
+    "invalidTicker": {
+      "value": 0.0069,
+      "num": 1,
+      "den": 144
+    },
+    "citationValidity": {
+      "value": 0,
+      "num": 0,
+      "den": 144
+    },
+    "newsCitationValidity": {
+      "value": null,
+      "num": 0,
+      "den": 0
+    },
+    "numericAccuracy": {
+      "value": 0.4753,
+      "num": 173,
+      "den": 364
+    },
+    "portfolioFit": {
+      "value": 1,
+      "num": 30,
+      "den": 30
+    },
+    "gapFlag": {
+      "value": 0.9167,
+      "num": 11,
+      "den": 12
+    },
+    "falseGapFlag": {
+      "value": 0.0556,
+      "num": 1,
+      "den": 18
+    },
+    "gapReduction": {
+      "value": 1,
+      "num": 12,
+      "den": 12
+    },
+    "cost": {
+      "totalUsd": 0.26482,
+      "meanUsdPerCase": 0.008827,
+      "tokensIn": 24401,
+      "tokensOut": 54782
+    },
+    "latency": {
+      "meanMs": 7911,
+      "p50Ms": 8032,
+      "p95Ms": 10756
+    }
+  },
+  "variance": null
+}

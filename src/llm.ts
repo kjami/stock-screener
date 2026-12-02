@@ -7,7 +7,7 @@
  */
 import { generateText, Output, type LanguageModel } from "ai";
 import type { z } from "zod";
-import { costUsd } from "./config.ts";
+import { costUsd, type ReasoningEffort } from "./config.ts";
 import type { RunLogger } from "./log.ts";
 
 export interface StructuredCall<S extends z.ZodType> {
@@ -19,6 +19,17 @@ export interface StructuredCall<S extends z.ZodType> {
   caseId: string;
   actor?: string;
   temperature?: number;
+  /**
+   * Reasoning effort for reasoning models, sent as each provider's own option
+   * (OpenAI only for now). Note: gpt-5-family models accept `temperature`
+   * only at effort "none".
+   */
+  reasoningEffort?: ReasoningEffort;
+}
+
+/** Provider options for a reasoning effort; empty when unset. */
+export function reasoningOptions(effort: ReasoningEffort | undefined) {
+  return effort ? { openai: { reasoningEffort: effort } } : undefined;
 }
 
 export interface StructuredResult<T> {
@@ -32,7 +43,7 @@ const modelIdOf = (m: LanguageModel) => (typeof m === "string" ? m : m.modelId);
 
 export async function callStructured<S extends z.ZodType>(call: StructuredCall<S>): Promise<StructuredResult<z.infer<S>>> {
   const name = modelIdOf(call.model);
-  const input = { system: call.system, prompt: call.prompt };
+  const input = { system: call.system, prompt: call.prompt, ...(call.reasoningEffort ? { reasoningEffort: call.reasoningEffort } : {}) };
   const t0 = performance.now();
   try {
     const result = await generateText({
@@ -40,6 +51,9 @@ export async function callStructured<S extends z.ZodType>(call: StructuredCall<S
       system: call.system,
       prompt: call.prompt,
       temperature: call.temperature,
+      providerOptions: reasoningOptions(call.reasoningEffort),
+      // Only reaches Langfuse when tracing is on (src/observability.ts); otherwise inert.
+      telemetry: { functionId: call.actor ?? "llm" },
       output: Output.object({ schema: call.schema }),
     });
     const ms = Math.round(performance.now() - t0);

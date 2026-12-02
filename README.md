@@ -24,12 +24,17 @@ cp .env.example .env   # then set API_PROVIDER and API_KEY
 | `pnpm typecheck` | TypeScript check |
 | `pnpm smoke` | One structured call through the configured provider, logged to `runs/` |
 | `API_PROVIDER=mock pnpm smoke` | Same, with no key |
+| `pnpm eval --system s0` | Run a system on all 30 test cases and score it; writes `runs/<runId>/` |
+| `pnpm eval --system s0 --cases con-01,bal-07` | Run selected cases only |
+| `pnpm eval --system s0 --subset variance --repeat 3` | Run the 10-case variance subset 3 times |
 
 ## Configuration
 
 All settings are in `.env`; see [.env.example](.env.example).
 
+- **Reasoning effort:** `REASONING_EFFORT` (`none`…`high`) for gpt-5-family models; temperature only applies at `none`.
 - **Model provider:** `API_PROVIDER` is `openai`, `anthropic`, `google`, `openai-compatible` (needs `API_BASE_URL`) or `mock`. Each role (generator, orchestrator, sub-agent, judge) has a default model that `MODEL_<ROLE>` overrides.
+- **Observability:** set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL` to trace runs in [Langfuse](https://langfuse.com). Each eval case becomes one trace named `<system>/<caseId>`, and each eval run becomes one Langfuse session named after its run id. Every model call is nested under its trace with tokens, latency and cost, and the case's code metrics are attached as scores (`profile_rule_pass`, `portfolio_fit`, `gap_flag_correct`, …). `LANGFUSE_ENABLED=false` turns tracing off; mock runs and tests are never traced. The local `runs/` files remain the source of truth for results.
 - **Data mode:** `DATA_MODE` is `snapshot` (dated JSON under `data/snapshot/`) or `live`. Evals always use the snapshot.
 
 ## Layout
@@ -40,9 +45,14 @@ src/
   providers.ts     config → AI SDK model (the only file that imports provider packages)
   llm.ts           one structured LLM call, logged
   log.ts           JSONL step logger → runs/<runId>/steps.jsonl
+  observability.ts Langfuse tracing (OpenTelemetry), no-op without keys
   schemas/         Zod contracts: InvestorInput, Output, citations
-  data/sources.ts  FundamentalsSource / NewsSource interfaces (snapshot | live)
+  data/            universe, Finnhub client, fundamentals + news sources (snapshot | live)
+  rules/           profile rules, exposure and portfolio-fit maths
+  eval/            test set, references, code metrics, eval runner
+  systems/         S0–S3 behind one System interface; shared prompt
   testing/         mock model
-scripts/smoke.ts
+scripts/           smoke, eval, snapshot and test-set tools
+docs/failure-log.md  run and eval failures and pivots
 test/
 ```

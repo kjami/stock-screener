@@ -39,11 +39,21 @@ export const DEFAULT_EMBEDDING_MODELS: Record<(typeof EMBEDDING_PROVIDERS)[numbe
 };
 
 /**
- * USD per 1M tokens. Fill these in from each provider's pricing page before
- * reporting costs. A model missing here reports its cost as unknown (null),
- * never as $0, so cost comparisons can't be silently wrong.
+ * USD per 1M tokens, standard tier, uncached input. A model missing here
+ * reports its cost as unknown (null), never as $0, so cost comparisons can't
+ * be silently wrong.
+ *
+ * OpenAI: https://developers.openai.com/api/docs/pricing, read 2026-12-02
+ * (gpt-5.5 and gpt-5.4 at the <272K-context rate).
  */
 export const PRICES_PER_MTOK: Record<string, { input: number; output: number }> = {
+  "gpt-5.5": { input: 5, output: 30 },
+  "gpt-5.4": { input: 2.5, output: 15 },
+  "gpt-5.4-mini": { input: 0.75, output: 4.5 },
+  "gpt-5.4-nano": { input: 0.2, output: 1.25 },
+  "gpt-5-mini": { input: 0.25, output: 2 },
+  "gpt-5-nano": { input: 0.05, output: 0.4 },
+  "text-embedding-3-small": { input: 0.02, output: 0 },
   "mock-generator": { input: 0, output: 0 },
   "mock-orchestrator": { input: 0, output: 0 },
   "mock-subagent": { input: 0, output: 0 },
@@ -60,6 +70,10 @@ export function costUsd(modelId: string, inputTokens: number, outputTokens: numb
 // ---------------------------------------------------------------- data modes
 
 export const DataMode = z.enum(["snapshot", "live"]);
+
+/** Reasoning effort for reasoning models (OpenAI gpt-5 family). Unset = the provider's default. */
+export const ReasoningEffort = z.enum(["none", "minimal", "low", "medium", "high"]);
+export type ReasoningEffort = z.infer<typeof ReasoningEffort>;
 export type DataMode = z.infer<typeof DataMode>;
 
 // ---------------------------------------------------------------- env schema
@@ -81,6 +95,8 @@ const EnvSchema = z.object({
   MODEL_SUBAGENT: opt(z.string()),
   MODEL_JUDGE: opt(z.string()),
 
+  REASONING_EFFORT: optLower(ReasoningEffort),
+
   EMBEDDING_PROVIDER: optLower(ProviderName),
   EMBEDDING_API_KEY: opt(z.string()),
   EMBEDDING_MODEL: opt(z.string()),
@@ -91,6 +107,12 @@ const EnvSchema = z.object({
   SNAPSHOT_DATE: opt(IsoDate),
   FUNDAMENTALS_API_KEY: opt(z.string()),
   NEWS_API_KEY: opt(z.string()),
+
+  LANGFUSE_PUBLIC_KEY: opt(z.string()),
+  LANGFUSE_SECRET_KEY: opt(z.string()),
+  LANGFUSE_BASE_URL: opt(z.url()),
+  /** Set to "false" to switch tracing off while keeping the keys. */
+  LANGFUSE_ENABLED: z.preprocess((v) => lower(blank(v)) ?? "true", z.enum(["true", "false"])),
 
   MAX_STEPS: z.preprocess((v) => blank(v) ?? "15", z.coerce.number().int().positive()),
   MAX_TOKENS_PER_CASE: z.preprocess((v) => blank(v) ?? "200000", z.coerce.number().int().positive()),
@@ -103,6 +125,7 @@ export interface Config {
   apiKey: string | undefined;
   baseUrl: string | undefined;
   models: Record<Role, string>;
+  reasoningEffort: ReasoningEffort | undefined;
   embedding: { provider: ProviderName; apiKey: string | undefined; baseUrl: string | undefined; model: string };
   data: {
     fundamentalsMode: DataMode;
@@ -112,6 +135,8 @@ export interface Config {
     newsApiKey: string | undefined;
   };
   caps: { maxSteps: number; maxTokensPerCase: number };
+  /** Langfuse tracing; undefined when switched off, keys are missing, or the provider is mock. */
+  langfuse: { publicKey: string; secretKey: string; baseUrl: string } | undefined;
 }
 
 export class ConfigError extends Error {
@@ -142,7 +167,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   const defaults = e.API_PROVIDER === "openai-compatible" ? undefined : DEFAULT_MODELS[e.API_PROVIDER];
   const models = {} as Record<Role, string>;
   for (const role of ROLES) {
-    const id = overrides[role] ?? defaults?.[role];
+    // Mock always uses its own model ids, so a mock run can never be priced as a real model.
+    const id = e.API_PROVIDER === "mock" ? defaults?.[role] : (overrides[role] ?? defaults?.[role]);
     if (!id) problems.push(`MODEL_${role.toUpperCase()} is required when API_PROVIDER=openai-compatible`);
     models[role] = id ?? "";
   }
@@ -160,6 +186,16 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     if (embProvider !== "mock" && !embKey) problems.push("EMBEDDING_API_KEY is required (or use the main provider's key)");
   }
 
+  const lfKeys = [e.LANGFUSE_PUBLIC_KEY, e.LANGFUSE_SECRET_KEY, e.LANGFUSE_BASE_URL];
+  if (e.LANGFUSE_ENABLED === "true" && lfKeys.some(Boolean) && !lfKeys.every(Boolean)) {
+    problems.push("Langfuse needs all of LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_BASE_URL (or LANGFUSE_ENABLED=false)");
+  }
+  // Mock runs are never traced: they are tests, not system behaviour.
+  const langfuse =
+    e.LANGFUSE_ENABLED === "true" && e.API_PROVIDER !== "mock" && e.LANGFUSE_PUBLIC_KEY && e.LANGFUSE_SECRET_KEY && e.LANGFUSE_BASE_URL
+      ? { publicKey: e.LANGFUSE_PUBLIC_KEY, secretKey: e.LANGFUSE_SECRET_KEY, baseUrl: e.LANGFUSE_BASE_URL }
+      : undefined;
+
   if (problems.length) {
     throw new ConfigError(`Invalid configuration in .env:\n${problems.map((p) => `  ${p}`).join("\n")}\nSee .env.example.`);
   }
@@ -169,6 +205,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     apiKey: e.API_KEY,
     baseUrl: e.API_BASE_URL,
     models,
+    reasoningEffort: e.REASONING_EFFORT,
     embedding: { provider: embProvider, apiKey: embKey, baseUrl: embIsMain ? e.API_BASE_URL : undefined, model: embModel ?? "" },
     data: {
       fundamentalsMode: e.FUNDAMENTALS_MODE ?? e.DATA_MODE,
@@ -178,6 +215,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       newsApiKey: e.NEWS_API_KEY,
     },
     caps: { maxSteps: e.MAX_STEPS, maxTokensPerCase: e.MAX_TOKENS_PER_CASE },
+    langfuse,
   };
 }
 

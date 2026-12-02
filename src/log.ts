@@ -28,6 +28,16 @@ export interface StepRecord {
   ts: string;
 }
 
+/** Running totals for one case, kept in memory so the eval runner needs no re-read of the log. */
+export interface CaseTotals {
+  llmCalls: number;
+  toolCalls: number;
+  errors: number;
+  tokens: { input: number; output: number };
+  /** Null when any call's model has no price entry. */
+  costUsd: number | null;
+}
+
 export type StepInput = Omit<StepRecord, "runId" | "system" | "ts" | "step"> & { step?: number };
 
 export interface RunLogger {
@@ -36,7 +46,11 @@ export interface RunLogger {
   readonly path: string;
   /** Appends one step. `step` auto-increments per case when omitted. */
   log(entry: StepInput): StepRecord;
+  /** Totals of everything logged for a case so far. */
+  totals(caseId: string): CaseTotals;
 }
+
+const emptyTotals = (): CaseTotals => ({ llmCalls: 0, toolCalls: 0, errors: 0, tokens: { input: 0, output: 0 }, costUsd: 0 });
 
 /** Sortable, readable run id: 2026-11-25T21-52-03Z-s0-1a2b3c */
 export function newRunId(system: SystemId, now = new Date()): string {
@@ -50,6 +64,7 @@ export function createRunLogger(opts: { system: SystemId; runId?: string; runsDi
   mkdirSync(dir, { recursive: true });
   const path = join(dir, "steps.jsonl");
   const nextStep = new Map<string, number>();
+  const totals = new Map<string, CaseTotals>();
 
   return {
     runId,
@@ -60,7 +75,24 @@ export function createRunLogger(opts: { system: SystemId; runId?: string; runsDi
       nextStep.set(entry.caseId, step + 1);
       const record: StepRecord = { runId, system: opts.system, ...entry, step, ts: new Date().toISOString() };
       appendFileSync(path, JSON.stringify(record) + "\n");
+
+      const t = totals.get(entry.caseId) ?? emptyTotals();
+      if (entry.kind === "llm") t.llmCalls++;
+      else t.toolCalls++;
+      if (entry.error) t.errors++;
+      if (entry.tokens) {
+        t.tokens.input += entry.tokens.input;
+        t.tokens.output += entry.tokens.output;
+      }
+      if (entry.kind === "llm" && !entry.error) {
+        t.costUsd = t.costUsd === null || entry.costUsd == null ? null : t.costUsd + entry.costUsd;
+      }
+      totals.set(entry.caseId, t);
       return record;
+    },
+    totals(caseId) {
+      const t = totals.get(caseId) ?? emptyTotals();
+      return { ...t, tokens: { ...t.tokens } };
     },
   };
 }
