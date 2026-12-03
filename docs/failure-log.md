@@ -4,6 +4,33 @@ Failures and pivots from real runs and evaluations, kept for the README failure 
 
 Newest first.
 
+## 2026-12-03 · First Recall@5 run (dense-only)
+
+Run `2026-12-03T04-24-00Z-retrieval-9d0cbd`, 30 reviewed questions frozen in commit fd3793a before the run. Summary: [runs/2026-12-03T04-24-00Z-retrieval-9d0cbd/summary.md](../runs/2026-12-03T04-24-00Z-retrieval-9d0cbd/summary.md).
+
+### Recall@5 below target
+
+- **Tried:** dense-only search (text-embedding-3-small, cosine), scoped to one company, top 5, no section filter, as the design doc starts.
+- **Broke:** results on both backends:
+
+  | Metric | Local | Pinecone | Target |
+  | --- | --- | --- | --- |
+  | Recall@5 | 76.7% (23/30) | 76.7% (23/30), same ranking | ≥ 0.8 |
+  | Recall@1 | 53.3% | 53.3% | – |
+  | MRR@5 | 0.65 | 0.65 | – |
+  | Coverage@5 | 68.1% (32/47) | 68.1% (32/47) | – |
+  | p50 latency | 263 ms | 343 ms | – |
+
+  Misses: r05, r08, r18, r20, r27, r28, r29. Four of them (r08 USB net interest margin, r18 AWS infrastructure investment, r20 Hess production, r27 GS AWM revenues) are exact-term questions where dense search preferred overview or table chunks over the chunk naming the term.
+- **Evidence:** cases.jsonl of the run (local only).
+- **Pivot:** the design doc's own trigger ("hybrid search or reranking is added only if retrieval evaluation shows misses") is met; next is hybrid lexical + dense retrieval, scored on the same frozen labels.
+
+### Label gaps found after the run
+
+- **Broke:** for r28 (PLTR) the top hit, PLTR-1A-0131 ("Many of our contracts, including our government contracts, contain termination for convenience provisions"), answers the question but is not labelled. The drafting keyword search returned 52 candidates and only the first few were read. r05 (XOM) has a similar borderline case: XOM-7-0022, on the Upstream development pipeline.
+- **Evidence:** run above, r28 and r05 rank 1.
+- **Pivot:** the frozen labels stay as they are for this run's number. Any label correction is a separate, disclosed change, decided by the author, and every later run is reported against both label versions.
+
 ## 2026-12-02 · 10-K ingestion (Increment 3)
 
 Corpus: latest 10-K filed on or before 2026-11-25 for all 100 universe tickers → 10,566 chunks (Items 1A + 7), embedded with text-embedding-3-small (3.39M tokens, $0.068). The same vectors are in Pinecone index `cohort`. Final extraction methods: 178 sections by "Item" heading, 15 by title fallback, 7 from the annual-report exhibit. See `data/filings/manifest.json`.

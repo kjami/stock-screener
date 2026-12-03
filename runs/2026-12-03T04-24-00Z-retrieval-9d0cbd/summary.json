@@ -1,0 +1,84 @@
+{
+  "runId": "2026-12-03T04-24-00Z-retrieval-9d0cbd",
+  "k": 5,
+  "embedding": {
+    "model": "text-embedding-3-small",
+    "dimensions": 1536
+  },
+  "corpus": {
+    "asOf": "2026-11-25",
+    "chunker": {
+      "targetTokens": 500,
+      "maxTokens": 700
+    }
+  },
+  "labelsStatus": "reviewed",
+  "summaries": [
+    {
+      "backend": "local",
+      "k": 5,
+      "recallAtK": {
+        "value": 0.7667,
+        "num": 23,
+        "den": 30
+      },
+      "recallAt1": {
+        "value": 0.5333,
+        "num": 16,
+        "den": 30
+      },
+      "mrrAtK": 0.65,
+      "coverageAtK": {
+        "value": 0.6809,
+        "num": 32,
+        "den": 47
+      },
+      "latency": {
+        "p50Ms": 263,
+        "p95Ms": 764
+      },
+      "misses": [
+        "r05",
+        "r08",
+        "r18",
+        "r20",
+        "r27",
+        "r28",
+        "r29"
+      ]
+    },
+    {
+      "backend": "pinecone",
+      "k": 5,
+      "recallAtK": {
+        "value": 0.7667,
+        "num": 23,
+        "den": 30
+      },
+      "recallAt1": {
+        "value": 0.5333,
+        "num": 16,
+        "den": 30
+      },
+      "mrrAtK": 0.65,
+      "coverageAtK": {
+        "value": 0.6809,
+        "num": 32,
+        "den": 47
+      },
+      "latency": {
+        "p50Ms": 343,
+        "p95Ms": 738
+      },
+      "misses": [
+        "r05",
+        "r08",
+        "r18",
+        "r20",
+        "r27",
+        "r28",
+        "r29"
+      ]
+    }
+  ]
+}
