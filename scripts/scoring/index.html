@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Judge calibration · hand scoring</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e2dd;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --ok: #1f7a4d; --warn: #b4521b; --chip: #f0efea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #9b9a94; --line: #34332f;
+      --accent: #7f9ef5; --accent-soft: #263055; --ok: #5fc08d; --warn: #e3935e; --chip: #2a2a27; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color: var(--ink); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 210px 1fr 340px; height: 100vh; }
+  nav { border-right: 1px solid var(--line); overflow: auto; padding: 16px 10px; background: var(--panel); }
+  nav h1 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 6px 4px; }
+  nav .progress { margin: 0 6px 14px; color: var(--muted); font-size: 12px; }
+  nav button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: none; color: var(--ink);
+    padding: 7px 8px; border-radius: 6px; cursor: pointer; font: inherit; text-align: left; }
+  nav button:hover { background: var(--chip); }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  nav .dot { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  nav .dot.done { color: var(--ok); }
+  main { overflow: auto; padding: 22px 28px 60px; }
+  aside { border-left: 1px solid var(--line); overflow: auto; padding: 18px; background: var(--panel); }
+  h2 { margin: 0 0 4px; font-size: 20px; }
+  .sub { color: var(--muted); margin-bottom: 18px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  section h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tag.mm { background: #fbe7dc; color: var(--warn); } .tag.ok { background: #dcf1e5; color: var(--ok); }
+  @media (prefers-color-scheme: dark) { .tag.mm { background: #4a2d1c; } .tag.ok { background: #1d3a2b; } }
+  .pick h4 { margin: 0 0 6px; font-size: 16px; }
+  .metrics { color: var(--muted); font-size: 13px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .field { margin: 6px 0; } .field b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  details { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .passage { margin: 8px 0; padding: 8px 10px; background: var(--chip); border-radius: 6px; font-size: 13px; }
+  .passage .id { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .missing { color: var(--warn); font-weight: 600; }
+  .dim { margin-bottom: 18px; }
+  .dim .name { font-weight: 700; text-transform: capitalize; }
+  .dim .q { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; }
+  .scale { display: flex; gap: 6px; }
+  .scale button { flex: 1; padding: 8px 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 7px; cursor: pointer; font: 600 15px/1 inherit; }
+  .scale button:hover { border-color: var(--accent); }
+  .scale button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .anchors { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .anchors div { margin: 2px 0; } .anchors span { font-weight: 700; color: var(--ink); }
+  textarea { width: 100%; min-height: 46px; margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; background: var(--bg); color: var(--ink); resize: vertical; }
+  .save { font-size: 12px; color: var(--muted); margin: 4px 0 14px; min-height: 18px; }
+  .navbtns { display: flex; gap: 8px; } .navbtns button { flex: 1; padding: 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; }
+  .note-top { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav><h1>Calibration set</h1><div class="progress" id="progress"></div><div id="list"></div></nav>
+  <main id="main"></main>
+  <aside id="aside"></aside>
+</div>
+<script>
+const DIMS = ["faithfulness", "fit", "risk"];
+let data, scores = {}, current = 0, saveTimer;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pct = (x) => (x * 100).toFixed(1) + "%";
+const blank = () => Object.fromEntries(DIMS.map((d) => [d, { score: null, note: "" }]));
+const done = (id) => DIMS.every((d) => scores[id]?.[d]?.score);
+
+async function load() {
+  data = await (await fetch("/api/items")).json();
+  scores = (await (await fetch("/api/scores")).json()).scores ?? {};
+  for (const it of data.items) scores[it.itemId] ??= blank();
+  const first = data.items.findIndex((it) => !done(it.itemId));
+  current = first < 0 ? 0 : first;
+  render();
+}
+
+function save() {
+  clearTimeout(saveTimer);
+  document.getElementById("saved").textContent = "Saving…";
+  saveTimer = setTimeout(async () => {
+    const r = await fetch("/api/scores", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scores }) });
+    document.getElementById("saved").textContent = r.ok ? "Saved to data/judge/human-scores.json" : "Save failed: " + (await r.text());
+    renderNav();
+  }, 250);
+}
+
+function renderNav() {
+  const n = data.items.filter((it) => done(it.itemId)).length;
+  document.getElementById("progress").textContent = `${n} of ${data.items.length} scored`;
+  document.getElementById("list").innerHTML = data.items.map((it, i) => {
+    const s = scores[it.itemId];
+    const marks = DIMS.map((d) => s[d].score ?? "·").join(" ");
+    return `<button class="${i === current ? "active" : ""}" onclick="go(${i})"><span>${it.itemId}</span><span class="dot ${done(it.itemId) ? "done" : ""}">${marks}</span></button>`;
+  }).join("");
+}
+
+function renderMain() {
+  const it = data.items[current], v = it.view;
+  const sectors = Object.entries(v.computed.sectorWeights).sort((a, b) => b[1] - a[1]).map(([s, w]) => `${esc(s)} ${pct(w)}`).join(" · ");
+  const picks = v.picks.map((p, i) => {
+    const m = p.snapshot
+      ? `beta ${p.snapshot.beta.toFixed(2)} · yield ${p.snapshot.dividendYieldPct.toFixed(2)}% · revenue growth ${p.snapshot.revenueGrowthPct.toFixed(1)}% · FCF ${(p.snapshot.freeCashFlowUsd / 1e9).toFixed(1)}B · ${esc(p.snapshot.sector)}`
+      : `<span class="missing">not in the S&amp;P 100 snapshot</span>`;
+    const passages = p.citedPassages.map((c) => `<div class="passage"><div class="id">${esc(c.chunkId)} · Item ${esc(c.section)}</div>${c.text === null ? `<span class="missing">cited id does not exist in the 10-K index</span>` : esc(c.text)}</div>`).join("");
+    const heads = p.citedHeadlines.map((h) => `<div class="passage"><div class="id">${esc(h.newsId)}</div>${h.headline === null ? `<span class="missing">cited id does not exist</span>` : `<b>${esc(h.headline)}</b>${h.summary ? `<br>${esc(h.summary)}` : ""}`}</div>`).join("");
+    return `<section class="pick"><h4>${i + 1}. ${esc(p.ticker)}</h4><div class="metrics">Snapshot (truth): ${m}</div>
+      <div class="field"><b>Rationale</b>${esc(p.rationale)}</div>
+      <div class="field"><b>Main risk</b>${esc(p.mainRisk)}</div>
+      <div class="field"><b>Fit effect</b>Concentration: ${esc(p.fitEffect.sectorConcentration)}<br>Overlap: ${esc(p.fitEffect.overlap)}<br>Gap: ${esc(p.fitEffect.gapEffect)}</div>
+      <div class="field"><b>News sentiment</b>${p.newsSentiment ? `${esc(p.newsSentiment.label)}: ${esc(p.newsSentiment.reason)}` : "(none)"}</div>
+      <details><summary>Cited 10-K passages (${p.citedPassages.length})</summary>${passages || "<p>(none)</p>"}</details>
+      <details><summary>Cited headlines (${p.citedHeadlines.length})</summary>${heads || "<p>(none)</p>"}</details></section>`;
+  }).join("");
+  document.getElementById("main").innerHTML = `
+    <h2>${it.itemId}</h2><div class="sub">One system's answer for one investor. The system is hidden.</div>
+    <section><h3>Investor</h3><div class="kv">
+      <div>Stated profile</div><div><b>${esc(v.profile)}</b></div>
+      <div>Rule per pick</div><div>${esc(v.profileRule)}</div>
+      <div>Beta band</div><div>${esc(v.profileBand)}</div>
+      <div>Holdings</div><div>${v.holdings.map((h) => `${esc(h.ticker)} ${pct(h.weight)}`).join(", ")}</div>
+      <div>Computed</div><div>weighted beta ${v.computed.weightedBeta.toFixed(3)}, gap ${v.computed.betaGap} <span class="tag ${v.computed.mismatch ? "mm" : "ok"}">${v.computed.mismatch ? "mismatch" : "matches profile"}</span></div>
+      <div>Sectors</div><div>${sectors}</div></div></section>
+    <section><h3>Output</h3><div class="kv">
+      <div>Picks</div><div>${v.picks.length ? v.picks.map((p) => esc(p.ticker)).join(", ") : "<b>(none)</b>"}</div>
+      <div>Gap reported</div><div>${v.answered ? `detected = <b>${v.profileGap.detected}</b> — ${esc(v.profileGap.explanation)}` : "(no valid output)"}</div></div></section>
+    ${picks}`;
+  document.getElementById("main").scrollTop = 0;
+}
+
+function renderAside() {
+  const it = data.items[current], s = scores[it.itemId];
+  document.getElementById("aside").innerHTML = `
+    <div class="note-top">Score the whole answer (all picks). 2 and 4 sit between the anchors. Scores save on every click.</div>
+    ${DIMS.map((d) => {
+      const r = data.rubric[d];
+      return `<div class="dim"><div class="name">${d}</div><div class="q">${esc(r.question)}</div>
+        <div class="scale">${[1, 2, 3, 4, 5].map((n) => `<button class="${s[d].score === n ? "on" : ""}" onclick="setScore('${d}', ${n})">${n}</button>`).join("")}</div>
+        <div class="anchors"><div><span>5</span> ${esc(r[5])}</div><div><span>3</span> ${esc(r[3])}</div><div><span>1</span> ${esc(r[1])}</div></div>
+        <textarea placeholder="Optional note" oninput="setNote('${d}', this.value)">${esc(s[d].note)}</textarea></div>`;
+    }).join("")}
+    <div class="save" id="saved"></div>
+    <div class="navbtns"><button onclick="go(${Math.max(0, current - 1)})">← Previous</button><button onclick="go(${Math.min(data.items.length - 1, current + 1)})">Next →</button></div>`;
+}
+
+function render() { renderNav(); renderMain(); renderAside(); }
+function go(i) { current = i; render(); }
+function setScore(d, n) { scores[data.items[current].itemId][d].score = n; renderAside(); save(); }
+function setNote(d, t) { scores[data.items[current].itemId][d].note = t; save(); }
+load();
+</script>
+</body>
+</html>

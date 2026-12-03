@@ -23,7 +23,11 @@
     "testset:retrieval": "tsx scripts/draft-retrieval-labels.ts",
     "eval:retrieval": "tsx scripts/eval-retrieval.ts",
     "rescore": "tsx scripts/rescore.ts",
-    "eval:sentiment": "tsx scripts/eval-sentiment.ts"
+    "eval:sentiment": "tsx scripts/eval-sentiment.ts",
+    "judge:sample": "tsx scripts/judge-sample.ts",
+    "judge": "tsx scripts/judge.ts",
+    "judge:score": "tsx scripts/score-server.ts",
+    "judge:calibrate": "tsx scripts/judge-calibrate.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.108",

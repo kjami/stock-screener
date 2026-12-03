@@ -8,6 +8,8 @@ node_modules/
 runs/*/*
 !runs/*/summary.json
 !runs/*/summary.md
+!runs/*/judge.json
+!runs/*/judge.md
 
 # Raw downloads and vectors are rebuilt by `pnpm ingest` (vectors also live in Pinecone);
 # chunk text, the filings manifest and data snapshots are committed.
