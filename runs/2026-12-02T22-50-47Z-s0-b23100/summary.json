@@ -12,7 +12,7 @@
   "snapshot": {
     "fundamentals": "2026-11-25",
     "news": "2026-11-25",
-    "chunks": 0
+    "chunks": 10566
   },
   "startedAt": "2026-12-02T22:50:47.054Z",
   "finishedAt": "2026-12-02T22:51:48.238Z",
@@ -79,9 +79,9 @@
       "den": 0
     },
     "numericAccuracy": {
-      "value": 0.504,
+      "value": 0.5067,
       "num": 188,
-      "den": 373
+      "den": 371
     },
     "portfolioFit": {
       "value": 1,
@@ -115,5 +115,11 @@
       "p95Ms": 10906
     }
   },
-  "variance": null
+  "variance": null,
+  "rescored": [
+    {
+      "at": "2026-12-03T04:59:48.098Z",
+      "reason": "numeric-claim extractor: skip ranges (0.8-1.2), form names (10-K) and 'inside/within'; 10-K chunk index now present"
+    }
+  ]
 }

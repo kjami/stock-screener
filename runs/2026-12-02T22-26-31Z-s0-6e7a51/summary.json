@@ -12,7 +12,7 @@
   "snapshot": {
     "fundamentals": "2026-11-25",
     "news": "2026-11-25",
-    "chunks": 0
+    "chunks": 10566
   },
   "startedAt": "2026-12-02T22:26:31.478Z",
   "finishedAt": "2026-12-02T22:27:33.696Z",
@@ -115,5 +115,11 @@
       "p95Ms": 10756
     }
   },
-  "variance": null
+  "variance": null,
+  "rescored": [
+    {
+      "at": "2026-12-03T04:59:48.070Z",
+      "reason": "numeric-claim extractor: skip ranges (0.8-1.2), form names (10-K) and 'inside/within'; 10-K chunk index now present"
+    }
+  ]
 }

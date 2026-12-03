@@ -4,6 +4,7 @@
  */
 import type { Config } from "../config.ts";
 import type { DataSources } from "../data/index.ts";
+import type { FilingIndex } from "../filings/search.ts";
 import type { RunLogger, SystemId } from "../log.ts";
 import type { InvestorInput, Output } from "../schemas/index.ts";
 
@@ -12,10 +13,12 @@ export interface RunContext {
   logger: RunLogger;
   config: Config;
   data: DataSources;
+  /** 10-K search; systems that need it create one from config when absent. */
+  filings?: FilingIndex;
 }
 
 export interface System {
-  id: Exclude<SystemId, "judge" | "smoke">;
+  id: Exclude<SystemId, "judge" | "smoke" | "retrieval" | "sentiment">;
   /** One line for reports, e.g. "S0 closed-book (gpt-5.4-mini)". */
   label: string;
   /**

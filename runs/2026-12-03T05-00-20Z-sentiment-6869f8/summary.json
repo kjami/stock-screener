@@ -1,0 +1,72 @@
+{
+  "runId": "2026-12-03T05-00-20Z-sentiment-6869f8",
+  "role": "generator",
+  "model": "gpt-5.4-mini",
+  "reasoningEffort": "low",
+  "accuracy": {
+    "value": 0.8,
+    "num": 24,
+    "den": 30
+  },
+  "confusion": {
+    "positive": {
+      "positive": 8,
+      "neutral": 1,
+      "negative": 0
+    },
+    "neutral": {
+      "positive": 2,
+      "neutral": 12,
+      "negative": 2
+    },
+    "negative": {
+      "positive": 0,
+      "neutral": 1,
+      "negative": 4
+    }
+  },
+  "disagreements": [
+    {
+      "newsId": "NEE-144122570",
+      "ticker": "NEE",
+      "gold": "positive",
+      "predicted": "neutral",
+      "headline": "NextEra Energy (NEE) Stock Looks Fairly Valued On Merger Probe Closure"
+    },
+    {
+      "newsId": "AMZN-144128888",
+      "ticker": "AMZN",
+      "gold": "negative",
+      "predicted": "neutral",
+      "headline": "Musk's Plan To Put 1 Million AI Satellites In Orbit Gets US Approval. Amazon Questions Whether It Can Be Done."
+    },
+    {
+      "newsId": "DUK-144127110",
+      "ticker": "DUK",
+      "gold": "neutral",
+      "predicted": "negative",
+      "headline": "Duke Energy gears up for Thanksgiving week storms, urges Carolinas customers to prepare for potential outages"
+    },
+    {
+      "newsId": "SO-144124778",
+      "ticker": "SO",
+      "gold": "neutral",
+      "predicted": "positive",
+      "headline": "Raised Outlook Might Change The Case For Investing In Southern Stock (SO)"
+    },
+    {
+      "newsId": "LIN-143872157",
+      "ticker": "LIN",
+      "gold": "neutral",
+      "predicted": "negative",
+      "headline": "Linde: An Exceptional Business With Too Little Room For Error"
+    },
+    {
+      "newsId": "AAPL-144126902",
+      "ticker": "AAPL",
+      "gold": "neutral",
+      "predicted": "positive",
+      "headline": "How Qualcomm’s CMO is reshaping his team for its post-Apple era"
+    }
+  ]
+}

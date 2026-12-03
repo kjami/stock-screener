@@ -13,6 +13,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Config } from "../config.ts";
 import type { DataSources } from "../data/index.ts";
+import type { FilingIndex } from "../filings/search.ts";
 import { createRunLogger, type RunLogger } from "../log.ts";
 import { NOOP_TRACER, type TraceScore, type Tracer } from "../observability.ts";
 import { Output } from "../schemas/index.ts";
@@ -44,6 +45,8 @@ export interface RunReport {
   label: string;
   models: Config["models"];
   reasoningEffort: string | null;
+  /** 10-K search used, when the system searched filings. */
+  retrieval: { backend: string; mode: string } | null;
   snapshot: { fundamentals: string; news: string; chunks: number };
   startedAt: string;
   finishedAt: string;
@@ -58,6 +61,8 @@ export interface RunOptions {
   cases: TestCase[];
   config: Config;
   data: DataSources;
+  /** Shared 10-K search for systems that use it (one index, cached per company, for the whole run). */
+  filings?: FilingIndex;
   refs: References;
   repeats?: number;
   concurrency?: number;
@@ -103,7 +108,7 @@ export async function runEval(opts: RunOptions): Promise<{ report: RunReport; re
       },
       async (): Promise<{ output: Output | null; error: string | null }> => {
         try {
-          const raw = await opts.system.run(tc.input, { caseId, logger, config: opts.config, data: opts.data });
+          const raw = await opts.system.run(tc.input, { caseId, logger, config: opts.config, data: opts.data, ...(opts.filings ? { filings: opts.filings } : {}) });
           const parsed = Output.safeParse(raw);
           if (parsed.success) return { output: parsed.data, error: null };
           return { output: null, error: `schema: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` };
@@ -142,6 +147,7 @@ export async function runEval(opts: RunOptions): Promise<{ report: RunReport; re
     label: opts.system.label,
     models: opts.config.models,
     reasoningEffort: opts.config.reasoningEffort ?? null,
+    retrieval: opts.filings ? { backend: opts.filings.backend, mode: opts.filings.mode } : null,
     snapshot: { fundamentals: opts.refs.fundamentalsAsOf, news: opts.refs.newsAsOf, chunks: opts.refs.chunks.size },
     startedAt,
     finishedAt: new Date().toISOString(),
@@ -174,6 +180,8 @@ export function traceScores(s: CaseScore): TraceScore[] {
   if (s.gap.reduced !== null) add("gap_reduced", s.gap.reduced ? 1 : 0, `beta gap ${s.gap.gapBefore} → ${s.gap.gapAfter ?? "n/a"}`);
   return out;
 }
+
+export const varianceRowsFor = (results: CaseResult[]): VarianceRow[] => varianceRows(results);
 
 function varianceRows(results: CaseResult[]): VarianceRow[] {
   const byCase = new Map<string, CaseResult[]>();
@@ -214,7 +222,7 @@ export function renderSummary(report: RunReport, results: CaseResult[]): string 
     `# ${report.label}: ${report.runId}`,
     "",
     `Models: generator ${report.models.generator}, orchestrator ${report.models.orchestrator}, subagent ${report.models.subagent} · reasoning effort ${report.reasoningEffort ?? "default"}`,
-    `Data: fundamentals ${report.snapshot.fundamentals}, news ${report.snapshot.news}, 10-K chunks indexed: ${report.snapshot.chunks}`,
+    `Data: fundamentals ${report.snapshot.fundamentals}, news ${report.snapshot.news}, 10-K chunks indexed: ${report.snapshot.chunks}${report.retrieval ? ` · 10-K search: ${report.retrieval.backend}/${report.retrieval.mode}` : ""}`,
     `Cases: ${report.caseIds.length} × ${report.repeats} repeat(s) = ${s.cases} runs · failed (error or invalid JSON): ${s.failedCases} · picks: ${s.picks}`,
     "",
     "| Metric | Result | Target |",

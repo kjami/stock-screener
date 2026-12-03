@@ -21,7 +21,9 @@
     "ingest": "tsx scripts/ingest.ts",
     "filings": "tsx scripts/search.ts",
     "testset:retrieval": "tsx scripts/draft-retrieval-labels.ts",
-    "eval:retrieval": "tsx scripts/eval-retrieval.ts"
+    "eval:retrieval": "tsx scripts/eval-retrieval.ts",
+    "rescore": "tsx scripts/rescore.ts",
+    "eval:sentiment": "tsx scripts/eval-sentiment.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.108",

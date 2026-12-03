@@ -61,7 +61,9 @@ export function numberMatches(field: NumericField, claimed: number, actual: numb
 export function extractRationaleClaims(text: string): { field: NumericField; value: number }[] {
   const out: { field: NumericField; value: number; at: number }[] = [];
   const num = String.raw`(-?\d+(?:\.\d+)?)`;
-  const comparator = /(≤|≥|<|>|=<|>=|below|under|above|over|at least|at most|less than|more than|greater than|between|threshold|limit|cap|band|range|rule|target|max|min)/i;
+  const comparator = /(≤|≥|<|>|=<|>=|below|under|above|over|at least|at most|less than|more than|greater than|between|inside|within|outside|threshold|limit|cap|band|range|rule|target|max|min)/i;
+  /** What follows the number: a range ("0.8-1.2"), a form name ("10-K", "10-Q") or a "%" that isn't a claim. */
+  const notAClaim = /^\s*(?:[-–]\s*\d|-?\s*[kq]\b)/i;
 
   const after: [NumericField, RegExp][] = [
     ["beta", new RegExp(String.raw`\bbeta\b([^0-9\n.;]{0,20})${num}`, "gi")],
@@ -73,6 +75,7 @@ export function extractRationaleClaims(text: string): { field: NumericField; val
     for (const m of text.matchAll(re)) {
       // "revenue growth with a yield of 2%": the number belongs to the nearer metric.
       if (comparator.test(m[1]!) || otherMetric.test(m[1]!)) continue;
+      if (notAClaim.test(text.slice(m.index + m[0].length))) continue;
       out.push({ field, value: Number(m[2]), at: m.index });
     }
   }

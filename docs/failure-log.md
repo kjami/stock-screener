@@ -4,6 +4,47 @@ Failures and pivots from real runs and evaluations, kept for the README failure 
 
 Newest first.
 
+## 2026-12-03 · S1 workflow (tools + one LLM call, gpt-5.4-mini)
+
+Run `2026-12-03T04-56-43Z-s1-ad9fa5`, all 30 cases, no failed cases, $0.73 total ($0.024/case), mean 13.6 s/case, ~19k input tokens/case, hybrid 10-K search (local). Summary: [runs/2026-12-03T04-56-43Z-s1-ad9fa5/summary.md](../runs/2026-12-03T04-56-43Z-s1-ad9fa5/summary.md).
+
+**S0 vs S1** (all runs re-scored with the fixed numeric-claim extractor):
+
+| Metric | S0 run 1 | S0 run 2 | S1 | Target |
+| --- | --- | --- | --- | --- |
+| Profile-rule pass | 74.3% | 72.0% | 100% (147/147) | ≥ 90% |
+| Invalid tickers | 0.7% | 2.1% | 0% | 0% |
+| 10-K citation validity | 0% | 0% | 100% (457/457) | 100% |
+| News citation validity | n/a | n/a | 98.7% (466/472) | 100% |
+| Numeric-claim accuracy | 47.5% | 50.7% | 100% (742/742) | ≥ 95% |
+| Portfolio fit | 100% | 100% | 100% | ≥ 90% |
+| Gap flag / false flags | 91.7% / 5.6% | 100% / 5.6% | 100% / 0% | ≥ 90% / ≤ 10% |
+| Gap reduction | 100% | 100% | 100% | ≥ 80% |
+| Cost per case | $0.009 | $0.009 | $0.024 | reported |
+
+### Cross-stock news citations
+
+- **Tried:** each shortlisted stock's headlines are listed under that stock with their newsIds.
+- **Broke:** 6 of 472 news citations (1.3%) point to a headline listed under another shortlisted stock, with the ticker prefix rewritten. In con-02, con-06, con-07 and con-10, ConocoPhillips' `COP-144086953` was cited as `CVX-144086953` or `XOM-144086953`; in agg-03, AbbVie headlines were cited as LLY. The model mixes up headlines between stocks in the same sector that sit near each other in the prompt.
+- **Evidence:** run above, `newsCitations` with problem "headline not in news snapshot". In the step log, each id appears in the prompt under the other ticker.
+- **Pivot:** none for S1, since this is a measured failure. A validator that drops citations outside the stock's own list would hide it, so it stays in the metric. S2/S3 get headlines per tool call (one ticker at a time), which should make it rarer; compare there.
+
+### Numeric-claim extractor false positives (metric bug)
+
+- **Tried:** extract beta / yield / growth numbers stated in rationales and compare them to the snapshot.
+- **Broke:** 3 false "wrong number" findings in S1: "beta inside 0.8-1.2" (PANW, SBUX) was read as a claim of beta 0.8, and "beta, with the 10-K emphasizing…" (AMZN) was read as beta 10.
+- **Evidence:** S1 run, numericClaims for bal-03, bal-06 and agg-09 (99.6% before the fix).
+- **Pivot:** the extractor now skips ranges ("0.8-1.2"), form names ("10-K") and "inside/within", with tests. All runs were re-scored from their saved outputs with `pnpm rescore` (no model calls). S1 moves 99.6% → 100%, S0 run 2 moves 50.4% → 50.7%, and S0 run 1 is unchanged.
+
+### Low pick diversity across cases
+
+- **Observation:** S1 picked 44 distinct stocks over 147 picks. AMT appears 13 times, and CVX and VZ 7 times each. The fixed shortlist rule ranks the same few names first for similar portfolios (least-held sector first, then the profile's tie-breaker).
+- **Pivot:** none; not a metric failure. It's worth noting in the write-up: S1's quality comes from code doing the screening, which also makes it repetitive. S2/S3 choose for themselves.
+
+## 2026-12-03 · Sentiment accuracy (gpt-5.4-mini)
+
+Run `2026-12-03T05-00-20Z-sentiment-6869f8`: **80.0% (24/30)**, exactly the ≥ 80% target. All 6 disagreements are one step from neutral (no positive ↔ negative flips). The model reads storm prep (DUK) and a cautious "too little room for error" piece (LIN) as negative where the hand label is neutral, and a merger-probe closure (NEE) as neutral where the hand label is positive. Measured per headline with the same instruction the systems get; S1–S3's generator model is the same, so this number covers S0–S2 and S3 needs a separate run with `--role subagent` if its sub-agent model differs.
+
 ## 2026-12-03 · Hybrid retrieval (BM25 + dense, Reciprocal Rank Fusion)
 
 Run `2026-12-03T04-39-19Z-retrieval-255c86`, same frozen labels. Summary: [runs/2026-12-03T04-39-19Z-retrieval-255c86/summary.md](../runs/2026-12-03T04-39-19Z-retrieval-255c86/summary.md).
@@ -111,7 +152,7 @@ Run `2026-12-02T22-50-47Z-s0-b23100`, all 30 cases, no failed cases, $0.26 total
   | --- | --- | --- |
   | Profile-rule pass | 74.3% | 72.0% |
   | Invalid tickers | 0.7% | 2.1% |
-  | Numeric accuracy | 47.5% | 50.4% |
+  | Numeric accuracy | 47.5% | 50.4% (50.7% after the 2026-12-03 extractor fix) |
   | Gap flag | 91.7% | 100% |
 
   The balanced weakness held in both runs (18/49, then 17/48). agg-10 was missed in the first run and flagged in the re-run; con-06 was falsely flagged both times.

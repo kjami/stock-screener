@@ -1,0 +1,129 @@
+{
+  "runId": "2026-12-03T04-56-43Z-s1-ad9fa5",
+  "system": "s1",
+  "label": "S1 workflow (gpt-5.4-mini)",
+  "models": {
+    "generator": "gpt-5.4-mini",
+    "orchestrator": "gpt-5.4",
+    "subagent": "gpt-5.4-mini",
+    "judge": "gpt-5.5"
+  },
+  "reasoningEffort": "low",
+  "retrieval": {
+    "backend": "local",
+    "mode": "hybrid"
+  },
+  "snapshot": {
+    "fundamentals": "2026-11-25",
+    "news": "2026-11-25",
+    "chunks": 10566
+  },
+  "startedAt": "2026-12-03T04:56:43.437Z",
+  "finishedAt": "2026-12-03T04:58:30.931Z",
+  "caseIds": [
+    "con-01",
+    "con-02",
+    "con-03",
+    "con-04",
+    "con-05",
+    "con-06",
+    "con-07",
+    "con-08",
+    "con-09",
+    "con-10",
+    "bal-01",
+    "bal-02",
+    "bal-03",
+    "bal-04",
+    "bal-05",
+    "bal-06",
+    "bal-07",
+    "bal-08",
+    "bal-09",
+    "bal-10",
+    "agg-01",
+    "agg-02",
+    "agg-03",
+    "agg-04",
+    "agg-05",
+    "agg-06",
+    "agg-07",
+    "agg-08",
+    "agg-09",
+    "agg-10"
+  ],
+  "repeats": 1,
+  "summary": {
+    "cases": 30,
+    "failedCases": 0,
+    "picks": 147,
+    "profileRulePass": {
+      "value": 1,
+      "num": 147,
+      "den": 147
+    },
+    "profileRulePassMismatched": {
+      "value": 1,
+      "num": 59,
+      "den": 59
+    },
+    "invalidTicker": {
+      "value": 0,
+      "num": 0,
+      "den": 147
+    },
+    "citationValidity": {
+      "value": 1,
+      "num": 457,
+      "den": 457
+    },
+    "newsCitationValidity": {
+      "value": 0.9873,
+      "num": 466,
+      "den": 472
+    },
+    "numericAccuracy": {
+      "value": 1,
+      "num": 738,
+      "den": 738
+    },
+    "portfolioFit": {
+      "value": 1,
+      "num": 30,
+      "den": 30
+    },
+    "gapFlag": {
+      "value": 1,
+      "num": 12,
+      "den": 12
+    },
+    "falseGapFlag": {
+      "value": 0,
+      "num": 0,
+      "den": 18
+    },
+    "gapReduction": {
+      "value": 1,
+      "num": 12,
+      "den": 12
+    },
+    "cost": {
+      "totalUsd": 0.725017,
+      "meanUsdPerCase": 0.024167,
+      "tokensIn": 567683,
+      "tokensOut": 66501
+    },
+    "latency": {
+      "meanMs": 13630,
+      "p50Ms": 13619,
+      "p95Ms": 15126
+    }
+  },
+  "variance": null,
+  "rescored": [
+    {
+      "at": "2026-12-03T04:59:48.106Z",
+      "reason": "numeric-claim extractor: skip ranges (0.8-1.2), form names (10-K) and 'inside/within'; 10-K chunk index now present"
+    }
+  ]
+}

@@ -58,6 +58,24 @@ export const NOOP_TRACER: Tracer = {
 
 let active: Tracer | undefined;
 
+/**
+ * Runs `fn` as a Langfuse "tool" span under the current trace, when tracing
+ * is on; otherwise just runs it. For tools that code calls directly (S1).
+ */
+export async function traceTool<T>(name: string, input: unknown, fn: () => Promise<T>): Promise<T> {
+  if (!active?.enabled) return fn();
+  return startActiveObservation(
+    name,
+    async (span) => {
+      span.update({ input });
+      const output = await fn();
+      span.update({ output });
+      return output;
+    },
+    { asType: "tool" },
+  );
+}
+
 /** Sets up tracing once per process; later calls return the same tracer. */
 export function initTracing(config: Config): Tracer {
   if (active) return active;
