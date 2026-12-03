@@ -4,11 +4,57 @@ Failures and pivots from real runs and evaluations, kept for the README failure 
 
 Newest first.
 
+## 2026-12-03 · S2 single ReAct agent (gpt-5.4-mini, all five tools)
+
+Run `2026-12-03T05-12-11Z-s2-71856f`, all 30 cases, no crashes, $1.29 total ($0.043/case), mean 26.8 s/case (p95 38.5 s). The agent took a median of 5 model steps (max 8, cap 15) and 18 tool calls per case. Summary: [runs/2026-12-03T05-12-11Z-s2-71856f/summary.md](../runs/2026-12-03T05-12-11Z-s2-71856f/summary.md).
+
+**S0 vs S1 vs S2** (all re-scored with the same metric code):
+
+| Metric | S0 (run 1 / run 2) | S1 workflow | S2 agent | Target |
+| --- | --- | --- | --- | --- |
+| Profile-rule pass | 74.3% / 72.0% | 100% (147/147) | 100% (137/137) | ≥ 90% |
+| Invalid tickers | 0.7% / 2.1% | 0% | 0% | 0% |
+| 10-K citation validity | 0% | 100% (457/457) | 100% (365/365) | 100% |
+| News citation validity | n/a | 98.7% (466/472) | 99.4% (328/330) | 100% |
+| Numeric-claim accuracy | 48.1% / 51.2% | 100% | 99.9% (694/695) | ≥ 95% |
+| Portfolio fit | 100% | 100% | 96.7% (29/30) | ≥ 90% |
+| Gap flag / false flags | 91.7% / 100%, 5.6% false | 100% / 0% | 100% / 0% | ≥ 90% / ≤ 10% |
+| Gap reduction | 100% | 100% | 91.7% (11/12) | ≥ 80% |
+| Distinct picks | – | 44 of 147 | 54 of 137 | – |
+| Cost per case | $0.009 | $0.024 | $0.043 | reported |
+| Mean latency | 7.9 s | 13.6 s | 26.8 s | reported |
+
+With no code guardrails, the agent stayed inside the rules on its own in 29 of 30 cases. It costs 1.8× S1 and takes 2× as long.
+
+### Agent refuses to recommend when the gap can't be fully closed
+
+- **Tried:** the agent plans its own screening and checks.
+- **Broke:** agg-07 (aggressive profile, all calm dividend stocks, weighted beta 0.24 against a ≥ 1.1 band) returned no picks. The agent tested three 5-stock combinations with getExposure. All three passed the fit check and cut the beta gap from 0.86 to 0.24–0.49. It then concluded that "even the strongest possible 5-pick combination cannot lift the portfolio to 1.1… no qualifying recommendations can be made". The task asks the picks to move beta toward the band, not to close the gap.
+- **Evidence:** run above. agg-07 scores fit FAIL and gap reduction FAIL (the empty-answer rule); its step log holds the three passing getExposure checks.
+- **Pivot:** none during the evaluation; it's a measured agent failure (over-strict reading of the goal). If prompts are revised before the final runs, the shared TASK could say outright that partial gap reduction is the goal. That change applies to every system and would mean re-running all of them.
+
+### News citations: fewer errors, a new kind
+
+- **Broke:** 2 of 330 news citations are invalid. In con-09, Lockheed's `LMT-144124767` was cited as `ABBV-144124767` (the cross-stock mix-up S1 showed). In bal-09, `JPM-144084084` exists nowhere; it's a garbled copy of the real `JPM-144128084`.
+- **Evidence:** run above; both tickers' getNews results are in the step log.
+- **Pivot:** none. The rate is lower than S1's (0.6% vs 1.3%), consistent with S2 fetching news one ticker at a time.
+
+### Filing figure vs snapshot figure
+
+- **Broke:** S2's only numeric miss: NFLX "16% revenue growth". The 10-K's fiscal-year figure is about 16%; the snapshot holds Finnhub's trailing-twelve-month 14.65%. The claim is grounded in the filing, not invented, but the metric is defined against the snapshot, so it counts as a miss.
+- **Evidence:** run above, agg-02.
+- **Pivot:** none; the metric definition stays fixed. Noted for the judge's faithfulness check, which looks at the cited text.
+
+### Extractor false positive: "S&P 100"
+
+- **Broke:** "lowest-beta S&P 100 names" was read as a claim that beta = 100 (MO in con-10, COST in bal-10).
+- **Pivot:** the extractor skips numbers preceded by "S&P", with a test. All runs were re-scored. S2 moves 99.6% → 99.9%, and S0 runs 1 and 2 move to 48.1% and 51.2%.
+
 ## 2026-12-03 · S1 workflow (tools + one LLM call, gpt-5.4-mini)
 
 Run `2026-12-03T04-56-43Z-s1-ad9fa5`, all 30 cases, no failed cases, $0.73 total ($0.024/case), mean 13.6 s/case, ~19k input tokens/case, hybrid 10-K search (local). Summary: [runs/2026-12-03T04-56-43Z-s1-ad9fa5/summary.md](../runs/2026-12-03T04-56-43Z-s1-ad9fa5/summary.md).
 
-**S0 vs S1** (all runs re-scored with the fixed numeric-claim extractor):
+**S0 vs S1** (as of this entry; superseded by the S0/S1/S2 table above after the 2026-12-03 "S&P 100" re-score):
 
 | Metric | S0 run 1 | S0 run 2 | S1 | Target |
 | --- | --- | --- | --- | --- |

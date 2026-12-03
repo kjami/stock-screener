@@ -104,6 +104,7 @@ describe("extractRationaleClaims", () => {
     expect(extractRationaleClaims("Fits the balanced profile with beta inside 0.8-1.2.")).toEqual([]);
     expect(extractRationaleClaims("Qualifies on revenue growth and beta, with the 10-K emphasizing AI investment.")).toEqual([]);
     expect(extractRationaleClaims("A beta of 0.8 – 1.0 range")).toEqual([]);
+    expect(extractRationaleClaims("One of the lowest-beta S&P 100 names in the snapshot.")).toEqual([]);
   });
 });
 

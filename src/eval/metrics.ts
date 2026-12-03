@@ -76,6 +76,8 @@ export function extractRationaleClaims(text: string): { field: NumericField; val
       // "revenue growth with a yield of 2%": the number belongs to the nearer metric.
       if (comparator.test(m[1]!) || otherMetric.test(m[1]!)) continue;
       if (notAClaim.test(text.slice(m.index + m[0].length))) continue;
+      // "lowest-beta S&P 100 names": the number is the index name, not a claim.
+      if (/s\s*&\s*p\s*$/i.test(m[1]!)) continue;
       out.push({ field, value: Number(m[2]), at: m.index });
     }
   }

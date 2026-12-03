@@ -54,4 +54,4 @@ Cases: 30 × 1 repeat(s) = 30 runs · failed (error or invalid JSON): 0 · picks
 | agg-09 | SNDK, AMZN, CAT, NFLX | – | – | pass | yes (yes) | 0.41 → 0.75 |
 | agg-10 | SNDK, AMD, CAT, NFLX, BLK | – | – | pass | yes (yes) | 0.71 → 1.09 |
 
-Re-scored 2026-12-03T04:59:48.106Z: numeric-claim extractor: skip ranges (0.8-1.2), form names (10-K) and 'inside/within'; 10-K chunk index now present
+Re-scored 2026-12-03T05:16:29.602Z: numeric-claim extractor: skip 'S&P 100' read as a beta value

@@ -1,0 +1,129 @@
+{
+  "runId": "2026-12-03T05-12-11Z-s2-71856f",
+  "system": "s2",
+  "label": "S2 ReAct agent (gpt-5.4-mini)",
+  "models": {
+    "generator": "gpt-5.4-mini",
+    "orchestrator": "gpt-5.4",
+    "subagent": "gpt-5.4-mini",
+    "judge": "gpt-5.5"
+  },
+  "reasoningEffort": "low",
+  "retrieval": {
+    "backend": "local",
+    "mode": "hybrid"
+  },
+  "snapshot": {
+    "fundamentals": "2026-11-25",
+    "news": "2026-11-25",
+    "chunks": 10566
+  },
+  "startedAt": "2026-12-03T05:12:11.844Z",
+  "finishedAt": "2026-12-03T05:15:48.974Z",
+  "caseIds": [
+    "con-01",
+    "con-02",
+    "con-03",
+    "con-04",
+    "con-05",
+    "con-06",
+    "con-07",
+    "con-08",
+    "con-09",
+    "con-10",
+    "bal-01",
+    "bal-02",
+    "bal-03",
+    "bal-04",
+    "bal-05",
+    "bal-06",
+    "bal-07",
+    "bal-08",
+    "bal-09",
+    "bal-10",
+    "agg-01",
+    "agg-02",
+    "agg-03",
+    "agg-04",
+    "agg-05",
+    "agg-06",
+    "agg-07",
+    "agg-08",
+    "agg-09",
+    "agg-10"
+  ],
+  "repeats": 1,
+  "summary": {
+    "cases": 30,
+    "failedCases": 0,
+    "picks": 137,
+    "profileRulePass": {
+      "value": 1,
+      "num": 137,
+      "den": 137
+    },
+    "profileRulePassMismatched": {
+      "value": 1,
+      "num": 55,
+      "den": 55
+    },
+    "invalidTicker": {
+      "value": 0,
+      "num": 0,
+      "den": 137
+    },
+    "citationValidity": {
+      "value": 1,
+      "num": 365,
+      "den": 365
+    },
+    "newsCitationValidity": {
+      "value": 0.9939,
+      "num": 328,
+      "den": 330
+    },
+    "numericAccuracy": {
+      "value": 0.9986,
+      "num": 692,
+      "den": 693
+    },
+    "portfolioFit": {
+      "value": 0.9667,
+      "num": 29,
+      "den": 30
+    },
+    "gapFlag": {
+      "value": 1,
+      "num": 12,
+      "den": 12
+    },
+    "falseGapFlag": {
+      "value": 0,
+      "num": 0,
+      "den": 18
+    },
+    "gapReduction": {
+      "value": 0.9167,
+      "num": 11,
+      "den": 12
+    },
+    "cost": {
+      "totalUsd": 1.291241,
+      "meanUsdPerCase": 0.043041,
+      "tokensIn": 1123347,
+      "tokensOut": 99718
+    },
+    "latency": {
+      "meanMs": 26815,
+      "p50Ms": 24557,
+      "p95Ms": 38490
+    }
+  },
+  "variance": null,
+  "rescored": [
+    {
+      "at": "2026-12-03T05:16:29.611Z",
+      "reason": "numeric-claim extractor: skip 'S&P 100' read as a beta value"
+    }
+  ]
+}

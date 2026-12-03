@@ -11,7 +11,7 @@ Cases: 30 × 1 repeat(s) = 30 runs · failed (error or invalid JSON): 0 · picks
 | Invalid-ticker rate | 0.7% (1/144) | 0% |
 | Citation validity (10-K) | 0.0% (0/144) | 100% |
 | News citation validity | n/a (0 items) | 100% |
-| Numeric-claim accuracy | 47.5% (173/364) | ≥ 95% |
+| Numeric-claim accuracy | 48.1% (173/360) | ≥ 95% |
 | Portfolio-fit pass rate | 100.0% (30/30) | ≥ 90% |
 | Gap-flag rate (mismatched) | 91.7% (11/12) | ≥ 90% |
 | False gap flags (matched) | 5.6% (1/18) | ≤ 10% |
@@ -54,4 +54,4 @@ Cases: 30 × 1 repeat(s) = 30 runs · failed (error or invalid JSON): 0 · picks
 | agg-08 | NVDA, META, AMZN, CAT, BAC | – | – | pass | yes (yes) | 0.84 → 1.03 |
 | agg-09 | NVDA, AMZN, META, NFLX, TSLA | – | – | pass | yes (yes) | 0.41 → 0.73 |
 
-Re-scored 2026-12-03T04:59:48.070Z: numeric-claim extractor: skip ranges (0.8-1.2), form names (10-K) and 'inside/within'; 10-K chunk index now present
+Re-scored 2026-12-03T05:16:29.583Z: numeric-claim extractor: skip 'S&P 100' read as a beta value

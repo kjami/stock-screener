@@ -24,7 +24,7 @@ cp .env.example .env   # then set API_PROVIDER and API_KEY
 | `pnpm typecheck` | TypeScript check |
 | `pnpm smoke` | One structured call through the configured provider, logged to `runs/` |
 | `API_PROVIDER=mock pnpm smoke` | Same, with no key |
-| `pnpm eval --system s1` | Run a system (`s0`, `s1`) on all 30 test cases and score it; writes `runs/<runId>/` |
+| `pnpm eval --system s1` | Run a system (`s0`, `s1`, `s2`) on all 30 test cases and score it; writes `runs/<runId>/` |
 | `pnpm rescore runs/<runId> --reason "…"` | Re-score saved outputs with the current metric code (no model calls) |
 | `pnpm eval:sentiment` | Sentiment accuracy on the 30 hand-labelled headlines |
 | `pnpm eval --system s0 --cases con-01,bal-07` | Run selected cases only |

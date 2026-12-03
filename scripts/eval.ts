@@ -23,9 +23,10 @@ import { initTracing } from "../src/observability.ts";
 import { createFilingIndex } from "../src/filings/search.ts";
 import { s0 } from "../src/systems/s0.ts";
 import { s1 } from "../src/systems/s1.ts";
+import { s2 } from "../src/systems/s2.ts";
 import type { System } from "../src/systems/types.ts";
 
-const SYSTEMS: Record<string, System> = { s0, s1 };
+const SYSTEMS: Record<string, System> = { s0, s1, s2 };
 /** Systems that search filings get a shared index. */
 const USES_FILINGS = new Set(["s1", "s2", "s3"]);
 

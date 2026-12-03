@@ -79,9 +79,9 @@
       "den": 0
     },
     "numericAccuracy": {
-      "value": 0.4753,
+      "value": 0.4806,
       "num": 173,
-      "den": 364
+      "den": 360
     },
     "portfolioFit": {
       "value": 1,
@@ -120,6 +120,10 @@
     {
       "at": "2026-12-03T04:59:48.070Z",
       "reason": "numeric-claim extractor: skip ranges (0.8-1.2), form names (10-K) and 'inside/within'; 10-K chunk index now present"
+    },
+    {
+      "at": "2026-12-03T05:16:29.583Z",
+      "reason": "numeric-claim extractor: skip 'S&P 100' read as a beta value"
     }
   ]
 }
