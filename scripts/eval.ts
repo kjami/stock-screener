@@ -15,7 +15,8 @@ import { fundamentalsPath, readFundamentalsSnapshot } from "../src/data/fundamen
 import { createDataSources } from "../src/data/index.ts";
 import { newsPath, readNewsSnapshot } from "../src/data/news.ts";
 import { loadUniverse } from "../src/data/universe.ts";
-import { buildReferences } from "../src/eval/references.ts";
+import { buildReferences, chunkIndexFrom } from "../src/eval/references.ts";
+import { readAllChunks } from "../src/filings/store.ts";
 import { runEval } from "../src/eval/runner.ts";
 import { loadTestSet } from "../src/eval/testset.ts";
 import { initTracing } from "../src/observability.ts";
@@ -63,6 +64,8 @@ const refs = buildReferences({
   universe: universe.members.map((m) => m.ticker),
   newsAsOf: news.asOf,
   newsItems: news.items,
+  // Citations are checked against the committed chunk files (data/filings/chunks).
+  chunks: chunkIndexFrom(readAllChunks()),
 });
 
 const repeats = Number(values.repeat);

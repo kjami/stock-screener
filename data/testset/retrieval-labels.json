@@ -1,0 +1,560 @@
+{
+  "status": "reviewed",
+  "corpus": {
+    "asOf": "2026-11-25",
+    "chunker": {
+      "targetTokens": 500,
+      "maxTokens": 700
+    }
+  },
+  "instructions": "For each question, check that every chunk in `relevant` actually answers it (read the excerpt, or the full chunk in data/filings/chunks/<TICKER>.jsonl). Remove chunks that don't; add any other chunk ids that clearly answer it. Reword a question if it is unclear. Then set status to \"reviewed\" and commit before running Recall@5.",
+  "items": [
+    {
+      "id": "r01",
+      "ticker": "NVDA",
+      "section": "1A",
+      "question": "How have U.S. export restrictions on AI chips to China affected Nvidia's business?",
+      "relevant": [
+        "NVDA-1A-0046",
+        "NVDA-1A-0048",
+        "NVDA-1A-0050",
+        "NVDA-1A-0047",
+        "NVDA-1A-0052"
+      ],
+      "evidence": [
+        {
+          "chunkId": "NVDA-1A-0046",
+          "excerpt": "Over the past three years, we have been subject to a series of shifting and expanding export control restrictions, impacting our ability to serve customers outside the United States. In August 2022, the USG announced export restrictions and export licensing requirements targeting China’s semiconductor and supercomputing industries. These restrictions impacted exports of certain chips"
+        },
+        {
+          "chunkId": "NVDA-1A-0048",
+          "excerpt": "The export controls applicable to China are complex and address a variety of parameters, including the total processing performance of a chip, the “performance density” of a chip, the interconnect bandwidth of a chip, and the memory bandwidth of a chip. Under the current rules and geopolitical landscape"
+        },
+        {
+          "chunkId": "NVDA-1A-0050",
+          "excerpt": "Our competitive position has been harmed by export controls, and our competitive position and future results will be further harmed, over the long term, if the restrictions remain in place or are expanded in geographic, customer, or product scope, if customers purchase product from competitors, if customers develop their own internal solution"
+        },
+        {
+          "chunkId": "NVDA-1A-0047",
+          "excerpt": ", interconnect bandwidth, or combination thereof. As a result of these requirements, we incurred a $4.5 billion charge in the first quarter of fiscal year 2026 associated with H20 for excess inventory and purchase obligations, as the demand for H20 products diminished. In August 2025, the USG granted licenses that would allow us to ship certain H20 products to certain China-based customers. We gen"
+        },
+        {
+          "chunkId": "NVDA-1A-0052",
+          "excerpt": "negatively impact sales of such products to markets outside China, including the U.S. and Europe. In addition, as the performance of the gaming GPUs increases over time, export controls may have a greater impact on our ability to compete in markets subject to those controls. Export controls may disrupt our supply and distribution chain for a substant"
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "ticker": "JNJ",
+      "section": "1A",
+      "question": "What litigation does Johnson & Johnson face over talc-containing baby powder?",
+      "relevant": [
+        "JNJ-1A-0008"
+      ],
+      "evidence": [
+        {
+          "chunkId": "JNJ-1A-0008",
+          "excerpt": ", the Company is a defendant in numerous lawsuits arising out of the use of body powders containing talc, primarily JOHNSON’S Baby Powder. While the Company believes it has substantial defenses in these matters, it is not feasible to predict the ultimate outcome of litigation. The Company has been and could in the future be required to pay significant amounts as a result of settlements or judgment"
+        }
+      ]
+    },
+    {
+      "id": "r03",
+      "ticker": "AAPL",
+      "section": "7",
+      "question": "Why did iPhone net sales increase in fiscal 2026 compared with 2025?",
+      "relevant": [
+        "AAPL-7-0003"
+      ],
+      "evidence": [
+        {
+          "chunkId": "AAPL-7-0003",
+          "excerpt": "iPhone iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models. Mac Mac net sales increased during 2026 compared to 2025 due to higher net sales of laptops. iPad iPad net sales during 2026 compared to 2025 were relatively flat. Wearables, Home and Accessories Wearables"
+        }
+      ]
+    },
+    {
+      "id": "r04",
+      "ticker": "KO",
+      "section": "1A",
+      "question": "Could obesity and health concerns about sugary drinks reduce demand for Coca-Cola's products?",
+      "relevant": [
+        "KO-1A-0014",
+        "KO-1A-0015"
+      ],
+      "evidence": [
+        {
+          "chunkId": "KO-1A-0014",
+          "excerpt": "impact on our products’ acceptance by consumers. RISKS RELATED TO CONSUMER DEMAND FOR OUR PRODUCTS Obesity and other health-related concerns may reduce demand for some of our products."
+        },
+        {
+          "chunkId": "KO-1A-0015",
+          "excerpt": "mers, public health professionals and government agencies about the health problems associated with obesity and other chronic diseases. Recent activities and proposals by U.S. federal and state government agencies and initiatives have focused on potential drivers behind the rise in childhood chronic diseases. Continued governmental focus on such initiatives, as well as ongoing public concern about"
+        }
+      ]
+    },
+    {
+      "id": "r05",
+      "ticker": "XOM",
+      "section": "7",
+      "question": "How does ExxonMobil describe its Upstream exploration and development portfolio?",
+      "relevant": [
+        "XOM-7-0021"
+      ],
+      "evidence": [
+        {
+          "chunkId": "XOM-7-0021",
+          "excerpt": "AGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS BUSINESS RESULTS Upstream ExxonMobil has a diverse growth portfolio of exploration and development opportunities, which allows the Corporation to be selective in our investments, maximizing shareholder value, and mitigating political and technical risks. ExxonMobil’s competitive strengths enable the Upstream’s busin"
+        }
+      ]
+    },
+    {
+      "id": "r06",
+      "ticker": "JPM",
+      "section": "7",
+      "question": "What does JPMorgan management expect net interest income to be in 2026?",
+      "relevant": [
+        "JPM-7-0009"
+      ],
+      "evidence": [
+        {
+          "chunkId": "JPM-7-0009",
+          "excerpt": "Full-year 2026 •Management expects net interest income to be approximately $103 billion and net interest income excluding Markets to be approximately $95 billion, market dependent. •Management expects adjusted expense to be approximately $105 billion, market dependent. •Management expects the net charge-off rate in Card Servi"
+        }
+      ]
+    },
+    {
+      "id": "r07",
+      "ticker": "WFC",
+      "section": "1A",
+      "question": "What regulatory consent orders is Wells Fargo subject to, and what happens if it fails to comply?",
+      "relevant": [
+        "WFC-1A-0018",
+        "WFC-1A-0019",
+        "WFC-1A-0048"
+      ],
+      "evidence": [
+        {
+          "chunkId": "WFC-1A-0018",
+          "excerpt": "reaches; and provide for significant penalties for non-compliance. In addition, we are subject to a consent order and other regulatory actions, including a February 2018 consent order with the FRB regarding the Board’s governance and oversight of the Company, and the Company’s compliance and operational risk management program. We are also subject to a September 2024 formal agreement with the OCC"
+        },
+        {
+          "chunkId": "WFC-1A-0019",
+          "excerpt": "The Company may be subject to further actions, including the imposition of additional consent orders, regulatory agreements or civil money penalties. Regulators have indicated the potential for escalating consequences for banks that do not timely resolve open issues or have repeat issues. Furthermore, issues or delays in satisfying the requirements of a regulatory action could affect"
+        },
+        {
+          "chunkId": "WFC-1A-0048",
+          "excerpt": "o meet regulatory standards or expectations, including any failure to satisfy the conditions of any consent orders or other regulatory actions, could result in significant fines, penalties, restrictions on certain business activities, negative impacts to our capital and liquidity, requirements to undergo significant changes to our business, operations, products and services, and risk management pr"
+        }
+      ]
+    },
+    {
+      "id": "r08",
+      "ticker": "USB",
+      "section": "7",
+      "question": "Why did U.S. Bancorp's net interest margin change in 2025?",
+      "relevant": [
+        "USB-7-0005"
+      ],
+      "evidence": [
+        {
+          "chunkId": "USB-7-0005",
+          "excerpt": "d other earning assets, partially offset by a decrease in interest-bearing deposits with banks. The net interest margin, on a taxable-equivalent basis, in 2025 was 2.72 percent, compared with 2.70 percent in 2024. The increase in the net interest margin in 2025, compared with 2024, was primarily due to improved asset mix and fixed asset repricing, partially offset by deposit mix. Refer to the “Int"
+        }
+      ]
+    },
+    {
+      "id": "r09",
+      "ticker": "IBM",
+      "section": "7",
+      "question": "How fast did IBM's Software revenue grow in 2025?",
+      "relevant": [
+        "IBM-7-0007"
+      ],
+      "evidence": [
+        {
+          "chunkId": "IBM-7-0007",
+          "excerpt": "enue grew 7.6 percent as reported and 6.1 percent adjusted for currency compared to the prior year. Software revenue delivered growth of 10.6 percent as reported (9.1 percent adjusted for currency), reflecting the strength of our diversified portfolio and the investments we have made in innovation in our organic software and through acquisitions. Consulting revenue increased 1.8 percent as reporte"
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "ticker": "BNY",
+      "section": "1A",
+      "question": "What risks does BNY face from failures of its technology or communications systems?",
+      "relevant": [
+        "BNY-1A-0005",
+        "BNY-1A-0006",
+        "BNY-1A-0004"
+      ],
+      "evidence": [
+        {
+          "chunkId": "BNY-1A-0005",
+          "excerpt": "rea depositary as a matter of contract in connection with our custody services. A communications or technology disruption or failure within our infrastructure or the infrastructure of third parties that results in a loss of information, delays our ability to access information or impacts our ability to provide services to our clients may materially adversely affect our business, financial conditio"
+        },
+        {
+          "chunkId": "BNY-1A-0006",
+          "excerpt": "a in an accurate, complete and timely manner, which requires global capabilities and scale from our technology platforms. If our technology or communications fail, or those of industry utilities or our service providers fail, we have experienced, and could in the future experience, production and system outages or failures, or other significant operational delays. In addition, any technology disru"
+        },
+        {
+          "chunkId": "BNY-1A-0004",
+          "excerpt": "tially beyond our control. We have experienced, and in the future expect to continue to experience, operational errors and delays and disruptions to our transaction processing systems. Such operational errors, disruptions or delays could have a material and negative impact on our ability to conduct our business or service our clients, which could adversely affect our financial position, results of"
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "ticker": "TSLA",
+      "section": "1A",
+      "question": "How dependent is Tesla on Elon Musk?",
+      "relevant": [
+        "TSLA-1A-0022",
+        "TSLA-1A-0023"
+      ],
+      "evidence": [
+        {
+          "chunkId": "TSLA-1A-0022",
+          "excerpt": "d ramp of our products and services. In particular, we are highly dependent on the services of Elon Musk, Technoking of Tesla and our Chief Executive Officer. None of our key employees is bound by an employment agreement for any specific term and we may not be able to successfully attract and retain senior leadership necessary to grow our business. Our future success also depends upon our ability"
+        },
+        {
+          "chunkId": "TSLA-1A-0023",
+          "excerpt": "retain and hire qualified personnel may be harmed. We are highly dependent on the services of Elon Musk, Technoking of Tesla and our Chief Executive Officer. We are highly dependent on the services of Elon Musk, Technoking of Tesla and our Chief Executive Officer. Although Mr. Musk spends significant time with Tesla and is highly active in our management, he does not devote his full time and atte"
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "ticker": "LLY",
+      "section": "7",
+      "question": "What share of Eli Lilly's revenue came from Mounjaro and Zepbound?",
+      "relevant": [
+        "LLY-7-0008"
+      ],
+      "evidence": [
+        {
+          "chunkId": "LLY-7-0008",
+          "excerpt": "ult in reputational harm or adversely affect our business. Incretin Medicines Mounjaro and Zepbound accounted for 56 percent of our total revenues in 2025 and we expect cardiometabolic health products will continue to represent a significant and growing portion of our business, revenues, and prospects. In 2025, we reached preliminary drug pricing agreements with the U.S. government. As part of the"
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "ticker": "PFE",
+      "section": "1A",
+      "question": "How will patent and regulatory exclusivity expirations affect Pfizer's revenue in the coming years?",
+      "relevant": [
+        "PFE-1A-0005"
+      ],
+      "evidence": [
+        {
+          "chunkId": "PFE-1A-0005",
+          "excerpt": "eric drugs, including from generic versions of competitors’ branded products that lose their market exclusivity, is a major challenge for our branded products. Certain of our products have experienced significant generic competition over the last few years. We anticipate a significant reduction of revenue from patent-based or regulatory exclusivity expiries in 2026 through 2030 as several of our i"
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "ticker": "BA",
+      "section": "1A",
+      "question": "What are the risks in Boeing's plans to increase 737 production rates?",
+      "relevant": [
+        "BA-1A-0004",
+        "BA-1A-0005"
+      ],
+      "evidence": [
+        {
+          "chunkId": "BA-1A-0004",
+          "excerpt": "ngoing development and production of new or derivative aircraft. These plans include increasing the 737 production rate to 47 per month in 2026, as well as further production rate increases that will require a new production line. There is risk that planned production rate increases may be delayed or not occur at all if our production health key performance indicators and rate readiness process gu"
+        },
+        {
+          "chunkId": "BA-1A-0005",
+          "excerpt": "ur plan to improve safety and quality and to address the issues identified by the FAA following the 737-9 door plug accident in January 2024, we slowed 737 production rates and delayed planned production rate increases to reduce traveled work in our factory and at our suppliers. These actions, as well as our recent acquisition of Spirit (Spirit Acquisition), significantly impacted our financial po"
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "ticker": "DUK",
+      "section": "1A",
+      "question": "How could hurricanes and other severe weather hurt Duke Energy's operations and finances?",
+      "relevant": [
+        "DUK-1A-0021",
+        "DUK-1A-0022"
+      ],
+      "evidence": [
+        {
+          "chunkId": "DUK-1A-0021",
+          "excerpt": "a seasonal and quarterly basis and can be negatively affected by changes in weather conditions and severe weather, including extreme weather conditions and changes in weather patterns from climate change. Electric power generation and natural gas distribution are generally seasonal businesses. In most parts of the U.S., the demand for power peaks during the warmer summer months, with market price"
+        },
+        {
+          "chunkId": "DUK-1A-0022",
+          "excerpt": "ses and for the operation of environmental compliance equipment. Furthermore, destruction caused by severe weather events, such as hurricanes, flooding, tornadoes, severe thunderstorms, snow and ice storms, droughts, extreme temperatures, and wild fires, including from climate change, can result in lost operating revenues due to outages, property damage or total loss, including downed transmission"
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "ticker": "MSFT",
+      "section": "7",
+      "question": "How much did Azure and other cloud services revenue grow, and what drove it?",
+      "relevant": [
+        "MSFT-7-0009"
+      ],
+      "evidence": [
+        {
+          "chunkId": "MSFT-7-0009",
+          "excerpt": "llion or 30%. • Server products and cloud services revenue increased $31.0 billion or 31% driven by Azure and other cloud services. Azure and other cloud services revenue grew 41% driven by demand for services across the platform with continued growth across all workloads. Server products revenue increased 1% primarily driven by higher purchases of licenses running in multi-cloud environments, off"
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "ticker": "META",
+      "section": "1A",
+      "question": "How has the EU Digital Markets Act affected Meta's subscription-for-no-ads model?",
+      "relevant": [
+        "META-1A-0013"
+      ],
+      "evidence": [
+        {
+          "chunkId": "META-1A-0013",
+          "excerpt": ", in March 2024, the European Commission opened formal proceedings regarding the compliance of our \"subscription for no ads\" model with requirements under the DMA, and it issued preliminary findings in July 2024. In addition, the European Data Protection Board has published an opinion on the operation of such models under GDPR and European consumer protection organizations have raised concerns reg"
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "ticker": "AMZN",
+      "section": "7",
+      "question": "How much is Amazon investing in technology infrastructure to support AWS growth?",
+      "relevant": [
+        "AMZN-7-0009"
+      ],
+      "evidence": [
+        {
+          "chunkId": "AMZN-7-0009",
+          "excerpt": "ich primarily reflect investments in technology infrastructure (the majority of which is to support AWS business growth) and in additional capacity to support our fulfillment network, both of which we expect to increase in 2026. We made cash payments, net of acquired cash, related to acquisition and other investment activity of $7.1 billion and $3.8 billion in 2024 and 2025, which primarily reflec"
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "ticker": "INTC",
+      "section": "1A",
+      "question": "What happens if Intel cannot win a significant external foundry customer for Intel 14A?",
+      "relevant": [
+        "INTC-1A-0012",
+        "INTC-1A-0016"
+      ],
+      "evidence": [
+        {
+          "chunkId": "INTC-1A-0012",
+          "excerpt": "If we are unable to secure a significant external foundry customer for Intel 14A, our next generation semiconductor manufacturing process technology, we may pause or discontinue our pursuit of next generation leading-edge process technologies. As an integrated design manufacturer (IDM) with a products business that depends on access to leading-edge semiconductor manufacturin"
+        },
+        {
+          "chunkId": "INTC-1A-0016",
+          "excerpt": "customers to our external foundry business. If we were to pause or discontinue our pursuit of Intel 14A and successor nodes, it is highly uncertain whether we would be able to develop this business. Among other things, our existing nodes (Intel 7, Intel 4 and Intel 3) were designed for Intel products, and if potential customers for our upcoming Intel 18A-P node believe we are no longer committed t"
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "ticker": "CVX",
+      "section": "7",
+      "question": "How did the Hess acquisition affect Chevron's oil-equivalent production in 2025?",
+      "relevant": [
+        "CVX-7-0013"
+      ],
+      "evidence": [
+        {
+          "chunkId": "CVX-7-0013",
+          "excerpt": "was 3.7 million barrels per day, 12 percent higher than in 2024 primarily due to the acquisition of Hess and growth in TCO, the Permian Basin and the Gulf of America, which were partly offset by the impacts of asset sales. About 21 percent of the company’s net oil-equivalent production in 2025 occurred in OPEC+ member countries of Equatorial Guinea, Kazakhstan, Malaysia, Nigeria and the Partitione"
+        }
+      ]
+    },
+    {
+      "id": "r21",
+      "ticker": "GE",
+      "section": "7",
+      "question": "Why did GE Aerospace's remaining performance obligation increase in 2025?",
+      "relevant": [
+        "GE-7-0004"
+      ],
+      "evidence": [
+        {
+          "chunkId": "GE-7-0004",
+          "excerpt": "$ 171,635 $ 154,003 As of December 31, 2025, RPO increased $18.9 billion, or 11%, from December 31, 2024, primarily at Commercial Engines & Services, as a result of contract modifications and engines contracted under long-term service agreements that have now been put into service and from equipment orders outpacing revenue recognized, and at"
+        }
+      ]
+    },
+    {
+      "id": "r22",
+      "ticker": "MCD",
+      "section": "1A",
+      "question": "Why do McDonald's results depend on the financial health of its franchisees?",
+      "relevant": [
+        "MCD-1A-0010"
+      ],
+      "evidence": [
+        {
+          "chunkId": "MCD-1A-0010",
+          "excerpt": "Our success as a heavily franchised business relies to a large degree on the financial success and cooperation of our franchisees, including our developmental licensees and affiliates. Our restaurant margins arise from two sources: fees from franchised restaurants (e.g., rent and royalties based on a percentage of sales) and, to a lesser degree, sales from Company-owned and"
+        }
+      ]
+    },
+    {
+      "id": "r23",
+      "ticker": "MS",
+      "section": "7",
+      "question": "How much in net new assets did Morgan Stanley's Wealth Management business add in 2025?",
+      "relevant": [
+        "MS-7-0003",
+        "MS-7-0023"
+      ],
+      "evidence": [
+        {
+          "chunkId": "MS-7-0003",
+          "excerpt": "flows. The pre-tax margin was 29.3%. Fee-based asset flows were $160 billion and the business added net new assets of $356 billion. •Investment Management reported net revenues of $6.5 billion, primarily reflecting higher asset management fees driven by higher average AUM on higher market levels. Net Revenues ($ in millions) Net Income Applicable to Morgan Stanley ($ in millions) Earnings per Dilu"
+        },
+        {
+          "chunkId": "MS-7-0023",
+          "excerpt": "weighted average cost of deposits4 Period end 2.51% 2.73% Period average 2.76% 3.05% 2025 2024 2023 Net new assets $ 356.3 $ 251.7 $ 282.3 1.Client assets represent those for which Wealth Management is providing services including financial advisor-led brokerage, investment advisory, custody, cash management, and administrative services; self-directed brokerage and investment advisory services; fi"
+        }
+      ]
+    },
+    {
+      "id": "r24",
+      "ticker": "C",
+      "section": "1A",
+      "question": "What do the 2020 Federal Reserve and OCC consent orders require of Citigroup?",
+      "relevant": [
+        "C-1A-0047",
+        "C-1A-0048"
+      ],
+      "evidence": [
+        {
+          "chunkId": "C-1A-0047",
+          "excerpt": "As previously disclosed, the 2020 FRB Consent Order and the 2020 OCC Consent Order require Citigroup and Citibank, respectively, to implement extensive targeted action plans and submit quarterly progress reports on a timely and sufficient basis detailing the results and status of improvements relating principally to various aspects of e"
+        },
+        {
+          "chunkId": "C-1A-0048",
+          "excerpt": "Moreover, the OCC Consent Order provides that the OCC has the right to assess future civil money penalties or take other supervisory and/or enforcement actions. Such actions by the OCC could include imposing business restrictions, including possible additional limitations on the declaration or payment of dividends by"
+        }
+      ]
+    },
+    {
+      "id": "r25",
+      "ticker": "WMT",
+      "section": "7",
+      "question": "How much did eCommerce contribute to Walmart U.S. comparable sales?",
+      "relevant": [
+        "WMT-7-0004",
+        "WMT-7-0016"
+      ],
+      "evidence": [
+        {
+          "chunkId": "WMT-7-0004",
+          "excerpt": "n transactions and unit volumes, with strong sales in grocery and health and wellness. Walmart U.S. eCommerce sales positively contributed approximately 4.3% and 2.9% to comparable sales for fiscal 2026 and 2025, respectively. This growth reflects continued strength in customer and Walmart+ member engagement with omnichannel offerings, and was primarily driven by store-fulfilled pickup and deliver"
+        },
+        {
+          "chunkId": "WMT-7-0016",
+          "excerpt": "n transactions and unit volumes, with strong sales in grocery and health and wellness. Walmart U.S. eCommerce sales positively contributed approximately 4.3% and 2.9% to comparable sales for fiscal 2026 and 2025, respectively. This growth reflects continued strength in customer and Walmart+ member engagement with omnichannel offerings, and was primarily driven by store-fulfilled pickup and deliver"
+        }
+      ]
+    },
+    {
+      "id": "r26",
+      "ticker": "UNH",
+      "section": "1A",
+      "question": "What happens to UnitedHealth's profitability if it fails to price for and manage medical costs?",
+      "relevant": [
+        "UNH-1A-0001",
+        "UNH-1A-0002"
+      ],
+      "evidence": [
+        {
+          "chunkId": "UNH-1A-0001",
+          "excerpt": "ts. Risks Related to Our Business and Our Industry If we fail to estimate, price for and manage our medical costs or design benefits in an effective manner, the profitability of our risk-based products and services could decline and could materially and adversely affect our results of operations, financial position and cash flows."
+        },
+        {
+          "chunkId": "UNH-1A-0002",
+          "excerpt": "f our products depends in large part on our ability to predict and effectively price for and manage medical costs. Our Optum Health business also enters into fully accountable value-based arrangements with payers. Premium revenues from risk-based products constitute nearly 80% of our total consolidated revenues. Estimates of benefit expense payments involve extensive judgement and are subject to c"
+        }
+      ]
+    },
+    {
+      "id": "r27",
+      "ticker": "GS",
+      "section": "7",
+      "question": "Why did Goldman Sachs' Asset & Wealth Management net revenues change in 2025?",
+      "relevant": [
+        "GS-7-0003"
+      ],
+      "evidence": [
+        {
+          "chunkId": "GS-7-0003",
+          "excerpt": "was more than offset by a related reserve reduction in provision for credit losses. Net revenues in Asset & Wealth Management were slightly higher, reflecting higher Management and other fees, higher net revenues in Private banking and lending and, to a lesser extent, higher Incentive fees, largely offset by significantly lower net revenues in Investments."
+        }
+      ]
+    },
+    {
+      "id": "r28",
+      "ticker": "PLTR",
+      "section": "1A",
+      "question": "Can Palantir's government customers terminate their contracts for convenience?",
+      "relevant": [
+        "PLTR-1A-0008"
+      ],
+      "evidence": [
+        {
+          "chunkId": "PLTR-1A-0008",
+          "excerpt": "ining deal value of our contracts with government customers. Many of these contracts are subject to termination for convenience provisions. Additionally, the U.S. federal government is prohibited from exercising contract options more than one year in advance. As a result, there can be no guarantee that our customer contracts will not be terminated or that contract options will be exercised."
+        }
+      ]
+    },
+    {
+      "id": "r29",
+      "ticker": "T",
+      "section": "7",
+      "question": "What drove the growth in AT&T's fiber broadband revenues?",
+      "relevant": [
+        "T-7-0009"
+      ],
+      "evidence": [
+        {
+          "chunkId": "T-7-0009",
+          "excerpt": "Broadband revenues increased in 2025, driven by an increase in fiber revenues of 17.0%. Higher fiber revenues reflect an increase in fiber customers, which we expect to continue as we invest further in building our fiber footprint, and higher ARPU. This increase also includes growth in AIA revenues and was partially offset by declines in copper-based broadband"
+        }
+      ]
+    },
+    {
+      "id": "r30",
+      "ticker": "SO",
+      "section": "7",
+      "question": "What upgrades does Southern Company plan at Plant Vogtle Units 1 and 2?",
+      "relevant": [
+        "SO-7-0006"
+      ],
+      "evidence": [
+        {
+          "chunkId": "SO-7-0006",
+          "excerpt": "•Upgrades to Plant Vogtle Units 1 and 2 (1,060 MWs based on 45.7% ownership) for a projected 54 MWs of incremental capacity, some of which could be available as early as 2028. •Investments related to the continued reliable operations of four hydro facilities, as well as the authority to spend up to $25 million to unde"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "date": "2026-12-02",
+    "by": "project author",
+    "changes": [
+      "r01: added NVDA-1A-0047 ($4.5B H20 charge) and NVDA-1A-0052 (impact outside China)",
+      "r03: question reworded to name fiscal 2026 vs 2025",
+      "r10: added BNY-1A-0004 (operational errors, business continuity)",
+      "r16: removed MSFT-7-0001 (growth figure without its driver)",
+      "r20: removed CVX-7-0020 (U.S. upstream figure, not company-wide)",
+      "r25: kept both WMT-7-0004 and WMT-7-0016: each contains the full answer, so either counts as a hit"
+    ]
+  }
+}

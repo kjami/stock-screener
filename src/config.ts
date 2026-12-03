@@ -108,6 +108,13 @@ const EnvSchema = z.object({
   FUNDAMENTALS_API_KEY: opt(z.string()),
   NEWS_API_KEY: opt(z.string()),
 
+  EMBEDDING_DIMENSIONS: opt(z.coerce.number().int().positive()),
+
+  VECTOR_STORE: z.preprocess((v) => lower(blank(v)) ?? "local", z.enum(["local", "pinecone"])),
+  PINECONE_API_KEY: opt(z.string()),
+  PINECONE_INDEX: z.preprocess((v) => blank(v) ?? "stock-screener-10k", z.string().regex(/^[a-z0-9-]{1,45}$/, "lower-case letters, digits and dashes")),
+  SEC_USER_AGENT: opt(z.string()),
+
   LANGFUSE_PUBLIC_KEY: opt(z.string()),
   LANGFUSE_SECRET_KEY: opt(z.string()),
   LANGFUSE_BASE_URL: opt(z.url()),
@@ -126,7 +133,14 @@ export interface Config {
   baseUrl: string | undefined;
   models: Record<Role, string>;
   reasoningEffort: ReasoningEffort | undefined;
-  embedding: { provider: ProviderName; apiKey: string | undefined; baseUrl: string | undefined; model: string };
+  /** `dimensions` undefined = the model's native size (1536 for text-embedding-3-small). */
+  embedding: { provider: ProviderName; apiKey: string | undefined; baseUrl: string | undefined; model: string; dimensions: number | undefined };
+  filings: {
+    /** Where searchFilings looks: exact search over local vectors, or a Pinecone index. */
+    vectorStore: "local" | "pinecone";
+    pinecone: { apiKey: string; index: string } | undefined;
+    secUserAgent: string | undefined;
+  };
   data: {
     fundamentalsMode: DataMode;
     newsMode: DataMode;
@@ -186,6 +200,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     if (embProvider !== "mock" && !embKey) problems.push("EMBEDDING_API_KEY is required (or use the main provider's key)");
   }
 
+  if (e.VECTOR_STORE === "pinecone" && !e.PINECONE_API_KEY) problems.push("VECTOR_STORE=pinecone needs PINECONE_API_KEY");
+
   const lfKeys = [e.LANGFUSE_PUBLIC_KEY, e.LANGFUSE_SECRET_KEY, e.LANGFUSE_BASE_URL];
   if (e.LANGFUSE_ENABLED === "true" && lfKeys.some(Boolean) && !lfKeys.every(Boolean)) {
     problems.push("Langfuse needs all of LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_BASE_URL (or LANGFUSE_ENABLED=false)");
@@ -206,7 +222,12 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     baseUrl: e.API_BASE_URL,
     models,
     reasoningEffort: e.REASONING_EFFORT,
-    embedding: { provider: embProvider, apiKey: embKey, baseUrl: embIsMain ? e.API_BASE_URL : undefined, model: embModel ?? "" },
+    embedding: { provider: embProvider, apiKey: embKey, baseUrl: embIsMain ? e.API_BASE_URL : undefined, model: embModel ?? "", dimensions: e.EMBEDDING_DIMENSIONS },
+    filings: {
+      vectorStore: e.VECTOR_STORE,
+      pinecone: e.PINECONE_API_KEY ? { apiKey: e.PINECONE_API_KEY, index: e.PINECONE_INDEX } : undefined,
+      secUserAgent: e.SEC_USER_AGENT,
+    },
     data: {
       fundamentalsMode: e.FUNDAMENTALS_MODE ?? e.DATA_MODE,
       newsMode: e.NEWS_MODE ?? e.DATA_MODE,

@@ -4,6 +4,42 @@ Failures and pivots from real runs and evaluations, kept for the README failure 
 
 Newest first.
 
+## 2026-12-02 · 10-K ingestion (Increment 3)
+
+Corpus: latest 10-K filed on or before 2026-11-25 for all 100 universe tickers → 10,566 chunks (Items 1A + 7), embedded with text-embedding-3-small (3.39M tokens, $0.068). The same vectors are in Pinecone index `cohort`. Final extraction methods: 178 sections by "Item" heading, 15 by title fallback, 7 from the annual-report exhibit. See `data/filings/manifest.json`.
+
+### SEC maps XOM to a company with no 10-K
+
+- **Tried:** look up each ticker's CIK in SEC's ticker file, then take its latest 10-K.
+- **Broke:** XOM came back with no 10-K. SEC now maps the XOM ticker to the newly formed ExxonMobil Holdings Corp (CIK 2115436), which has not filed one yet. The FY2025 10-K (filed 2026-02-18) is under Exxon Mobil Corp, CIK 34088.
+- **Evidence:** first download run: "no 10-K for XOM filed on or before 2026-11-25".
+- **Pivot:** a documented CIK override (`CIK_OVERRIDES` in src/filings/edgar.ts).
+
+### Sections incorporated by reference
+
+- **Tried:** extract Items 1A and 7 from each 10-K's own document.
+- **Broke:** BNY, IBM, USB and WFC say "refer to the Annual Report" instead: Item 7 for all four, and Item 1A for BNY, USB and WFC. That is 7 sections with only a cross-reference.
+- **Evidence:** extract stage flagged them as "incorporated by reference" (for example IBM: "Refer to pages 6 through 38 of IBM's 2025 Annual Report").
+- **Pivot:** the download stage also fetches the filing's EX-13 exhibit (the annual report), and extraction takes those sections from it. The annual reports also use their own MD&A titles ("Management Discussion" at IBM, "Financial Review" at Wells Fargo), so they get extra title patterns.
+
+### Non-standard 10-K layouts
+
+- **Tried:** find "Item 1A" / "Item 7" headings and keep the longest span (to skip the table of contents).
+- **Broke:** 15 sections use other layouts. Some print the section title as a running page header ("Risk Factors 37" on every page). Some reorder the sections (Intel puts MD&A before Risk Factors). Some keep MD&A in the financial section (Chevron, Exxon). The first title-based fallback ran to the end of the document for Intel and Morgan Stanley (~500k chars for both sections) and kept a 2-chunk stub for McDonald's.
+- **Evidence:** extract runs during ingestion. Spot checks showed wrong starts and ends (JPM's MD&A started mid-section at a running header; Exxon's and Chevron's ran through the financial statements to the signatures).
+- **Pivot:** the fallback now ends a section at the next DIFFERENT standard 10-K section title, ignoring repeats of its own title. It takes the first heading whose span is at least 3,000 chars rather than the longest span. It also stops at the auditor's report, financial statements and signatures. Two bugs were found and fixed along the way:
+  - a missing case-insensitive flag on the "Risk Factors" end pattern;
+  - an end pattern ("Consolidated balance sheets…") that also matched an MD&A subsection.
+
+  Final check: all 100 companies have both sections, medians of 49 (1A) and 39 (7) chunks.
+
+### Headings cut off from their paragraphs
+
+- **Tried:** pack paragraphs into ~500-token chunks.
+- **Broke:** 49 chunks were under 60 tokens. Most were a risk-factor heading sentence left on its own when the next paragraph didn't fit.
+- **Evidence:** chunk statistics after the first full extract.
+- **Pivot:** a chunk under 120 tokens always takes the next paragraph too. That left 9 chunks under 60 tokens, all section endings.
+
 ## 2026-12-02 · S0 re-run with Langfuse tracing (same model, prompt and data)
 
 Run `2026-12-02T22-50-47Z-s0-b23100`, all 30 cases, no failed cases, $0.26 total. All 30 traces and 222 metric scores reached Langfuse (session = run id). Summary: [runs/2026-12-02T22-50-47Z-s0-b23100/summary.md](../runs/2026-12-02T22-50-47Z-s0-b23100/summary.md).

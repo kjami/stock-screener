@@ -7,7 +7,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
-export type SystemId = "s0" | "s1" | "s2" | "s3" | "judge" | "smoke";
+export type SystemId = "s0" | "s1" | "s2" | "s3" | "judge" | "smoke" | "retrieval";
 
 export interface StepRecord {
   runId: string;

@@ -5,7 +5,7 @@
  * By default it answers with MOCK_OUTPUT, a schema-valid Output that is
  * clearly marked as mock data. Tests can pass their own response.
  */
-import { MockLanguageModelV4 } from "ai/test";
+import { MockEmbeddingModelV4, MockLanguageModelV4 } from "ai/test";
 import type { Output } from "../schemas/index.ts";
 
 export const MOCK_OUTPUT: Output = {
@@ -47,6 +47,38 @@ export function createMockModel(opts: MockModelOptions = {}): MockLanguageModelV
         inputTokens: { total: inputTokens, noCache: inputTokens, cacheRead: 0, cacheWrite: 0 },
         outputTokens: { total: outputTokens, text: outputTokens, reasoning: 0 },
       },
+      warnings: [],
+    }),
+  });
+}
+
+// ---------------------------------------------------------------- embeddings
+
+export const MOCK_EMBEDDING_DIMS = 64;
+
+/**
+ * Deterministic bag-of-words vector: each lower-cased word is hashed into one
+ * of MOCK_EMBEDDING_DIMS buckets. Texts sharing words get similar vectors, so
+ * search tests behave sensibly without an API.
+ */
+export function mockEmbed(text: string, dims = MOCK_EMBEDDING_DIMS): number[] {
+  const v = new Array<number>(dims).fill(0);
+  for (const w of text.toLowerCase().match(/[a-z0-9]+/g) ?? []) {
+    let h = 2166136261;
+    for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w.charCodeAt(i), 16777619);
+    v[(h >>> 0) % dims]! += 1;
+  }
+  return v;
+}
+
+export function createMockEmbeddingModel(opts: { modelId?: string; dims?: number } = {}): MockEmbeddingModelV4 {
+  return new MockEmbeddingModelV4({
+    provider: "mock",
+    modelId: opts.modelId ?? "mock-embedding",
+    maxEmbeddingsPerCall: 100,
+    doEmbed: async ({ values }) => ({
+      embeddings: values.map((t) => mockEmbed(t, opts.dims)),
+      usage: { tokens: values.reduce((n, t) => n + Math.ceil(t.length / 4), 0) },
       warnings: [],
     }),
   });

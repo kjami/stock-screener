@@ -1,0 +1,2314 @@
+{
+  "asOf": "2026-11-25",
+  "chunker": {
+    "targetTokens": 500,
+    "maxTokens": 700
+  },
+  "embedding": {
+    "model": "text-embedding-3-small",
+    "dimensions": 1536
+  },
+  "filings": [
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "accession": "0000320193-26-000026",
+      "filingDate": "2026-11-03",
+      "reportDate": "2026-09-26",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 17520,
+          "chunks": 9,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 86530,
+          "chunks": 53,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "ABBV",
+      "cik": "0001551152",
+      "accession": "0001551152-26-000008",
+      "filingDate": "2026-02-20",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/abbv-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 60654,
+          "chunks": 36,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 63835,
+          "chunks": 40,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "ABT",
+      "cik": "0000001800",
+      "accession": "0001628280-26-010185",
+      "filingDate": "2026-02-20",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1800/000162828026010185/abt-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 69327,
+          "chunks": 41,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 32114,
+          "chunks": 20,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "ACN",
+      "cik": "0001467373",
+      "accession": "0001467373-26-000049",
+      "filingDate": "2026-10-16",
+      "reportDate": "2026-08-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 44464,
+          "chunks": 25,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 87230,
+          "chunks": 54,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "ADBE",
+      "cik": "0000796343",
+      "accession": "0000796343-26-000003",
+      "filingDate": "2026-01-15",
+      "reportDate": "2025-11-28",
+      "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 46539,
+          "chunks": 27,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 69468,
+          "chunks": 41,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "AMAT",
+      "cik": "0000006951",
+      "accession": "0001628280-25-056742",
+      "filingDate": "2025-12-12",
+      "reportDate": "2025-10-26",
+      "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828025056742/amat-20251026.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 40789,
+          "chunks": 24,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 68476,
+          "chunks": 40,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "AMD",
+      "cik": "0000002488",
+      "accession": "0000002488-26-000018",
+      "filingDate": "2026-02-04",
+      "reportDate": "2025-12-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 37471,
+          "chunks": 22,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 131719,
+          "chunks": 80,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "AMGN",
+      "cik": "0000318154",
+      "accession": "0000318154-26-000010",
+      "filingDate": "2026-02-13",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000010/amgn-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 79481,
+          "chunks": 46,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 212639,
+          "chunks": 129,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "AMT",
+      "cik": "0001053507",
+      "accession": "0001053507-26-000035",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1053507/000105350726000035/amt-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 113648,
+          "chunks": 65,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 73706,
+          "chunks": 46,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "AMZN",
+      "cik": "0001018724",
+      "accession": "0001018724-26-000004",
+      "filingDate": "2026-02-06",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 46339,
+          "chunks": 26,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 60676,
+          "chunks": 39,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "ANET",
+      "cik": "0001596532",
+      "accession": "0001596532-26-000013",
+      "filingDate": "2026-02-17",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/anet-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 42857,
+          "chunks": 25,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 189440,
+          "chunks": 113,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "AVGO",
+      "cik": "0001730168",
+      "accession": "0001730168-25-000121",
+      "filingDate": "2025-12-18",
+      "reportDate": "2025-11-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 49325,
+          "chunks": 28,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 90341,
+          "chunks": 55,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "AXP",
+      "cik": "0000004962",
+      "accession": "0000004962-26-000080",
+      "filingDate": "2026-02-06",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000080/axp-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 159288,
+          "chunks": 97,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 112906,
+          "chunks": 70,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "BA",
+      "cik": "0000012927",
+      "accession": "0001628280-26-004357",
+      "filingDate": "2026-01-30",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026004357/ba-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 89847,
+          "chunks": 53,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 57208,
+          "chunks": 38,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "BAC",
+      "cik": "0000070858",
+      "accession": "0000070858-26-000157",
+      "filingDate": "2026-02-25",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000157/bac-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 293322,
+          "chunks": 164,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 116866,
+          "chunks": 75,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "BKNG",
+      "cik": "0001075531",
+      "accession": "0001075531-26-000009",
+      "filingDate": "2026-02-18",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000009/bkng-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 52006,
+          "chunks": 34,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 86048,
+          "chunks": 53,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "BLK",
+      "cik": "0002012383",
+      "accession": "0001193125-26-071966",
+      "filingDate": "2026-02-25",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526071966/blk-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 148085,
+          "chunks": 85,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 109411,
+          "chunks": 65,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "BMY",
+      "cik": "0000014272",
+      "accession": "0000014272-26-000004",
+      "filingDate": "2026-02-11",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000004/bmy-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 112532,
+          "chunks": 65,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 72008,
+          "chunks": 43,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "BNY",
+      "cik": "0001390777",
+      "accession": "0001390777-26-000033",
+      "filingDate": "2026-02-25",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1390777/000139077726000033/bk-20251231.htm",
+      "exhibit13Url": "https://www.sec.gov/Archives/edgar/data/1390777/000139077726000033/bk-20251231_d2.htm",
+      "sections": {
+        "7": {
+          "chars": 185524,
+          "chunks": 104,
+          "method": "exhibit-13",
+          "problem": null
+        },
+        "1A": {
+          "chars": 184913,
+          "chunks": 118,
+          "method": "exhibit-13",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "BRK.B",
+      "cik": "0001067983",
+      "accession": "0001193125-26-083899",
+      "filingDate": "2026-03-02",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526083899/brka-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 120212,
+          "chunks": 71,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 21771,
+          "chunks": 13,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "C",
+      "cik": "0000831001",
+      "accession": "0000831001-26-000011",
+      "filingDate": "2026-02-20",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000011/c-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 131502,
+          "chunks": 72,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 84725,
+          "chunks": 53,
+          "method": "title-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "CAT",
+      "cik": "0000018230",
+      "accession": "0000018230-26-000008",
+      "filingDate": "2026-02-13",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/cat-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 103410,
+          "chunks": 59,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 53443,
+          "chunks": 34,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "CMCSA",
+      "cik": "0001166691",
+      "accession": "0001628280-26-004994",
+      "filingDate": "2026-02-03",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1166691/000162828026004994/cmcsa-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 88169,
+          "chunks": 50,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 47154,
+          "chunks": 31,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "COF",
+      "cik": "0000927628",
+      "accession": "0000927628-26-000024",
+      "filingDate": "2026-02-19",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/927628/000092762826000024/cof-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 225395,
+          "chunks": 127,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 164277,
+          "chunks": 102,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "COP",
+      "cik": "0001163165",
+      "accession": "0001163165-26-000009",
+      "filingDate": "2026-02-17",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000009/cop-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 113889,
+          "chunks": 67,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 41853,
+          "chunks": 26,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "COST",
+      "cik": "0000909832",
+      "accession": "0000909832-26-000093",
+      "filingDate": "2026-10-07",
+      "reportDate": "2026-08-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 28529,
+          "chunks": 17,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 44465,
+          "chunks": 27,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "CRM",
+      "cik": "0001108524",
+      "accession": "0001108524-26-000060",
+      "filingDate": "2026-03-02",
+      "reportDate": "2026-01-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 54377,
+          "chunks": 31,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 113291,
+          "chunks": 70,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "CSCO",
+      "cik": "0000858877",
+      "accession": "0000858877-26-000132",
+      "filingDate": "2026-09-02",
+      "reportDate": "2026-07-25",
+      "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 70069,
+          "chunks": 40,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 89724,
+          "chunks": 55,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "CVS",
+      "cik": "0000064803",
+      "accession": "0000064803-26-000010",
+      "filingDate": "2026-02-10",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 98021,
+          "chunks": 58,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 134086,
+          "chunks": 82,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "CVX",
+      "cik": "0000093410",
+      "accession": "0000093410-26-000078",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/cvx-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 37325,
+          "chunks": 23,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 34583,
+          "chunks": 22,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "DE",
+      "cik": "0000315189",
+      "accession": "0001104659-25-122321",
+      "filingDate": "2025-12-18",
+      "reportDate": "2025-11-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/315189/000110465925122321/de-20251102x10k.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 60291,
+          "chunks": 32,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 60372,
+          "chunks": 36,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "DELL",
+      "cik": "0001571996",
+      "accession": "0001571996-26-000008",
+      "filingDate": "2026-03-16",
+      "reportDate": "2026-01-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000008/dell-20260130.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 94907,
+          "chunks": 55,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 71886,
+          "chunks": 46,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "DHR",
+      "cik": "0000313616",
+      "accession": "0000313616-26-000062",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/313616/000031361626000062/dhr-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 84492,
+          "chunks": 51,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 101020,
+          "chunks": 62,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "DIS",
+      "cik": "0001744489",
+      "accession": "0001744489-26-000066",
+      "filingDate": "2026-11-17",
+      "reportDate": "2026-10-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000066/dis-20261003.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 64002,
+          "chunks": 36,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 64735,
+          "chunks": 39,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "DUK",
+      "cik": "0001326160",
+      "accession": "0001326160-26-000014",
+      "filingDate": "2026-02-26",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326160/000132616026000014/duk-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 149878,
+          "chunks": 89,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 70515,
+          "chunks": 45,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "EMR",
+      "cik": "0000032604",
+      "accession": "0000032604-26-000054",
+      "filingDate": "2026-11-09",
+      "reportDate": "2026-09-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000054/emr-20260930.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 62599,
+          "chunks": 37,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 28949,
+          "chunks": 18,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "FDX",
+      "cik": "0001048911",
+      "accession": "0001048911-26-000105",
+      "filingDate": "2026-07-20",
+      "reportDate": "2026-05-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1048911/000104891126000105/fdx-20260531.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 95655,
+          "chunks": 57,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 91289,
+          "chunks": 61,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "GD",
+      "cik": "0000040533",
+      "accession": "0000040533-26-000006",
+      "filingDate": "2026-01-30",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000006/gd-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 46718,
+          "chunks": 29,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 23114,
+          "chunks": 16,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "GE",
+      "cik": "0000040545",
+      "accession": "0000040545-26-000008",
+      "filingDate": "2026-01-29",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000008/ge-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 71485,
+          "chunks": 43,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 60618,
+          "chunks": 39,
+          "method": "title-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "GEV",
+      "cik": "0001996810",
+      "accession": "0001996810-26-000015",
+      "filingDate": "2026-01-29",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000015/gev-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 72497,
+          "chunks": 38,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 74144,
+          "chunks": 39,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "GILD",
+      "cik": "0000882095",
+      "accession": "0000882095-26-000006",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000006/gild-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 47176,
+          "chunks": 27,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 83277,
+          "chunks": 52,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "GM",
+      "cik": "0001467858",
+      "accession": "0001467858-26-000013",
+      "filingDate": "2026-01-27",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785826000013/gm-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 84206,
+          "chunks": 51,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 67239,
+          "chunks": 41,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "accession": "0001652044-26-000018",
+      "filingDate": "2026-02-05",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 52314,
+          "chunks": 29,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 85160,
+          "chunks": 53,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "GS",
+      "cik": "0000886982",
+      "accession": "0000886982-26-000091",
+      "filingDate": "2026-02-25",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000091/gs-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 309315,
+          "chunks": 178,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 141771,
+          "chunks": 90,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "HD",
+      "cik": "0000354950",
+      "accession": "0001628280-26-019436",
+      "filingDate": "2026-03-18",
+      "reportDate": "2026-02-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 31251,
+          "chunks": 18,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 75327,
+          "chunks": 45,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "IBM",
+      "cik": "0000051143",
+      "accession": "0000051143-26-000010",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000010/ibm-20251231.htm",
+      "exhibit13Url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000010/ibm-20251231_d2.htm",
+      "sections": {
+        "7": {
+          "chars": 37532,
+          "chunks": 22,
+          "method": "exhibit-13",
+          "problem": null
+        },
+        "1A": {
+          "chars": 36226,
+          "chunks": 23,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "INTC",
+      "cik": "0000050863",
+      "accession": "0000050863-26-000011",
+      "filingDate": "2026-01-23",
+      "reportDate": "2025-12-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 56331,
+          "chunks": 35,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 96201,
+          "chunks": 60,
+          "method": "title-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "INTU",
+      "cik": "0000896878",
+      "accession": "0000896878-26-000037",
+      "filingDate": "2026-09-09",
+      "reportDate": "2026-07-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000037/intu-20260731.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 65922,
+          "chunks": 39,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 86189,
+          "chunks": 56,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "ISRG",
+      "cik": "0001035267",
+      "accession": "0001035267-26-000010",
+      "filingDate": "2026-02-03",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000010/isrg-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 107563,
+          "chunks": 65,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 185943,
+          "chunks": 118,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "JNJ",
+      "cik": "0000200406",
+      "accession": "0000200406-26-000016",
+      "filingDate": "2026-02-11",
+      "reportDate": "2025-12-28",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 65765,
+          "chunks": 39,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 43310,
+          "chunks": 28,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "JPM",
+      "cik": "0000019617",
+      "accession": "0001628280-26-008131",
+      "filingDate": "2026-02-13",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 390736,
+          "chunks": 215,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 112104,
+          "chunks": 64,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "KO",
+      "cik": "0000021344",
+      "accession": "0001628280-26-010047",
+      "filingDate": "2026-02-20",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 109512,
+          "chunks": 65,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 92229,
+          "chunks": 57,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "LIN",
+      "cik": "0001707925",
+      "accession": "0001628280-26-011430",
+      "filingDate": "2026-02-25",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1707925/000162828026011430/lin-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 72313,
+          "chunks": 42,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 26619,
+          "chunks": 16,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "LLY",
+      "cik": "0000059478",
+      "accession": "0000059478-26-000013",
+      "filingDate": "2026-02-12",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 48709,
+          "chunks": 29,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 77425,
+          "chunks": 49,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "LMT",
+      "cik": "0000936468",
+      "accession": "0001628280-26-004195",
+      "filingDate": "2026-01-29",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/936468/000162828026004195/lmt-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 93665,
+          "chunks": 55,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 78633,
+          "chunks": 53,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "LOW",
+      "cik": "0000060667",
+      "accession": "0000060667-26-000029",
+      "filingDate": "2026-03-23",
+      "reportDate": "2026-01-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 32110,
+          "chunks": 19,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 55045,
+          "chunks": 33,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "LRCX",
+      "cik": "0000707549",
+      "accession": "0000707549-26-000037",
+      "filingDate": "2026-08-07",
+      "reportDate": "2026-06-28",
+      "url": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000037/lrcx-20260628.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 33547,
+          "chunks": 20,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 96946,
+          "chunks": 55,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MA",
+      "cik": "0001141391",
+      "accession": "0001141391-26-000013",
+      "filingDate": "2026-02-11",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000013/ma-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 49688,
+          "chunks": 29,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 83098,
+          "chunks": 54,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MCD",
+      "cik": "0000063908",
+      "accession": "0000063908-26-000035",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000035/mcd-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 58551,
+          "chunks": 35,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 46954,
+          "chunks": 30,
+          "method": "title-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MDLZ",
+      "cik": "0001103982",
+      "accession": "0001628280-26-005345",
+      "filingDate": "2026-02-04",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026005345/mdlz-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 85990,
+          "chunks": 51,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 81314,
+          "chunks": 47,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MDT",
+      "cik": "0001613103",
+      "accession": "0001628280-26-044354",
+      "filingDate": "2026-06-18",
+      "reportDate": "2026-04-24",
+      "url": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026044354/mdt-20260424.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 75914,
+          "chunks": 43,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 84547,
+          "chunks": 54,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "META",
+      "cik": "0001326801",
+      "accession": "0001628280-26-003942",
+      "filingDate": "2026-01-29",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 60510,
+          "chunks": 36,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 195688,
+          "chunks": 117,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MMM",
+      "cik": "0000066740",
+      "accession": "0000066740-26-000014",
+      "filingDate": "2026-02-03",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/66740/000006674026000014/mmm-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 62941,
+          "chunks": 37,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 48189,
+          "chunks": 29,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MO",
+      "cik": "0000764180",
+      "accession": "0000764180-26-000017",
+      "filingDate": "2026-02-25",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/764180/000076418026000017/mo-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 149034,
+          "chunks": 89,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 68653,
+          "chunks": 43,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MRK",
+      "cik": "0000310158",
+      "accession": "0000310158-26-000063",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 140801,
+          "chunks": 88,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 77297,
+          "chunks": 46,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MS",
+      "cik": "0000895421",
+      "accession": "0000895421-26-000086",
+      "filingDate": "2026-02-19",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000086/ms-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 227868,
+          "chunks": 127,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 72699,
+          "chunks": 47,
+          "method": "title-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "accession": "0001193125-26-323660",
+      "filingDate": "2026-07-29",
+      "reportDate": "2026-06-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 51458,
+          "chunks": 30,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 81197,
+          "chunks": 49,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "MU",
+      "cik": "0000723125",
+      "accession": "0000723125-26-000023",
+      "filingDate": "2026-10-09",
+      "reportDate": "2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 39850,
+          "chunks": 26,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 118443,
+          "chunks": 68,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "NEE",
+      "cik": "0000753308",
+      "accession": "0000753308-26-000015",
+      "filingDate": "2026-02-13",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/753308/000075330826000015/nee-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 85414,
+          "chunks": 54,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 81590,
+          "chunks": 50,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "NFLX",
+      "cik": "0001065280",
+      "accession": "0001065280-26-000034",
+      "filingDate": "2026-01-23",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000034/nflx-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 37432,
+          "chunks": 23,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 75010,
+          "chunks": 47,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "NOW",
+      "cik": "0001373715",
+      "accession": "0001373715-26-000007",
+      "filingDate": "2026-01-29",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 54975,
+          "chunks": 34,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 82446,
+          "chunks": 53,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "NVDA",
+      "cik": "0001045810",
+      "accession": "0001045810-26-000021",
+      "filingDate": "2026-02-25",
+      "reportDate": "2026-01-25",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 34073,
+          "chunks": 20,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 114803,
+          "chunks": 70,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "ORCL",
+      "cik": "0001341439",
+      "accession": "0001193125-26-277521",
+      "filingDate": "2026-06-22",
+      "reportDate": "2026-05-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 65792,
+          "chunks": 40,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 101720,
+          "chunks": 66,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "PANW",
+      "cik": "0001327567",
+      "accession": "0001327567-26-000023",
+      "filingDate": "2026-09-10",
+      "reportDate": "2026-07-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/panw-20260731.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 61464,
+          "chunks": 37,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 123501,
+          "chunks": 77,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "PEP",
+      "cik": "0000077476",
+      "accession": "0000077476-26-000007",
+      "filingDate": "2026-02-03",
+      "reportDate": "2025-12-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000007/pep-20251227.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 240491,
+          "chunks": 138,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 66107,
+          "chunks": 38,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "PFE",
+      "cik": "0000078003",
+      "accession": "0000078003-26-000026",
+      "filingDate": "2026-02-26",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 105161,
+          "chunks": 63,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 87350,
+          "chunks": 54,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "PG",
+      "cik": "0000080424",
+      "accession": "0000080424-26-000103",
+      "filingDate": "2026-08-04",
+      "reportDate": "2026-06-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000103/pg-20260630.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 91707,
+          "chunks": 54,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 37842,
+          "chunks": 24,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "PLTR",
+      "cik": "0001321655",
+      "accession": "0001321655-26-000011",
+      "filingDate": "2026-02-17",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 52031,
+          "chunks": 30,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 298413,
+          "chunks": 180,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "PM",
+      "cik": "0001413329",
+      "accession": "0001628280-26-005939",
+      "filingDate": "2026-02-06",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1413329/000162828026005939/pm-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 22675,
+          "chunks": 13,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 60624,
+          "chunks": 37,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "QCOM",
+      "cik": "0000804328",
+      "accession": "0000804328-26-000128",
+      "filingDate": "2026-11-04",
+      "reportDate": "2026-09-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 31364,
+          "chunks": 18,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 132306,
+          "chunks": 81,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "RTX",
+      "cik": "0000101829",
+      "accession": "0000101829-26-000006",
+      "filingDate": "2026-02-06",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/rtx-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 124484,
+          "chunks": 74,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 98690,
+          "chunks": 58,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "SBUX",
+      "cik": "0000829224",
+      "accession": "0000829224-26-000162",
+      "filingDate": "2026-11-12",
+      "reportDate": "2026-09-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/829224/000082922426000162/sbux-20260927.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 65541,
+          "chunks": 39,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 62234,
+          "chunks": 40,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "SCHW",
+      "cik": "0000316709",
+      "accession": "0000316709-26-000009",
+      "filingDate": "2026-02-25",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000009/schw-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 161163,
+          "chunks": 94,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 51041,
+          "chunks": 33,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "SNDK",
+      "cik": "0002023554",
+      "accession": "0001628280-26-057406",
+      "filingDate": "2026-08-17",
+      "reportDate": "2026-07-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 46443,
+          "chunks": 28,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 114658,
+          "chunks": 70,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "SO",
+      "cik": "0000092122",
+      "accession": "0000092122-26-000006",
+      "filingDate": "2026-02-19",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/92122/000009212226000006/so-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 276418,
+          "chunks": 161,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 83171,
+          "chunks": 52,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "T",
+      "cik": "0000732717",
+      "accession": "0000732717-26-000120",
+      "filingDate": "2026-02-09",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/732717/000073271726000120/t-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 65277,
+          "chunks": 37,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 42533,
+          "chunks": 26,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "TMO",
+      "cik": "0000097745",
+      "accession": "0000097745-26-000018",
+      "filingDate": "2026-02-26",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000018/tmo-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 38725,
+          "chunks": 24,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 50752,
+          "chunks": 33,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "TMUS",
+      "cik": "0001283699",
+      "accession": "0001283699-26-000010",
+      "filingDate": "2026-02-11",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1283699/000128369926000010/tmus-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 100657,
+          "chunks": 57,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 71347,
+          "chunks": 44,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "TSLA",
+      "cik": "0001318605",
+      "accession": "0001628280-26-003952",
+      "filingDate": "2026-01-29",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 55355,
+          "chunks": 33,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 83710,
+          "chunks": 53,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "TXN",
+      "cik": "0000097476",
+      "accession": "0000097476-26-000059",
+      "filingDate": "2026-02-06",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000059/txn-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 18453,
+          "chunks": 11,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 27413,
+          "chunks": 18,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "UBER",
+      "cik": "0001543151",
+      "accession": "0001543151-26-000015",
+      "filingDate": "2026-02-13",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 79192,
+          "chunks": 47,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 232026,
+          "chunks": 142,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "UNH",
+      "cik": "0000731766",
+      "accession": "0000731766-26-000062",
+      "filingDate": "2026-03-02",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 48769,
+          "chunks": 27,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 66911,
+          "chunks": 45,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "UNP",
+      "cik": "0000100885",
+      "accession": "0000100885-26-000037",
+      "filingDate": "2026-02-06",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/100885/000010088526000037/unp-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 57954,
+          "chunks": 34,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 59620,
+          "chunks": 38,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "UPS",
+      "cik": "0001090727",
+      "accession": "0001628280-26-008432",
+      "filingDate": "2026-02-17",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1090727/000162828026008432/ups-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 103439,
+          "chunks": 60,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 41858,
+          "chunks": 28,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "USB",
+      "cik": "0000036104",
+      "accession": "0000036104-26-000011",
+      "filingDate": "2026-02-23",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/36104/000003610426000011/usb-20251231.htm",
+      "exhibit13Url": "https://www.sec.gov/Archives/edgar/data/36104/000003610426000011/usb-20251231_d2.htm",
+      "sections": {
+        "7": {
+          "chars": 156432,
+          "chunks": 90,
+          "method": "exhibit-13",
+          "problem": null
+        },
+        "1A": {
+          "chars": 97683,
+          "chunks": 64,
+          "method": "exhibit-13",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "V",
+      "cik": "0001403161",
+      "accession": "0001403161-26-000134",
+      "filingDate": "2026-11-05",
+      "reportDate": "2026-09-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 50039,
+          "chunks": 28,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 68434,
+          "chunks": 42,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "VZ",
+      "cik": "0000732712",
+      "accession": "0000732712-26-000007",
+      "filingDate": "2026-02-17",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/732712/000073271226000007/vz-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 112280,
+          "chunks": 65,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 36390,
+          "chunks": 24,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "WFC",
+      "cik": "0000072971",
+      "accession": "0000072971-26-000133",
+      "filingDate": "2026-02-24",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000133/wfc-20251231_d2.htm",
+      "exhibit13Url": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000133/wfc-20251231.htm",
+      "sections": {
+        "7": {
+          "chars": 240439,
+          "chunks": 133,
+          "method": "exhibit-13",
+          "problem": null
+        },
+        "1A": {
+          "chars": 99834,
+          "chunks": 64,
+          "method": "exhibit-13",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "WMT",
+      "cik": "0000104169",
+      "accession": "0000104169-26-000055",
+      "filingDate": "2026-03-13",
+      "reportDate": "2026-01-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 58036,
+          "chunks": 35,
+          "method": "item-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 93166,
+          "chunks": 59,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    },
+    {
+      "ticker": "XOM",
+      "cik": "0000034088",
+      "accession": "0000034088-26-000045",
+      "filingDate": "2026-02-18",
+      "reportDate": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm",
+      "exhibit13Url": null,
+      "sections": {
+        "7": {
+          "chars": 120244,
+          "chunks": 71,
+          "method": "title-heading",
+          "problem": null
+        },
+        "1A": {
+          "chars": 35780,
+          "chunks": 22,
+          "method": "item-heading",
+          "problem": null
+        }
+      }
+    }
+  ],
+  "failed": []
+}
