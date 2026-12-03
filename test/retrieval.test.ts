@@ -15,6 +15,7 @@ describe("runRetrievalEval", () => {
     const answers: Record<string, string[]> = { "q-hit1": ["A-1A-0001", "x"], "q-hit3": ["x", "y", "B-7-0002"], "q-miss": ["x", "y"] };
     const fake: FilingIndex = {
       backend: "local",
+      mode: "dense",
       search: async (_t, query) => answers[query]!.map((chunkId) => ({ chunkId, ticker: "T", section: "1A" as const, filingDate: "", score: 1, text: "" })),
     };
     const item = (id: string, relevant: string[]) => ({ id, ticker: "T", section: "1A" as const, question: id, relevant, evidence: [] });

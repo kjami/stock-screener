@@ -139,7 +139,7 @@ describe("vectors and local search", () => {
     writeVectors("JNJ", vectors, dir);
     writeManifest({ asOf: "2026-11-25", chunker: { targetTokens: 500, maxTokens: 700 }, embedding: { model: "mock-embedding", dimensions: vectors[0]!.length }, filings: [], failed: [] }, dir);
 
-    const index = localFilingIndex(config, dir);
+    const index = localFilingIndex(config, dir, "dense");
     const hits = await index.search("JNJ", "talc litigation", { k: 2 });
     expect(hits.map((h) => h.chunkId)).toEqual(["JNJ-1A-0000", "JNJ-7-0002"]);
     expect(hits[0]!.score).toBeGreaterThan(hits[1]!.score);
@@ -206,7 +206,8 @@ describe("vector-store config", () => {
   const base = { API_PROVIDER: "openai", API_KEY: "sk-test" };
   it("defaults to local search and the stock-screener-10k index", () => {
     const c = loadConfig(base);
-    expect(c.filings).toEqual({ vectorStore: "local", pinecone: undefined, secUserAgent: undefined });
+    expect(c.filings).toEqual({ vectorStore: "local", searchMode: "hybrid", pinecone: undefined, secUserAgent: undefined });
+    expect(loadConfig({ ...base, SEARCH_MODE: "Dense" }).filings.searchMode).toBe("dense");
     expect(loadConfig({ ...base, PINECONE_API_KEY: "pc" }).filings.pinecone).toEqual({ apiKey: "pc", index: "stock-screener-10k" });
   });
   it("needs a Pinecone key for VECTOR_STORE=pinecone", () => {

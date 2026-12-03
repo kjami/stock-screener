@@ -55,6 +55,7 @@ export interface RetrievalCase {
 
 export interface RetrievalSummary {
   backend: string;
+  mode: string;
   k: number;
   recallAtK: Rate;
   recallAt1: Rate;
@@ -70,11 +71,12 @@ export function scoreRetrieval(relevant: string[], retrieved: string[]): { first
   return { firstRelevantRank: idx < 0 ? null : idx + 1, foundRelevant: retrieved.filter((id) => rel.has(id)).length };
 }
 
-export function summarizeRetrieval(backend: string, k: number, cases: RetrievalCase[]): RetrievalSummary {
+export function summarizeRetrieval(backend: string, k: number, cases: RetrievalCase[], mode = "dense"): RetrievalSummary {
   const ms = cases.map((c) => c.ms).sort((a, b) => a - b);
   const pct = (p: number) => (ms.length ? ms[Math.min(ms.length - 1, Math.ceil((p / 100) * ms.length) - 1)]! : 0);
   return {
     backend,
+    mode,
     k,
     recallAtK: rate(cases.filter((c) => c.firstRelevantRank !== null).length, cases.length),
     recallAt1: rate(cases.filter((c) => c.firstRelevantRank === 1).length, cases.length),
@@ -94,5 +96,5 @@ export async function runRetrievalEval(index: FilingIndex, labels: RetrievalLabe
     const retrieved = hits.map((h) => h.chunkId);
     cases.push({ id: item.id, ticker: item.ticker, question: item.question, relevant: item.relevant, retrieved, ...scoreRetrieval(item.relevant, retrieved), ms });
   }
-  return { summary: summarizeRetrieval(index.backend, k, cases), cases };
+  return { summary: summarizeRetrieval(index.backend, k, cases, index.mode), cases };
 }

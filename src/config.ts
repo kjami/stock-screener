@@ -111,6 +111,8 @@ const EnvSchema = z.object({
   EMBEDDING_DIMENSIONS: opt(z.coerce.number().int().positive()),
 
   VECTOR_STORE: z.preprocess((v) => lower(blank(v)) ?? "local", z.enum(["local", "pinecone"])),
+  // Hybrid is the default since run 2026-12-03T04-39-19Z-retrieval-255c86: Recall@5 0.90 vs 0.767 dense.
+  SEARCH_MODE: z.preprocess((v) => lower(blank(v)) ?? "hybrid", z.enum(["dense", "hybrid"])),
   PINECONE_API_KEY: opt(z.string()),
   PINECONE_INDEX: z.preprocess((v) => blank(v) ?? "stock-screener-10k", z.string().regex(/^[a-z0-9-]{1,45}$/, "lower-case letters, digits and dashes")),
   SEC_USER_AGENT: opt(z.string()),
@@ -138,6 +140,8 @@ export interface Config {
   filings: {
     /** Where searchFilings looks: exact search over local vectors, or a Pinecone index. */
     vectorStore: "local" | "pinecone";
+    /** dense = embeddings only; hybrid = embeddings + BM25 keywords, merged by Reciprocal Rank Fusion. */
+    searchMode: "dense" | "hybrid";
     pinecone: { apiKey: string; index: string } | undefined;
     secUserAgent: string | undefined;
   };
@@ -225,6 +229,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     embedding: { provider: embProvider, apiKey: embKey, baseUrl: embIsMain ? e.API_BASE_URL : undefined, model: embModel ?? "", dimensions: e.EMBEDDING_DIMENSIONS },
     filings: {
       vectorStore: e.VECTOR_STORE,
+      searchMode: e.SEARCH_MODE,
       pinecone: e.PINECONE_API_KEY ? { apiKey: e.PINECONE_API_KEY, index: e.PINECONE_INDEX } : undefined,
       secUserAgent: e.SEC_USER_AGENT,
     },

@@ -10,8 +10,14 @@
  *
  * Both return the same hit shape, with the chunk text read from the
  * committed chunk files, so systems can't tell which backend they're on.
+ *
+ * SEARCH_MODE=hybrid adds BM25 keyword ranking over the same company's chunk
+ * text (in memory, so it works with either backend) and merges it with the
+ * dense ranking by Reciprocal Rank Fusion. The hit `score` is then the RRF
+ * score, not a cosine similarity.
  */
 import { Pinecone } from "@pinecone-database/pinecone";
+import { Bm25Index, reciprocalRankFusion } from "./bm25.ts";
 import type { Config } from "../config.ts";
 import type { FilingSection } from "../schemas/index.ts";
 import type { Chunk } from "./chunk.ts";
@@ -33,32 +39,55 @@ export interface SearchOptions {
   section?: FilingSection;
 }
 
+export type SearchMode = "dense" | "hybrid";
+
 export interface FilingIndex {
   readonly backend: "local" | "pinecone";
+  readonly mode: SearchMode;
   /** Empty array for a ticker with no chunks (not in the corpus, or extraction failed). */
   search(ticker: string, query: string, opts?: SearchOptions): Promise<FilingHit[]>;
 }
 
 export const DEFAULT_K = 5;
+/** How deep each ranking goes before fusion; a company has ~100 chunks, so 50 covers the plausible candidates. */
+export const HYBRID_DEPTH = 50;
 
 /** Embeds the query once, then asks the backend for the nearest chunks. */
 type VectorSearch = (ticker: string, vector: number[], k: number, section?: FilingSection) => Promise<{ chunkId: string; score: number }[]>;
 
-function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: VectorSearch, dir?: string): FilingIndex {
+function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: VectorSearch, dir?: string, mode: SearchMode = config.filings.searchMode): FilingIndex {
   const chunkCache = new Map<string, Map<string, Chunk>>();
+  const bm25Cache = new Map<string, Bm25Index>();
   const chunksOf = (t: string) => {
     let m = chunkCache.get(t);
     if (!m) chunkCache.set(t, (m = new Map(readChunks(t, dir).map((c) => [c.chunkId, c]))));
     return m;
   };
+  const bm25Of = (t: string) => {
+    let i = bm25Cache.get(t);
+    if (!i) bm25Cache.set(t, (i = new Bm25Index([...chunksOf(t).values()].map((c) => ({ id: c.chunkId, text: c.text })))));
+    return i;
+  };
   return {
     backend,
+    mode,
     async search(ticker, query, opts = {}) {
       const chunks = chunksOf(ticker);
       if (!chunks.size) return [];
+      const k = opts.k ?? DEFAULT_K;
       const { vector } = await embedQuery(config, query);
-      const hits = await nearest(ticker, vector, opts.k ?? DEFAULT_K, opts.section);
-      return hits.flatMap(({ chunkId, score }) => {
+      let ranked: { chunkId: string; score: number }[];
+      if (mode === "hybrid") {
+        const dense = await nearest(ticker, vector, HYBRID_DEPTH, opts.section);
+        const inSection = opts.section ? (id: string) => chunks.get(id)?.section === opts.section : undefined;
+        const keyword = bm25Of(ticker).search(query, inSection).slice(0, HYBRID_DEPTH);
+        ranked = reciprocalRankFusion([dense.map((d) => d.chunkId), keyword.map((d) => d.id)])
+          .slice(0, k)
+          .map((r) => ({ chunkId: r.id, score: r.score }));
+      } else {
+        ranked = await nearest(ticker, vector, k, opts.section);
+      }
+      return ranked.flatMap(({ chunkId, score }) => {
         const c = chunks.get(chunkId);
         return c ? [{ chunkId, ticker: c.ticker, section: c.section, filingDate: c.filingDate, score: Math.round(score * 10000) / 10000, text: c.text }] : [];
       });
@@ -66,7 +95,7 @@ function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: Vec
   };
 }
 
-export function localFilingIndex(config: Config, dir?: string): FilingIndex {
+export function localFilingIndex(config: Config, dir?: string, mode?: SearchMode): FilingIndex {
   const dims = readManifest(dir)?.embedding?.dimensions;
   const cache = new Map<string, { chunks: Chunk[]; vectors: Float32Array[] }>();
   const load = (t: string) => {
@@ -97,10 +126,11 @@ export function localFilingIndex(config: Config, dir?: string): FilingIndex {
       return scored.sort((a, b) => b.score - a.score).slice(0, k);
     },
     dir,
+    mode,
   );
 }
 
-export function pineconeFilingIndex(config: Config, dir?: string): FilingIndex {
+export function pineconeFilingIndex(config: Config, dir?: string, mode?: SearchMode): FilingIndex {
   const pc = config.filings.pinecone;
   if (!pc) throw new Error("VECTOR_STORE=pinecone needs PINECONE_API_KEY");
   const index = new Pinecone({ apiKey: pc.apiKey }).index({ name: pc.index });
@@ -112,9 +142,10 @@ export function pineconeFilingIndex(config: Config, dir?: string): FilingIndex {
       return res.matches.map((m) => ({ chunkId: m.id, score: m.score ?? 0 }));
     },
     dir,
+    mode,
   );
 }
 
-export function createFilingIndex(config: Config, backend = config.filings.vectorStore): FilingIndex {
-  return backend === "pinecone" ? pineconeFilingIndex(config) : localFilingIndex(config);
+export function createFilingIndex(config: Config, backend = config.filings.vectorStore, mode: SearchMode = config.filings.searchMode): FilingIndex {
+  return backend === "pinecone" ? pineconeFilingIndex(config, undefined, mode) : localFilingIndex(config, undefined, mode);
 }

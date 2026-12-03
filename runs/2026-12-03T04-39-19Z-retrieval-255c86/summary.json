@@ -1,0 +1,146 @@
+{
+  "runId": "2026-12-03T04-39-19Z-retrieval-255c86",
+  "k": 5,
+  "embedding": {
+    "model": "text-embedding-3-small",
+    "dimensions": 1536
+  },
+  "corpus": {
+    "asOf": "2026-11-25",
+    "chunker": {
+      "targetTokens": 500,
+      "maxTokens": 700
+    }
+  },
+  "labelsStatus": "reviewed",
+  "summaries": [
+    {
+      "backend": "local",
+      "mode": "dense",
+      "k": 5,
+      "recallAtK": {
+        "value": 0.7667,
+        "num": 23,
+        "den": 30
+      },
+      "recallAt1": {
+        "value": 0.5333,
+        "num": 16,
+        "den": 30
+      },
+      "mrrAtK": 0.65,
+      "coverageAtK": {
+        "value": 0.6809,
+        "num": 32,
+        "den": 47
+      },
+      "latency": {
+        "p50Ms": 225,
+        "p95Ms": 620
+      },
+      "misses": [
+        "r05",
+        "r08",
+        "r18",
+        "r20",
+        "r27",
+        "r28",
+        "r29"
+      ]
+    },
+    {
+      "backend": "local",
+      "mode": "hybrid",
+      "k": 5,
+      "recallAtK": {
+        "value": 0.9,
+        "num": 27,
+        "den": 30
+      },
+      "recallAt1": {
+        "value": 0.6,
+        "num": 18,
+        "den": 30
+      },
+      "mrrAtK": 0.712,
+      "coverageAtK": {
+        "value": 0.7872,
+        "num": 37,
+        "den": 47
+      },
+      "latency": {
+        "p50Ms": 227,
+        "p95Ms": 282
+      },
+      "misses": [
+        "r21",
+        "r27",
+        "r28"
+      ]
+    },
+    {
+      "backend": "pinecone",
+      "mode": "dense",
+      "k": 5,
+      "recallAtK": {
+        "value": 0.7667,
+        "num": 23,
+        "den": 30
+      },
+      "recallAt1": {
+        "value": 0.5333,
+        "num": 16,
+        "den": 30
+      },
+      "mrrAtK": 0.65,
+      "coverageAtK": {
+        "value": 0.6809,
+        "num": 32,
+        "den": 47
+      },
+      "latency": {
+        "p50Ms": 284,
+        "p95Ms": 431
+      },
+      "misses": [
+        "r05",
+        "r08",
+        "r18",
+        "r20",
+        "r27",
+        "r28",
+        "r29"
+      ]
+    },
+    {
+      "backend": "pinecone",
+      "mode": "hybrid",
+      "k": 5,
+      "recallAtK": {
+        "value": 0.9,
+        "num": 27,
+        "den": 30
+      },
+      "recallAt1": {
+        "value": 0.6,
+        "num": 18,
+        "den": 30
+      },
+      "mrrAtK": 0.712,
+      "coverageAtK": {
+        "value": 0.7872,
+        "num": 37,
+        "den": 47
+      },
+      "latency": {
+        "p50Ms": 276,
+        "p95Ms": 355
+      },
+      "misses": [
+        "r21",
+        "r27",
+        "r28"
+      ]
+    }
+  ]
+}

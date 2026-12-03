@@ -29,7 +29,7 @@ cp .env.example .env   # then set API_PROVIDER and API_KEY
 | `pnpm eval --system s0 --subset variance --repeat 3` | Run the 10-case variance subset 3 times |
 | `pnpm ingest` | Build the 10-K corpus: download from EDGAR → extract Items 1A + 7 → chunk → embed → upsert to Pinecone (`--stage download\|extract\|embed\|upsert`, `--tickers JNJ,JPM`) |
 | `pnpm filings JNJ "talc litigation" --store both` | Try `searchFilings` on one company, local and Pinecone side by side |
-| `pnpm eval:retrieval --store both` | Recall@5 on the 30 hand-labelled retrieval questions (needs reviewed labels) |
+| `pnpm eval:retrieval --store both --mode both` | Recall@5 on the 30 hand-labelled retrieval questions, for each backend and search mode |
 
 ## Configuration
 
@@ -38,7 +38,7 @@ All settings are in `.env`; see [.env.example](.env.example).
 - **Reasoning effort:** `REASONING_EFFORT` (`none`…`high`) for gpt-5-family models; temperature only applies at `none`.
 - **Model provider:** `API_PROVIDER` is `openai`, `anthropic`, `google`, `openai-compatible` (needs `API_BASE_URL`) or `mock`. Each role (generator, orchestrator, sub-agent, judge) has a default model that `MODEL_<ROLE>` overrides.
 - **Observability:** set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL` to trace runs in [Langfuse](https://langfuse.com). Each eval case becomes one trace named `<system>/<caseId>`, and each eval run becomes one Langfuse session named after its run id. Every model call is nested under its trace with tokens, latency and cost, and the case's code metrics are attached as scores (`profile_rule_pass`, `portfolio_fit`, `gap_flag_correct`, …). `LANGFUSE_ENABLED=false` turns tracing off; mock runs and tests are never traced. The local `runs/` files remain the source of truth for results.
-- **10-K index:** `VECTOR_STORE=local` (default) does exact cosine search over `data/filings/vectors/`; `VECTOR_STORE=pinecone` queries the Pinecone index named by `PINECONE_INDEX`, which `pnpm ingest` creates (serverless, cosine, one namespace per ticker). Both backends return the same hits. Chunk text and the filings manifest are committed. The vectors (~60 MB) are not: `pnpm ingest --stage embed` rebuilds them for about $0.07.
+- **10-K index:** `VECTOR_STORE=local` (default) does exact cosine search over `data/filings/vectors/`; `VECTOR_STORE=pinecone` queries the Pinecone index named by `PINECONE_INDEX`, which `pnpm ingest` creates (serverless, cosine, one namespace per ticker). Both backends return the same hits. `SEARCH_MODE=hybrid` (default) adds BM25 keyword ranking over the company's chunk text and merges it with the dense ranking by Reciprocal Rank Fusion; `SEARCH_MODE=dense` is embeddings only. Hybrid lifted Recall@5 from 0.767 to 0.90 on the frozen labels (run `2026-12-03T04-39-19Z-retrieval-255c86`). Chunk text and the filings manifest are committed. The vectors (~60 MB) are not: `pnpm ingest --stage embed` rebuilds them for about $0.07.
 - **Data mode:** `DATA_MODE` is `snapshot` (dated JSON under `data/snapshot/`) or `live`. Evals always use the snapshot.
 
 ## Layout

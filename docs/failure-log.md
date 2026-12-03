@@ -4,6 +4,37 @@ Failures and pivots from real runs and evaluations, kept for the README failure 
 
 Newest first.
 
+## 2026-12-03 · Hybrid retrieval (BM25 + dense, Reciprocal Rank Fusion)
+
+Run `2026-12-03T04-39-19Z-retrieval-255c86`, same frozen labels. Summary: [runs/2026-12-03T04-39-19Z-retrieval-255c86/summary.md](../runs/2026-12-03T04-39-19Z-retrieval-255c86/summary.md).
+
+### Dense-only missed exact-term questions → hybrid fixes most
+
+- **Tried:** BM25 keyword ranking over each company's chunk text (k1 1.2, b 0.75, standard defaults, not tuned on the labels), merged with the dense ranking by Reciprocal Rank Fusion (k 60). Each ranking runs 50 deep. Hand-written in src/filings/bm25.ts; it works the same with the local and Pinecone backends.
+- **Result:** identical on both backends:
+
+  | Metric | Dense | Hybrid | Target |
+  | --- | --- | --- | --- |
+  | Recall@5 | 76.7% (23/30) | 90.0% (27/30) | ≥ 0.8 |
+  | Recall@1 | 53.3% | 60.0% | – |
+  | MRR@5 | 0.65 | 0.712 | – |
+  | Coverage@5 | 68.1% | 78.7% | – |
+
+  Latency is unchanged (p50 ~230 ms local, ~280 ms Pinecone, mostly the query embedding). Hybrid fixed r05, r08, r18, r20 and r29, and moved five other questions from rank 2 to rank 1.
+- **Pivot:** SEARCH_MODE=hybrid is now the default for searchFilings, so S1–S3 use it.
+
+### Hybrid breaks an abbreviation match
+
+- **Broke:** r21 (GE) was rank 1 with dense search and fell out of the top 5 with hybrid. The question says "remaining performance obligation"; the answering chunk only says "RPO". BM25 gets no credit for the abbreviation, so it promotes other GE chunks that share "GE", "Aerospace" and "2025".
+- **Evidence:** run above, r21.
+- **Pivot:** none yet. One question isn't enough to justify query expansion or synonym lists; noted as a known BM25 limitation.
+
+### Still missed
+
+- **Broke:** r27 (GS Asset & Wealth Management): both modes rank the segment fee tables above the narrative chunk that explains the change. r28 (PLTR) is the label gap found in the dense run: the unlabelled chunk PLTR-1A-0131 is rank 1 in both modes. Counting it would give hybrid 28/30, but the official number stays on the frozen labels.
+- **Evidence:** run above.
+- **Pivot:** none planned; reranking would be the next step if S1–S3 citation quality shows retrieval as the bottleneck.
+
 ## 2026-12-03 · First Recall@5 run (dense-only)
 
 Run `2026-12-03T04-24-00Z-retrieval-9d0cbd`, 30 reviewed questions frozen in commit fd3793a before the run. Summary: [runs/2026-12-03T04-24-00Z-retrieval-9d0cbd/summary.md](../runs/2026-12-03T04-24-00Z-retrieval-9d0cbd/summary.md).
