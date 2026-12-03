@@ -54,4 +54,4 @@ Cases: 30 × 1 repeat(s) = 30 runs · failed (error or invalid JSON): 0 · picks
 | agg-07 | NVDA, AMZN, META, JPM, AAPL | JPM | – | pass | yes (yes) | 0.24 → 0.54 |
 | agg-10 | META, NFLX, AMZN | – | – | pass | yes (yes) | 0.71 → 0.83 |
 
-Re-scored 2026-12-03T05:16:29.590Z: numeric-claim extractor: skip 'S&P 100' read as a beta value
+Re-scored 2026-12-03T05:36:02.639Z: numeric-claim extractor: a number followed by % is never a beta claim

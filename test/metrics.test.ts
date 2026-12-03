@@ -105,6 +105,8 @@ describe("extractRationaleClaims", () => {
     expect(extractRationaleClaims("Qualifies on revenue growth and beta, with the 10-K emphasizing AI investment.")).toEqual([]);
     expect(extractRationaleClaims("A beta of 0.8 – 1.0 range")).toEqual([]);
     expect(extractRationaleClaims("One of the lowest-beta S&P 100 names in the snapshot.")).toEqual([]);
+    // The 3% is a yield claim, not a beta claim.
+    expect(extractRationaleClaims("Fits with low beta, nearly 3% yield, and strong free cash flow.")).toEqual([{ field: "dividendYieldPct", value: 3 }]);
   });
 });
 

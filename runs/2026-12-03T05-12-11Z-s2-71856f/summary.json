@@ -124,6 +124,10 @@
     {
       "at": "2026-12-03T05:16:29.611Z",
       "reason": "numeric-claim extractor: skip 'S&P 100' read as a beta value"
+    },
+    {
+      "at": "2026-12-03T05:36:02.662Z",
+      "reason": "numeric-claim extractor: a number followed by % is never a beta claim"
     }
   ]
 }

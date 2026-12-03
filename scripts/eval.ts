@@ -24,9 +24,10 @@ import { createFilingIndex } from "../src/filings/search.ts";
 import { s0 } from "../src/systems/s0.ts";
 import { s1 } from "../src/systems/s1.ts";
 import { s2 } from "../src/systems/s2.ts";
+import { s3 } from "../src/systems/s3.ts";
 import type { System } from "../src/systems/types.ts";
 
-const SYSTEMS: Record<string, System> = { s0, s1, s2 };
+const SYSTEMS: Record<string, System> = { s0, s1, s2, s3 };
 /** Systems that search filings get a shared index. */
 const USES_FILINGS = new Set(["s1", "s2", "s3"]);
 
@@ -75,10 +76,10 @@ const refs = buildReferences({
 
 const repeats = Number(values.repeat);
 const tracer = initTracing(config);
-console.log(`${system.label}: ${cases.length} case(s) × ${repeats}, provider=${config.provider} generator=${config.models.generator} effort=${config.reasoningEffort ?? "default"} tracing=${tracer.enabled ? "langfuse" : "off"}`);
+console.log(`${system.label}: ${cases.length} case(s) × ${repeats}, provider=${config.provider} generator=${config.models.generator}${system.id === "s3" ? ` orchestrator=${config.models.orchestrator} subagent=${config.models.subagent}` : ""} effort=${config.reasoningEffort ?? "default"} tracing=${tracer.enabled ? "langfuse" : "off"}`);
 
 const { report, dir } = await runEval({
-  system: { ...system, label: `${system.label} (${config.models.generator})` },
+  system: { ...system, label: `${system.label} (${system.id === "s3" ? `${config.models.orchestrator} + ${config.models.subagent}` : config.models.generator})` },
   cases,
   config,
   data: createDataSources(config, universe),

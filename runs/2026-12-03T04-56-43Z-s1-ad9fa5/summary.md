@@ -54,4 +54,4 @@ Cases: 30 × 1 repeat(s) = 30 runs · failed (error or invalid JSON): 0 · picks
 | agg-09 | SNDK, AMZN, CAT, NFLX | – | – | pass | yes (yes) | 0.41 → 0.75 |
 | agg-10 | SNDK, AMD, CAT, NFLX, BLK | – | – | pass | yes (yes) | 0.71 → 1.09 |
 
-Re-scored 2026-12-03T05:16:29.602Z: numeric-claim extractor: skip 'S&P 100' read as a beta value
+Re-scored 2026-12-03T05:36:02.654Z: numeric-claim extractor: a number followed by % is never a beta claim

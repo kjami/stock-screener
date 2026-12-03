@@ -54,4 +54,4 @@ Cases: 30 × 1 repeat(s) = 30 runs · failed (error or invalid JSON): 0 · picks
 | agg-10 | AMD, MU, INTC, LRCX, ORCL | – | – | pass | yes (yes) | 0.71 → 1.11 |
 | agg-09 | SNDK, MU, NVDA, AMD, INTC | – | – | pass | yes (yes) | 0.41 → 0.99 |
 
-Re-scored 2026-12-03T05:16:29.611Z: numeric-claim extractor: skip 'S&P 100' read as a beta value
+Re-scored 2026-12-03T05:36:02.662Z: numeric-claim extractor: a number followed by % is never a beta claim

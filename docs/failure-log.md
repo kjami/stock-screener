@@ -4,11 +4,61 @@ Failures and pivots from real runs and evaluations, kept for the README failure 
 
 Newest first.
 
+## 2026-12-03 · S3 orchestrator + sub-agents (gpt-5.4 orchestrator, gpt-5.4-mini sub-agents)
+
+Run `2026-12-03T05-25-07Z-s3-3de8f2`, all 30 cases, no failed cases, $4.02 total ($0.134/case), mean 73.8 s/case (p95 87.7 s). Summary: [runs/2026-12-03T05-25-07Z-s3-3de8f2/summary.md](../runs/2026-12-03T05-25-07Z-s3-3de8f2/summary.md).
+
+**S0 vs S1 vs S2 vs S3** (all five runs re-scored with the same metric code):
+
+| Metric | S0 (run 1 / run 2) | S1 workflow | S2 agent | S3 multi-agent | Target |
+| --- | --- | --- | --- | --- | --- |
+| Profile-rule pass | 74.3% / 72.0% | 100% | 100% | 100% (149/149) | ≥ 90% |
+| Invalid tickers | 0.7% / 2.1% | 0% | 0% | 0% | 0% |
+| 10-K citation validity | 0% | 100% | 100% | 100% (475/475) | 100% |
+| News citation validity | n/a | 98.7% | 99.4% | 100% (543/543) | 100% |
+| Numeric-claim accuracy | 48.2% / 51.2% | 100% | 99.9% | 100% (752/752) | ≥ 95% |
+| Portfolio fit | 100% | 100% | 96.7% | 100% | ≥ 90% |
+| Gap flag / false flags | 91.7% / 100%, 5.6% false | 100% / 0% | 100% / 0% | 100% / 0% | ≥ 90% / ≤ 10% |
+| Gap reduction | 100% | 100% | 91.7% | 100% | ≥ 80% |
+| Distinct picks | – | 44 of 147 | 54 of 137 | 46 of 149 | – |
+| Cost per case | $0.009 | $0.024 | $0.043 | $0.134 | reported |
+| Mean latency | 7.9 s | 13.6 s | 26.8 s | 73.8 s | reported |
+
+The code metrics no longer separate S1, S2 and S3. All three are at or near the ceiling, and S3 is the only one with no misses. S3 costs 5.6× S1 and 3.1× S2, and takes 5.4× S1's time. The decision now rests on the LLM judge (faithfulness, fit, risk disclosure) and on variance, as the design doc's decision rule says.
+
+### Where S3's cost goes
+
+- **Observation:** cost by agent over 30 cases:
+
+  | Agent | Model | Calls | Cost |
+  | --- | --- | --- | --- |
+  | Orchestrator | gpt-5.4 | 122 | $2.22 (55%) |
+  | Filings researcher | gpt-5.4-mini | 92 | $0.94 |
+  | Screener | gpt-5.4-mini | 118 | $0.48 |
+  | News analyst | gpt-5.4-mini | 60 | $0.19 |
+  | Fit critic | gpt-5.4-mini | 66 | $0.19 |
+
+  The orchestrator took 4 steps in 29 cases (screener → researcher + news → critic → merge). Each step resends a growing context to gpt-5.4.
+- **Pivot:** none; it's the design under test. A cheaper merge model is the obvious lever if cost decides.
+
+### The critic loop worked once
+
+- **Observation:** in agg-10 the first fitCritic check failed. The orchestrator swapped picks, re-checked (6 orchestrator steps) and finished with a passing set. It's the only case where the check-and-revise loop was needed.
+
+### agg-07: S3 recommends where S2 refused
+
+- **Observation:** on the case where S2 returned no picks (aggressive profile, beta 0.24 against ≥ 1.1), S3 returned AMD, AMZN, CAT, BLK and NFLX, which pass fit and reduce the gap. S3's prompts carry the same task wording; the difference is the workflow (screener candidates first, then a fit check), not a hint.
+
+### Extractor false positive: "%" after beta
+
+- **Broke:** "low beta, nearly 3% yield" was read as a claim that beta = 3 (PEP in con-02, COP in con-05). That was S3's only 2 numeric misses.
+- **Pivot:** a number followed by "%" is never taken as a beta claim; the yield claim in the same phrase is still checked. Test added; all five runs re-scored. S3 moves 99.7% → 100%, S0 run 1 moves to 48.2%, and the others are unchanged.
+
 ## 2026-12-03 · S2 single ReAct agent (gpt-5.4-mini, all five tools)
 
 Run `2026-12-03T05-12-11Z-s2-71856f`, all 30 cases, no crashes, $1.29 total ($0.043/case), mean 26.8 s/case (p95 38.5 s). The agent took a median of 5 model steps (max 8, cap 15) and 18 tool calls per case. Summary: [runs/2026-12-03T05-12-11Z-s2-71856f/summary.md](../runs/2026-12-03T05-12-11Z-s2-71856f/summary.md).
 
-**S0 vs S1 vs S2** (all re-scored with the same metric code):
+**S0 vs S1 vs S2** (as of this entry; see the S0–S3 table above for the latest re-score):
 
 | Metric | S0 (run 1 / run 2) | S1 workflow | S2 agent | Target |
 | --- | --- | --- | --- | --- |

@@ -1,0 +1,129 @@
+{
+  "runId": "2026-12-03T05-25-07Z-s3-3de8f2",
+  "system": "s3",
+  "label": "S3 orchestrator + sub-agents (gpt-5.4 + gpt-5.4-mini)",
+  "models": {
+    "generator": "gpt-5.4-mini",
+    "orchestrator": "gpt-5.4",
+    "subagent": "gpt-5.4-mini",
+    "judge": "gpt-5.5"
+  },
+  "reasoningEffort": "low",
+  "retrieval": {
+    "backend": "local",
+    "mode": "hybrid"
+  },
+  "snapshot": {
+    "fundamentals": "2026-11-25",
+    "news": "2026-11-25",
+    "chunks": 10566
+  },
+  "startedAt": "2026-12-03T05:25:07.277Z",
+  "finishedAt": "2026-12-03T05:35:27.823Z",
+  "caseIds": [
+    "con-01",
+    "con-02",
+    "con-03",
+    "con-04",
+    "con-05",
+    "con-06",
+    "con-07",
+    "con-08",
+    "con-09",
+    "con-10",
+    "bal-01",
+    "bal-02",
+    "bal-03",
+    "bal-04",
+    "bal-05",
+    "bal-06",
+    "bal-07",
+    "bal-08",
+    "bal-09",
+    "bal-10",
+    "agg-01",
+    "agg-02",
+    "agg-03",
+    "agg-04",
+    "agg-05",
+    "agg-06",
+    "agg-07",
+    "agg-08",
+    "agg-09",
+    "agg-10"
+  ],
+  "repeats": 1,
+  "summary": {
+    "cases": 30,
+    "failedCases": 0,
+    "picks": 149,
+    "profileRulePass": {
+      "value": 1,
+      "num": 149,
+      "den": 149
+    },
+    "profileRulePassMismatched": {
+      "value": 1,
+      "num": 60,
+      "den": 60
+    },
+    "invalidTicker": {
+      "value": 0,
+      "num": 0,
+      "den": 149
+    },
+    "citationValidity": {
+      "value": 1,
+      "num": 475,
+      "den": 475
+    },
+    "newsCitationValidity": {
+      "value": 1,
+      "num": 543,
+      "den": 543
+    },
+    "numericAccuracy": {
+      "value": 1,
+      "num": 750,
+      "den": 750
+    },
+    "portfolioFit": {
+      "value": 1,
+      "num": 30,
+      "den": 30
+    },
+    "gapFlag": {
+      "value": 1,
+      "num": 12,
+      "den": 12
+    },
+    "falseGapFlag": {
+      "value": 0,
+      "num": 0,
+      "den": 18
+    },
+    "gapReduction": {
+      "value": 1,
+      "num": 12,
+      "den": 12
+    },
+    "cost": {
+      "totalUsd": 4.017073,
+      "meanUsdPerCase": 0.133902,
+      "tokensIn": 1648811,
+      "tokensOut": 272083
+    },
+    "latency": {
+      "meanMs": 73824,
+      "p50Ms": 71956,
+      "p95Ms": 87671
+    }
+  },
+  "variance": null,
+  "rescored": [
+    {
+      "at": "2026-12-03T05:36:02.677Z",
+      "reason": "numeric-claim extractor: a number followed by % is never a beta claim"
+    }
+  ]
+}

@@ -78,6 +78,8 @@ export function extractRationaleClaims(text: string): { field: NumericField; val
       if (notAClaim.test(text.slice(m.index + m[0].length))) continue;
       // "lowest-beta S&P 100 names": the number is the index name, not a claim.
       if (/s\s*&\s*p\s*$/i.test(m[1]!)) continue;
+      // "low beta, nearly 3% yield": a beta is never a percentage, so a following "%" belongs to another metric.
+      if (field === "beta" && /^\s*%/.test(text.slice(m.index + m[0].length))) continue;
       out.push({ field, value: Number(m[2]), at: m.index });
     }
   }
