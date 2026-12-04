@@ -12,6 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { buildResults } from "./app-results.ts";
 import { alternatives, explore, OTHER_SYSTEMS, runSystem, type AppDeps, type AppEvent } from "../src/app/stream.ts";
 import { loadConfigFromProcess, type Config } from "../src/config.ts";
 import { FinnhubClient } from "../src/data/finnhub.ts";
@@ -140,6 +141,7 @@ createServer((req, res) => {
   if (req.method === "GET" && (url === "/" || url === "/index.html")) return send(res, 200, readFileSync(PAGE, "utf8"), "text/html");
   if (req.method === "GET" && url === "/api/meta")
     return send(res, 200, JSON.stringify({ asOf, snapshotDate: set.fundamentalsSnapshot, dataMode: { fundamentals: config.data.fundamentalsMode, news: config.data.newsMode }, rules: RULES, maxSectorWeight: MAX_SECTOR_WEIGHT, pickWeight: PICK_WEIGHT, model: config.models.generator, bands: Object.fromEntries(Profile.options.map((p) => [p, band(p)])), cases, symbols }));
+  if (req.method === "GET" && url === "/api/results") return send(res, 200, JSON.stringify(buildResults()));
   if (req.method === "POST" && (url === "/api/explore" || url === "/api/alternatives")) {
     stream(req, res, url === "/api/explore" ? "explore" : "alternatives").catch((err) => send(res, 400, JSON.stringify({ error: String(err) })));
     return;

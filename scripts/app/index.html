@@ -137,6 +137,26 @@
   .gloss .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .gloss .toc a { padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--ink); text-decoration: none; font-size: 12.5px; }
   .gloss .toc a:hover { background: var(--accent-soft); color: var(--accent); }
+  .hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .hero .big { font-size: 26px; font-weight: 800; }
+  .hero .why { flex: 1; min-width: 260px; color: var(--muted); }
+  .steps4 { counter-reset: st; list-style: none; padding: 0; margin: 0; }
+  .steps4 li { counter-increment: st; display: grid; grid-template-columns: 28px 1fr; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .steps4 li::before { content: counter(st); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; font-size: 12.5px; }
+  .steps4 .chips { margin-top: 2px; }
+  table.cmp th, table.cmp td { text-align: right; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+  table.cmp td.win, table.cmp th.win { background: var(--accent-soft); }
+  table.cmp tr.sec td { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; padding-top: 12px; border-bottom: none; }
+  .bars { display: grid; grid-template-columns: 150px 1fr 70px; gap: 6px 10px; align-items: center; font-size: 13px; }
+  .bars .track { height: 14px; background: var(--chip); border-radius: 4px; overflow: hidden; }
+  .bars .fill { height: 100%; background: var(--accent); border-radius: 4px; }
+  .bars .fill.dim { background: var(--muted); opacity: .45; }
+  .bars .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi .stat { font-size: 24px; }
+  ul.lim { margin: 6px 0 0; padding-left: 18px; }
+  ul.lim li { margin: 6px 0; }
   .sughead { display: flex; align-items: baseline; gap: 10px; }
   .sughead h3 { flex: 1; }
   .linkbtn { all: unset; cursor: pointer; color: var(--accent); font-size: 12.5px; font-weight: 600; }
@@ -146,7 +166,7 @@
 <body>
 <div class="topbar">
   <b style="white-space:nowrap">Stock screener</b>
-  <nav class="tabs" aria-label="Pages"><a href="#screener" id="tabScreener" class="on">Screener</a><a href="#glossary" id="tabGlossary">Glossary</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="#screener" id="tabScreener" class="on">Screener</a><a href="#results" id="tabResults">Results</a><a href="#glossary" id="tabGlossary">Glossary</a></nav>
 </div>
 <div class="disclaimer" role="note">⚠ AI can make mistakes. Check the code checks and citations on each pick. Not financial advice.</div>
 
@@ -183,6 +203,7 @@
   <div id="out"></div>
 </div>
 
+<div class="wrap" id="resultsPage" hidden></div>
 <div class="wrap gloss" id="glossaryPage" hidden></div>
 <footer class="footer" id="footer"></footer>
 
@@ -647,8 +668,10 @@ $("#mockForm").addEventListener("submit", (e) => {
 
 function route() {
   const g = location.hash === "#glossary" || location.hash.startsWith("#g-");
-  $("#screenerPage").hidden = g; $("#glossaryPage").hidden = !g;
-  $("#tabScreener").classList.toggle("on", !g); $("#tabGlossary").classList.toggle("on", g);
+  const r = location.hash === "#results";
+  $("#screenerPage").hidden = g || r; $("#glossaryPage").hidden = !g; $("#resultsPage").hidden = !r;
+  $("#tabScreener").classList.toggle("on", !g && !r); $("#tabGlossary").classList.toggle("on", g); $("#tabResults").classList.toggle("on", r);
+  if (r) loadResults();
   if (g && location.hash.startsWith("#g-")) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   else window.scrollTo(0, 0);
 }
@@ -705,6 +728,102 @@ function glossaryHtml() {
     <div class="toc">${groups.flatMap(([, items]) => items.map(([t]) => `<a href="#${id(t)}">${esc(t)}</a>`)).join("")}</div>
     ${groups.map(([title, items]) => `<section><h3>${esc(title)}</h3><dl>${items.map(([t, d, eg]) => `<dt id="${id(t)}">${esc(t)}</dt><dd>${d}${eg ? `<span class="eg">Example: ${esc(eg)}</span>` : ""}</dd>`).join("")}</dl></section>`).join("")}`;
 }
+// ---------------------------------------------------------------- results tab (from the committed evaluation files)
+
+let RESULTS = null;
+async function loadResults() {
+  if (RESULTS) return;
+  $("#resultsPage").innerHTML = `<div class="loading"><span class="spinner"></span>Loading results</div>`;
+  try { RESULTS = await (await fetch("/api/results")).json(); $("#resultsPage").innerHTML = resultsHtml(RESULTS); }
+  catch (err) { RESULTS = null; $("#resultsPage").innerHTML = `<div class="error">Could not load results: ${esc(err.message)}</div>`; }
+}
+
+function resultsHtml(R) {
+  const sys = R.systems, by = Object.fromEntries(sys.map((s) => [s.id, s])), d = R.decision, w = by[d.winner];
+  const short = (id) => id.toUpperCase();
+  const ratio = (x) => (x?.value == null ? "–" : pct(x.value));
+  const usd = (x) => `$${x.toFixed(3)}`;
+  const row = (label, f, best) => `<tr><td>${label}</td>${sys.map((s) => `<td class="${s.id === d.winner ? "win" : ""}">${f(s)}</td>`).join("")}</tr>`;
+  const sec = (label) => `<tr class="sec"><td colspan="${sys.length + 1}">${label}</td></tr>`;
+  const maxCost = Math.max(...sys.map((s) => s.costPerCase));
+  const bars = (items, max, fmt) => `<div class="bars">${items.map(([label, v, hi]) => `<span>${esc(label)}</span><span class="track"><span class="fill ${hi ? "" : "dim"}" style="width:${v == null ? 0 : (v / max) * 100}%"></span></span><span class="v">${v == null ? "–" : fmt(v)}</span>`).join("")}</div>`;
+  const step = (st) => st.overBudget ? `<span class="tag warn">${short(st.id)} over budget</span>` : st.belowFloor ? `<span class="tag warn">${short(st.id)} below a floor</span>` : `<span class="tag ok">${short(st.id)} passes</span>`;
+  const c = R.calibration, rt = R.retrieval;
+  const dense = rt?.modes.find((m) => m.mode === "dense"), hybrid = rt?.modes.find((m) => m.mode === "hybrid");
+
+  return `
+  <div class="card">
+    <div class="hero">
+      <div><div class="label">Decision</div><div class="big">${esc(w.label)}</div></div>
+      <div class="why">Same quality as the best system (judge ${num(w.judge.overall)} vs ${num(d.best.score)}, inside the ${d.rule.tieBand} tie band) at ${usd(w.costPerCase)} per case, about ${(by[d.best.id].costPerCase / w.costPerCase).toFixed(1)}× cheaper than ${short(d.best.id)}, and the most consistent picks across repeats.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How the decision rule chose</h2>
+    <div class="muted small">Fixed in docs/decision-rule.md before any judge score existed.</div>
+    <ol class="steps4">
+      <li><b>Cost budget: ≤ $${d.rule.budgetUsdPerCase.toFixed(2)} per case</b><div class="chips">${d.steps.map((st) => `<span class="tag ${st.overBudget ? "warn" : "ok"}">${short(st.id)} ${usd(st.cost)}</span>`).join("")}</div></li>
+      <li><b>Hard floors: profile-rule pass ≥ ${pct(d.rule.minRulePass, 0)} and 10-K citations ${pct(d.rule.minCitationValidity, 0)} valid</b><div class="chips">${d.steps.map(step).join("")}</div></li>
+      <li><b>Rank by mean LLM-judge score (1–5)</b><div class="chips">${d.steps.filter((st) => st.eligible).sort((a, b) => b.judge - a.judge).map((st) => `<span class="tag ${st.id === d.best.id ? "info" : "muted"}">${short(st.id)} ${num(st.judge)}</span>`).join("")}</div></li>
+      <li><b>Within ${d.rule.tieBand} of the best counts as a tie; the cheapest tied system wins</b><div class="chips">${d.tied.map((id) => `<span class="tag ${id === d.winner ? "ok" : "muted"}">${short(id)} ${usd(by[id].costPerCase)}${id === d.winner ? " ✓ winner" : ""}</span>`).join("")}</div></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>S0–S3 on the 30 test investors</h2>
+    <div style="overflow-x:auto"><table class="cmp">
+      <thead><tr><th></th>${sys.map((s) => `<th class="${s.id === d.winner ? "win" : ""}">${esc(s.label)}<div class="muted small" style="font-weight:500">${esc(s.models)}</div></th>`).join("")}</tr></thead>
+      <tbody>
+        ${sec("Checked in code")}
+        ${row("Profile-rule pass", (s) => ratio(s.rulePass))}
+        ${row("10-K citations valid", (s) => ratio(s.citationValidity))}
+        ${row("News citations valid", (s) => ratio(s.newsCitationValidity))}
+        ${row("Numbers match the data", (s) => ratio(s.numericAccuracy))}
+        ${row("Portfolio fit", (s) => ratio(s.portfolioFit))}
+        ${row("Gap reduced (mismatched)", (s) => ratio(s.gapReduction))}
+        ${sec("LLM judge, 1–5")}
+        ${row("Faithfulness", (s) => num(s.judge?.faithfulness))}
+        ${row("Fit", (s) => num(s.judge?.fit))}
+        ${row("Risk", (s) => num(s.judge?.risk))}
+        ${row("<b>Overall</b>", (s) => `<b>${num(s.judge?.overall)}</b>`)}
+        ${sec("Cost, speed, consistency")}
+        ${row("Cost per case", (s) => usd(s.costPerCase))}
+        ${row("Time per case", (s) => `${(s.latencyMs / 1000).toFixed(0)} s`)}
+        ${row("Pick stability (3 repeats)", (s) => (s.pickStability == null ? "–" : num(s.pickStability)))}
+      </tbody>
+    </table></div>
+    <div class="muted small" style="margin-top:8px">Pick stability is the average overlap (Jaccard) of the picks across 3 repeats of 10 cases; 1.0 means identical picks every time.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Judge score (overall, 1–5)</h2>${bars(sys.map((s) => [s.label, s.judge?.overall ?? null, s.id === d.winner]), 5, (v) => num(v))}</div>
+    <div class="card"><h2>Cost per case</h2>${bars(sys.map((s) => [s.label, s.costPerCase, s.id === d.winner]), maxCost, usd)}</div>
+  </div>
+
+  <div class="card">
+    <h2>Can we trust the measurements?</h2>
+    <div class="kpis">
+      ${c ? `<div class="kpi"><div class="label">Judge vs human</div><div class="stat">${pct(c.withinOne)}</div><div class="muted small">within 1 point on 45 hand-scored pairs (bar: 80%) · ${c.pass ? "PASS" : "FAIL"} · judge scores ${c.bias >= 0 ? "+" : ""}${c.bias} higher on average</div></div>` : ""}
+      ${rt ? `<div class="kpi"><div class="label">10-K retrieval</div><div class="stat">${pct(hybrid.recallAtK, 0)}</div><div class="muted small">Recall@${rt.k} with hybrid search vs ${pct(dense.recallAtK, 0)} dense-only, on ${rt.questions} labelled questions</div></div>` : ""}
+      ${R.sentiment ? `<div class="kpi"><div class="label">News sentiment</div><div class="stat">${pct(R.sentiment.accuracy.value, 0)}</div><div class="muted small">${R.sentiment.accuracy.num}/${R.sentiment.accuracy.den} hand-labelled headline sets correct (${esc(R.sentiment.model)})</div></div>` : ""}
+      <div class="kpi"><div class="label">Pick consistency</div><div class="stat">${num(w.pickStability)}</div><div class="muted small">${esc(w.label)} vs ${sys.filter((s) => s.pickStability != null && s.id !== d.winner).map((s) => `${short(s.id)} ${num(s.pickStability)}`).join(", ")}</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Known limitations</h2>
+    <ul class="lim">
+      <li><b>S0 makes things up:</b> with no data or tools it cites no valid 10-K passage, and only about half its numbers match the data.</li>
+      <li><b>The judge is a little lenient:</b> it accepts generic risks when a more specific one was in the cited text, and it gave an empty answer (S2 on one case) a 5 for faithfulness. It still agreed with the author within 1 point on 95.6% of pairs.</li>
+      <li><b>S2 sometimes gives no picks</b> on aggressive investors with very low-beta portfolios (once in the main run, once in the variance runs).</li>
+      <li><b>Sentiment is the weakest part:</b> 80% on hand-labelled headlines; every miss involves the neutral label (neutral read as positive or negative, or the reverse).</li>
+      <li><b>Frozen data:</b> results use the Nov 25 snapshot and the latest 10-K filed by then. Live mode refreshes fundamentals and news, but not filings.</li>
+      <li><b>S1's consistency is partly by design:</b> code builds its shortlist, which narrows what the model can choose.</li>
+    </ul>
+  </div>`;
+}
+
 function bandG(b) { return b.min === null ? `≤ ${b.max}` : b.max === null ? `≥ ${b.min}` : `${b.min}–${b.max}`; }
 function set_asof() { return META.snapshotDate ?? META.asOf; }
 
