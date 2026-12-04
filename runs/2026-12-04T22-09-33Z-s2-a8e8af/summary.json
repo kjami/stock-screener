@@ -1,0 +1,254 @@
+{
+  "runId": "2026-12-04T22-09-33Z-s2-a8e8af",
+  "system": "s2",
+  "label": "S2 ReAct agent (gpt-5.4-mini)",
+  "models": {
+    "generator": "gpt-5.4-mini",
+    "orchestrator": "gpt-5.4",
+    "subagent": "gpt-5.4-mini",
+    "judge": "gpt-5.5"
+  },
+  "reasoningEffort": "low",
+  "retrieval": {
+    "backend": "local",
+    "mode": "hybrid"
+  },
+  "snapshot": {
+    "fundamentals": "2026-11-25",
+    "news": "2026-11-25",
+    "chunks": 10566
+  },
+  "startedAt": "2026-12-04T22:09:33.162Z",
+  "finishedAt": "2026-12-04T22:13:16.427Z",
+  "caseIds": [
+    "con-01",
+    "con-03",
+    "con-07",
+    "con-09",
+    "bal-02",
+    "bal-07",
+    "bal-09",
+    "agg-01",
+    "agg-07",
+    "agg-09"
+  ],
+  "repeats": 3,
+  "summary": {
+    "cases": 30,
+    "failedCases": 0,
+    "picks": 135,
+    "profileRulePass": {
+      "value": 1,
+      "num": 135,
+      "den": 135
+    },
+    "profileRulePassMismatched": {
+      "value": 1,
+      "num": 83,
+      "den": 83
+    },
+    "invalidTicker": {
+      "value": 0,
+      "num": 0,
+      "den": 135
+    },
+    "citationValidity": {
+      "value": 1,
+      "num": 316,
+      "den": 316
+    },
+    "newsCitationValidity": {
+      "value": 0.9966,
+      "num": 291,
+      "den": 292
+    },
+    "numericAccuracy": {
+      "value": 0.997,
+      "num": 675,
+      "den": 677
+    },
+    "portfolioFit": {
+      "value": 0.9667,
+      "num": 29,
+      "den": 30
+    },
+    "gapFlag": {
+      "value": 1,
+      "num": 18,
+      "den": 18
+    },
+    "falseGapFlag": {
+      "value": 0,
+      "num": 0,
+      "den": 12
+    },
+    "gapReduction": {
+      "value": 0.9444,
+      "num": 17,
+      "den": 18
+    },
+    "cost": {
+      "totalUsd": 1.124771,
+      "meanUsdPerCase": 0.037492,
+      "tokensIn": 937770,
+      "tokensOut": 93654
+    },
+    "latency": {
+      "meanMs": 26218,
+      "p50Ms": 24029,
+      "p95Ms": 36539
+    }
+  },
+  "variance": [
+    {
+      "caseId": "con-01",
+      "reps": 3,
+      "pickStability": 0.217,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "caseId": "con-03",
+      "reps": 3,
+      "pickStability": 0.206,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "caseId": "con-07",
+      "reps": 3,
+      "pickStability": 0.217,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "caseId": "con-09",
+      "reps": 3,
+      "pickStability": 0.343,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "caseId": "bal-02",
+      "reps": 3,
+      "pickStability": 0.462,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "caseId": "bal-07",
+      "reps": 3,
+      "pickStability": 0.389,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "caseId": "bal-09",
+      "reps": 3,
+      "pickStability": 0.533,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "caseId": "agg-01",
+      "reps": 3,
+      "pickStability": 0.276,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "caseId": "agg-07",
+      "reps": 3,
+      "pickStability": 0.778,
+      "rulePassByRep": [
+        1,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "caseId": "agg-09",
+      "reps": 3,
+      "pickStability": 0.222,
+      "rulePassByRep": [
+        null,
+        1,
+        1
+      ],
+      "gapFlagByRep": [
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}
