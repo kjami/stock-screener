@@ -5,6 +5,7 @@
  * By default it answers with MOCK_OUTPUT, a schema-valid Output that is
  * clearly marked as mock data. Tests can pass their own response.
  */
+import { simulateReadableStream } from "ai";
 import { MockEmbeddingModelV4, MockLanguageModelV4 } from "ai/test";
 import type { Output } from "../schemas/index.ts";
 
@@ -31,12 +32,21 @@ export interface MockModelOptions {
   rawText?: string;
   inputTokens?: number;
   outputTokens?: number;
+  /** Streaming only: characters per text delta and the delay between deltas. */
+  streamChunkChars?: number;
+  streamDelayMs?: number;
 }
 
 export function createMockModel(opts: MockModelOptions = {}): MockLanguageModelV4 {
   const text = opts.rawText ?? JSON.stringify(opts.response ?? MOCK_OUTPUT);
   const inputTokens = opts.inputTokens ?? 100;
   const outputTokens = opts.outputTokens ?? 200;
+  const usage = {
+    inputTokens: { total: inputTokens, noCache: inputTokens, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: outputTokens, text: outputTokens, reasoning: 0 },
+  };
+  const size = opts.streamChunkChars ?? 24;
+  const deltas = Array.from({ length: Math.ceil(text.length / size) }, (_, i) => text.slice(i * size, (i + 1) * size));
   return new MockLanguageModelV4({
     provider: "mock",
     modelId: opts.modelId ?? "mock-generator",
@@ -48,6 +58,18 @@ export function createMockModel(opts: MockModelOptions = {}): MockLanguageModelV
         outputTokens: { total: outputTokens, text: outputTokens, reasoning: 0 },
       },
       warnings: [],
+    }),
+    doStream: async () => ({
+      stream: simulateReadableStream({
+        chunkDelayInMs: opts.streamDelayMs ?? 0,
+        chunks: [
+          { type: "stream-start" as const, warnings: [] },
+          { type: "text-start" as const, id: "t0" },
+          ...deltas.map((delta) => ({ type: "text-delta" as const, id: "t0", delta })),
+          { type: "text-end" as const, id: "t0" },
+          { type: "finish" as const, finishReason: { unified: "stop" as const, raw: "stop" }, usage },
+        ],
+      }),
     }),
   });
 }

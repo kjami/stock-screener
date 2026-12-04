@@ -70,6 +70,12 @@ const profileStrength: Record<Profile, (r: FundamentalsRow) => number> = {
  *   select:   at most MAX_PER_SECTOR per sector, first SHORTLIST_SIZE
  */
 export function shortlist(input: InvestorInput, screened: FundamentalsRow[], rows: Map<string, FundamentalsRow>): { candidates: Candidate[]; mismatch: boolean } {
+  const { eligible, mismatch } = eligibleCandidates(input, screened, rows);
+  return { candidates: capPerSector(eligible, SHORTLIST_SIZE), mismatch };
+}
+
+/** Every stock that passes the shortlist's eligibility test, in the shortlist's order (before the per-sector cap). */
+export function eligibleCandidates(input: InvestorInput, screened: FundamentalsRow[], rows: Map<string, FundamentalsRow>): { eligible: Candidate[]; mismatch: boolean } {
   const lookup = (t: string) => rows.get(t);
   const held = new Set(input.holdings.map((h) => h.ticker));
   const before = computeExposure(input.holdings, lookup);
@@ -96,17 +102,20 @@ export function shortlist(input: InvestorInput, screened: FundamentalsRow[], row
       strength(b.row) - strength(a.row) ||
       a.row.ticker.localeCompare(b.row.ticker),
   );
+  return { eligible, mismatch };
+}
 
-  const perSector = new Map<string, number>();
-  const candidates: Candidate[] = [];
-  for (const c of eligible) {
-    if (candidates.length >= SHORTLIST_SIZE) break;
+/** First `size` candidates, at most MAX_PER_SECTOR per sector. */
+export function capPerSector(ordered: Candidate[], size: number, perSector = new Map<string, number>()): Candidate[] {
+  const out: Candidate[] = [];
+  for (const c of ordered) {
+    if (out.length >= size) break;
     const n = perSector.get(c.row.sector) ?? 0;
     if (n >= MAX_PER_SECTOR) continue;
     perSector.set(c.row.sector, n + 1);
-    candidates.push(c);
+    out.push(c);
   }
-  return { candidates, mismatch };
+  return out;
 }
 
 export const S1_INSTRUCTIONS = `You are given everything you need below; you have no tools.
@@ -130,7 +139,7 @@ export function s1Prompt(
   input: InvestorInput,
   exposure: ExposureResult,
   candidates: Candidate[],
-  evidence: Map<string, { filings: FilingsResult["hits"]; news: NewsResult["headlines"] | null }>,
+  evidence: Evidence,
 ): string {
   const b = exposure.before;
   const gapLine =
@@ -168,32 +177,44 @@ Shortlist (${candidates.length} stocks, screened and ranked in code):
 ${blocks.join("\n\n")}`;
 }
 
+export type Evidence = Map<string, { filings: FilingsResult["hits"]; news: NewsResult["headlines"] | null }>;
+
+/** Steps 1, 2, 4 and 5 for a given shortlist rule: exposure, screen, evidence per candidate. */
+export async function prepareS1(
+  input: InvestorInput,
+  tctx: ToolContext,
+  pick: (eligible: Candidate[], screened: FundamentalsRow[]) => Candidate[] = (eligible) => capPerSector(eligible, SHORTLIST_SIZE),
+): Promise<{ exposure: ExposureResult; candidates: Candidate[]; evidence: Evidence }> {
+  const exposure = await getExposure(tctx, { holdings: input.holdings, profile: input.profile });
+  if (isToolError(exposure)) throw new Error(`getExposure: ${exposure.error}`);
+  const screened = await screenUniverse(tctx, { profile: input.profile, excludeTickers: input.holdings.map((h) => h.ticker), limit: 100 });
+  if (isToolError(screened)) throw new Error(`screenUniverse: ${screened.error}`);
+
+  const { eligible } = eligibleCandidates(input, screened.rows, tctx.rows);
+  const candidates = pick(eligible, screened.rows);
+  if (!candidates.length) throw new Error("shortlist is empty: no stock passes the profile and concentration rules");
+
+  const evidence: Evidence = new Map();
+  await Promise.all(
+    candidates.map(async ({ row }) => {
+      const results = await Promise.all(S1_QUERIES.map((q) => searchFilings(tctx, { ticker: row.ticker, query: q.query, section: q.section, k: q.k })));
+      const news = await getNews(tctx, row.ticker);
+      evidence.set(row.ticker, {
+        filings: results.flatMap((r) => (isToolError(r) ? [] : r.hits)),
+        news: isToolError(news) ? null : news.headlines,
+      });
+    }),
+  );
+  return { exposure, candidates, evidence };
+}
+
 export const s1: System = {
   id: "s1",
   label: "S1 workflow",
   async run(input, ctx) {
     const filings = ctx.filings ?? createFilingIndex(ctx.config);
     const tctx: ToolContext = await createToolContext({ caseId: ctx.caseId, logger: ctx.logger, data: ctx.data, filings, actor: "s1", traceSpans: true });
-
-    const exposure = await getExposure(tctx, { holdings: input.holdings, profile: input.profile });
-    if (isToolError(exposure)) throw new Error(`getExposure: ${exposure.error}`);
-    const screened = await screenUniverse(tctx, { profile: input.profile, excludeTickers: input.holdings.map((h) => h.ticker), limit: 100 });
-    if (isToolError(screened)) throw new Error(`screenUniverse: ${screened.error}`);
-
-    const { candidates } = shortlist(input, screened.rows, tctx.rows);
-    if (!candidates.length) throw new Error("shortlist is empty: no stock passes the profile and concentration rules");
-
-    const evidence = new Map<string, { filings: FilingsResult["hits"]; news: NewsResult["headlines"] | null }>();
-    await Promise.all(
-      candidates.map(async ({ row }) => {
-        const results = await Promise.all(S1_QUERIES.map((q) => searchFilings(tctx, { ticker: row.ticker, query: q.query, section: q.section, k: q.k })));
-        const news = await getNews(tctx, row.ticker);
-        evidence.set(row.ticker, {
-          filings: results.flatMap((r) => (isToolError(r) ? [] : r.hits)),
-          news: isToolError(news) ? null : news.headlines,
-        });
-      }),
-    );
+    const { exposure, candidates, evidence } = await prepareS1(input, tctx);
 
     const res = await callStructured({
       model: getLanguageModel(ctx.config, "generator"),

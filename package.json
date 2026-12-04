@@ -27,7 +27,8 @@
     "judge:sample": "tsx scripts/judge-sample.ts",
     "judge": "tsx scripts/judge.ts",
     "judge:score": "tsx scripts/score-server.ts",
-    "judge:calibrate": "tsx scripts/judge-calibrate.ts"
+    "judge:calibrate": "tsx scripts/judge-calibrate.ts",
+    "app": "tsx scripts/app-server.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.108",

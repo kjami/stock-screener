@@ -18,7 +18,7 @@ export interface RunContext {
 }
 
 export interface System {
-  id: Exclude<SystemId, "judge" | "smoke" | "retrieval" | "sentiment">;
+  id: Exclude<SystemId, "judge" | "smoke" | "retrieval" | "sentiment" | "app">;
   /** One line for reports, e.g. "S0 closed-book (gpt-5.4-mini)". */
   label: string;
   /**

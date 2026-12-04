@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stock screener · test UI</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e2dd;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --ok: #1f7a4d; --ok-soft: #dcf1e5; --warn: #b4521b; --warn-soft: #fbe7dc;
+    --chip: #f0efea; --info: #6a4bc4; --info-soft: #eee8fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #9b9a94; --line: #34332f;
+      --accent: #7f9ef5; --accent-soft: #263055; --ok: #5fc08d; --ok-soft: #1d3a2b; --warn: #e3935e; --warn-soft: #4a2d1c;
+      --chip: #2a2a27; --info: #b39cf0; --info-soft: #2f2747; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color: var(--ink); background: var(--bg); }
+  button, input, select { font: inherit; color: inherit; }
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .topbar b { font-size: 15px; }
+  .topbar .spacer { flex: 1; }
+  .footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 7px 20px; background: var(--panel); border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .footer .spacer { flex: 1; }
+  .steps { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12.5px; max-height: 260px; overflow: auto; }
+  .steps li { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .steps .k { font-weight: 700; min-width: 92px; }
+  .steps .d { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
+  .steps .e { color: var(--warn); }
+  .sysnote { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .disclaimer { display: flex; gap: 8px; align-items: center; padding: 8px 20px; background: var(--info-soft); color: var(--info); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 80px; }
+  .row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  select, input[type=text], input[type=number] { padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; }
+  .btn:hover { background: var(--chip); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.small { padding: 4px 10px; font-size: 12.5px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; }
+  h3 { margin: 16px 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 9px; border-radius: 999px; background: var(--chip); font-size: 12.5px; }
+  .chip b { font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.info { background: var(--accent-soft); color: var(--accent); }
+  .tag.muted { background: var(--chip); color: var(--muted); }
+  .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--chip); margin: 6px 0 4px; }
+  .bar span { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .stat { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+  .search { position: relative; flex: 1; min-width: 260px; }
+  .search input { width: 100%; }
+  .suggest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 6; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 320px; overflow: auto; display: none; }
+  .suggest.open { display: block; }
+  .suggest button { all: unset; box-sizing: border-box; display: flex; gap: 10px; width: 100%; padding: 8px 12px; cursor: pointer; align-items: baseline; }
+  .suggest button:hover, .suggest button.active { background: var(--chip); }
+  .suggest .tk { font-weight: 700; min-width: 56px; }
+  .suggest .sec { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .loading { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-top: 12px; }
+  .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+  .error { padding: 12px 14px; border-radius: 9px; background: var(--warn-soft); color: var(--warn); margin-top: 12px; font-weight: 600; }
+  .gap { padding: 12px 14px; border-radius: 9px; background: var(--chip); margin-top: 4px; }
+  .verdict { padding: 12px 14px; border-radius: 9px; border-left: 4px solid var(--accent); background: var(--accent-soft); margin-top: 4px; }
+  .pick { border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+  .pick > .head { all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: 100%; padding: 11px 14px; cursor: pointer; }
+  .pick > .head:hover { background: var(--chip); }
+  .pick > .head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .pick .head .tk { font-size: 16px; font-weight: 700; }
+  .pick .head .teaser { flex-basis: 100%; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 22px; }
+  .pick.open .head .teaser { display: none; }
+  .pick .head .checks { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .pick .chev { color: var(--muted); transition: transform .15s; width: 12px; }
+  .pick.open .chev { transform: rotate(90deg); }
+  .pick > .body { display: none; padding: 2px 16px 14px; border-top: 1px solid var(--line); }
+  .pick.open > .body { display: block; }
+  .pick p { margin: 8px 0; }
+  .pick dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; margin: 8px 0; font-size: 13px; }
+  .pick dt { color: var(--muted); }
+  .pick dd { margin: 0; }
+  .cites { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cite { all: unset; cursor: pointer; padding: 2px 8px; border-radius: 6px; background: var(--chip); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cite:hover, .cite.on { background: var(--accent-soft); color: var(--accent); }
+  .cite.bad { background: var(--warn-soft); color: var(--warn); }
+  .passage { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--chip); font-size: 13px; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+  .typing::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+  td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  details > summary { cursor: pointer; color: var(--muted); font-weight: 600; margin-top: 14px; }
+  .usage { margin-top: 14px; color: var(--muted); font-size: 12px; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); width: min(620px, 94vw); padding: 0; }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog form { padding: 18px 20px; }
+  dialog h2 { margin: 0 0 12px; font-size: 16px; }
+  .holding { display: grid; grid-template-columns: 1fr 110px 32px; gap: 6px; margin-bottom: 6px; }
+  .holding button { all: unset; cursor: pointer; text-align: center; color: var(--muted); border-radius: 6px; }
+  .holding button:hover { background: var(--chip); }
+  .sum { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sum.bad { color: var(--warn); } .sum.good { color: var(--ok); }
+  .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .formerr { color: var(--warn); font-size: 13px; margin-top: 8px; min-height: 1em; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; }
+  .tabs { display: flex; gap: 4px; margin-left: 12px; }
+  .tabs a { padding: 6px 12px; border-radius: 7px; color: var(--muted); text-decoration: none; font-weight: 600; }
+  .tabs a:hover { background: var(--chip); }
+  .tabs a.on { background: var(--accent-soft); color: var(--accent); }
+  .mode { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .mode.snapshot { background: var(--chip); color: var(--muted); }
+  .mode.live { background: var(--ok-soft); color: var(--ok); }
+  .gloss { max-width: 820px; }
+  .gloss h2 { font-size: 20px; margin: 4px 0 6px; }
+  .gloss .intro { color: var(--muted); margin: 0 0 8px; }
+  .gloss section { margin-top: 22px; }
+  .gloss section > h3 { margin-bottom: 4px; }
+  .gloss dl { margin: 0; }
+  .gloss dt { font-weight: 700; margin-top: 14px; }
+  .gloss dd { margin: 3px 0 0; }
+  .gloss dd .eg { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .gloss .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .gloss .toc a { padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--ink); text-decoration: none; font-size: 12.5px; }
+  .gloss .toc a:hover { background: var(--accent-soft); color: var(--accent); }
+  .sughead { display: flex; align-items: baseline; gap: 10px; }
+  .sughead h3 { flex: 1; }
+  .linkbtn { all: unset; cursor: pointer; color: var(--accent); font-size: 12.5px; font-weight: 600; }
+  .linkbtn:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <b style="white-space:nowrap">Stock screener</b>
+  <nav class="tabs" aria-label="Pages"><a href="#screener" id="tabScreener" class="on">Screener</a><a href="#glossary" id="tabGlossary">Glossary</a></nav>
+</div>
+<div class="disclaimer" role="note">⚠ AI can make mistakes. Check the code checks and citations on each pick. Not financial advice.</div>
+
+<div class="wrap" id="screenerPage">
+  <div class="row">
+    <div class="field" style="flex:1; min-width:280px">
+      <label class="label" for="investor">Investor</label>
+      <select id="investor"></select>
+    </div>
+    <div class="field">
+      <label class="label" for="system">Solution</label>
+      <select id="system">
+        <option value="s1">S1 workflow · picked by the decision rule · ~15 s · ~$0.02</option>
+        <option value="s0">S0 closed-book · no data or tools (baseline)</option>
+        <option value="s2">S2 ReAct agent · ~25 s · ~$0.04</option>
+        <option value="s3">S3 orchestrator + 4 sub-agents · ~80 s · ~$0.13</option>
+      </select>
+    </div>
+    <div class="field" style="justify-content:flex-end">
+      <button class="btn primary" id="explore">Explore</button>
+    </div>
+  </div>
+
+  <div class="card" id="summary"></div>
+
+  <div class="row" style="margin-top:14px">
+    <div class="search">
+      <input type="text" id="q" placeholder="Search a symbol or company, e.g. NVDA or Coca-Cola" autocomplete="off" aria-label="Search symbol" role="combobox" aria-expanded="false" aria-controls="suggest" />
+      <div class="suggest" id="suggest" role="listbox"></div>
+    </div>
+    <button class="btn" id="go">Search</button>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<div class="wrap gloss" id="glossaryPage" hidden></div>
+<footer class="footer" id="footer"></footer>
+
+<dialog id="dlg">
+  <form method="dialog" id="mockForm" novalidate>
+    <h2>Add a mock investor</h2>
+    <div class="row">
+      <div class="field" style="flex:1">
+        <label class="label" for="mName">Name</label>
+        <input type="text" id="mName" placeholder="e.g. Test user 1" maxlength="40" />
+      </div>
+      <div class="field">
+        <label class="label" for="mProfile">Risk profile</label>
+        <select id="mProfile">
+          <option value="conservative">Conservative</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="aggressive">Aggressive</option>
+        </select>
+      </div>
+    </div>
+    <h3>Holdings <span class="muted" style="text-transform:none; letter-spacing:0">(1–15, weights in %)</span></h3>
+    <div id="holdings"></div>
+    <div class="row" style="align-items:center">
+      <button type="button" class="btn small" id="addRow">+ Add holding</button>
+      <button type="button" class="btn small" id="equal">Equal weights</button>
+      <span class="spacer" style="flex:1"></span>
+      <span>Total: <span class="sum" id="sum">0%</span></span>
+    </div>
+    <div class="formerr" id="formErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="cancel">Cancel</button>
+      <button type="submit" class="btn primary" id="save">Add investor</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="tickers"></datalist>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
+const usdB = (x) => `$${(x / 1e9).toFixed(1)}B`;
+const num = (x, d = 2) => (x == null || !isFinite(x) ? "–" : Number(x).toFixed(d));
+const PROFILE = { conservative: "Conservative", balanced: "Balanced", aggressive: "Aggressive" };
+const SECTOR_COLORS = ["#2f5bd3", "#1f9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#c49a00", "#a6761d", "#1b9ec9", "#8c564b", "#999"];
+const MOCK_KEY = "screener.mockInvestors";
+
+let META = null, BY_TICKER = new Map(), current = null, ctrl = null;
+
+const mocks = () => { try { return JSON.parse(localStorage.getItem(MOCK_KEY) || "[]"); } catch { return []; } };
+
+async function init() {
+  META = await (await fetch("/api/meta")).json();
+  BY_TICKER = new Map(META.symbols.map((s) => [s.ticker, s]));
+  const live = META.dataMode.fundamentals === "live" || META.dataMode.news === "live";
+  const paintFooter = () => {
+    const sys = $("#system").selectedOptions[0].textContent.split(" · ")[0];
+    $("#footer").innerHTML = `<span>test UI · ${esc(sys)}</span><span class="spacer"></span><span class="mode ${live ? "live" : "snapshot"}">${live ? "LIVE DATA" : "SNAPSHOT"}</span><span>fundamentals ${esc(META.dataMode.fundamentals)} ${esc(META.asOf)} · news ${esc(META.dataMode.news)} · ${esc(META.model)}</span>`;
+  };
+  paintFooter();
+  $("#system").addEventListener("change", paintFooter);
+  $("#glossaryPage").innerHTML = glossaryHtml();
+  window.addEventListener("hashchange", route); route();
+  $("#tickers").innerHTML = META.symbols.map((s) => `<option value="${esc(s.ticker)}">${esc(s.name)}</option>`).join("");
+  fillInvestors();
+  $("#investor").addEventListener("change", onInvestor);
+  $("#explore").addEventListener("click", runExplore);
+  onInvestor();
+}
+
+function fillInvestors(selectId) {
+  const groups = Object.keys(PROFILE).map((p) => {
+    const opts = META.cases.filter((c) => c.input.profile === p).map((c) => `<option value="case:${c.id}">${c.id} · ${c.input.holdings.length} holdings · beta ${c.weightedBeta.toFixed(2)}${c.mismatch ? " · mismatch" : ""}</option>`).join("");
+    return `<optgroup label="${PROFILE[p]} (test set)">${opts}</optgroup>`;
+  });
+  const m = mocks();
+  if (m.length) groups.push(`<optgroup label="Mock investors">${m.map((x) => `<option value="mock:${esc(x.id)}">${esc(x.name)} · ${PROFILE[x.input.profile]} · ${x.input.holdings.length} holdings</option>`).join("")}</optgroup>`);
+  groups.push(`<optgroup label="New"><option value="add">+ Add mock investor…</option></optgroup>`);
+  const sel = $("#investor");
+  const prev = selectId ?? sel.value;
+  sel.innerHTML = groups.join("");
+  if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+}
+
+function investorFrom(value) {
+  if (value.startsWith("case:")) { const c = META.cases.find((x) => `case:${x.id}` === value); return { label: c.id, input: c.input }; }
+  if (value.startsWith("mock:")) { const x = mocks().find((m) => `mock:${m.id}` === value); return x ? { label: x.name, input: x.input, mockId: x.id } : null; }
+  return null;
+}
+
+let lastValue = null;
+function onInvestor() {
+  const v = $("#investor").value;
+  if (v === "add") { openDialog(); return; }
+  lastValue = v;
+  current = investorFrom(v);
+  renderSummary();
+  $("#out").innerHTML = "";
+}
+
+// ---------------------------------------------------------------- investor summary (computed in the browser from snapshot rows)
+
+function exposure(input) {
+  let wb = 0, known = 0; const sectors = {};
+  for (const h of input.holdings) {
+    const r = BY_TICKER.get(h.ticker); if (!r) continue;
+    wb += h.weight * r.beta; known += h.weight; sectors[r.sector] = (sectors[r.sector] ?? 0) + h.weight;
+  }
+  return { weightedBeta: known ? wb / known : 0, sectors };
+}
+
+function bandText(p) {
+  const b = META.bands[p];
+  if (b.min === null) return `≤ ${b.max}`; if (b.max === null) return `≥ ${b.min}`; return `${b.min}–${b.max}`;
+}
+
+function renderSummary() {
+  if (!current) { $("#summary").innerHTML = ""; return; }
+  const { input } = current;
+  const e = exposure(input);
+  const b = META.bands[input.profile];
+  const inBand = (b.min === null || e.weightedBeta >= b.min) && (b.max === null || e.weightedBeta <= b.max);
+  const sectors = Object.entries(e.sectors).sort((a, b) => b[1] - a[1]);
+  $("#summary").innerHTML = `
+    <div class="grid2">
+      <div>
+        <div class="label">Profile</div>
+        <div class="stat">${PROFILE[input.profile]}</div>
+        <div class="muted small">Beta band ${bandText(input.profile)}</div>
+      </div>
+      <div>
+        <div class="label">Weighted beta</div>
+        <div class="stat">${e.weightedBeta.toFixed(2)} <span class="tag ${inBand ? "ok" : "warn"}" style="vertical-align:middle">${inBand ? "matches profile" : "outside band"}</span></div>
+        <div class="muted small">${sectors.length} sectors · largest ${esc(sectors[0]?.[0] ?? "–")} ${sectors[0] ? pct(sectors[0][1], 0) : ""}</div>
+      </div>
+    </div>
+    <h3>Holdings</h3>
+    <div class="chips">${input.holdings.map((h) => `<span class="chip">${esc(h.ticker)} <b>${pct(h.weight, 0)}</b></span>`).join("")}</div>
+    <h3>Sector weights</h3>
+    <div class="bar" role="img" aria-label="Sector weights">${sectors.map(([s, w], i) => `<span style="width:${w * 100}%; background:${SECTOR_COLORS[i % SECTOR_COLORS.length]}" title="${esc(s)} ${pct(w)}"></span>`).join("")}</div>
+    <div class="legend">${sectors.map(([s, w], i) => `<span><i style="background:${SECTOR_COLORS[i % SECTOR_COLORS.length]}"></i>${esc(s)} ${pct(w, 0)}</span>`).join("")}</div>
+    ${current.mockId ? `<div style="margin-top:10px"><button class="btn small" id="delMock">Remove this mock investor</button></div>` : ""}`;
+  $("#delMock")?.addEventListener("click", () => {
+    localStorage.setItem(MOCK_KEY, JSON.stringify(mocks().filter((m) => m.id !== current.mockId)));
+    fillInvestors("case:" + META.cases[0].id); onInvestor();
+  });
+}
+
+// ---------------------------------------------------------------- streaming
+
+async function runStream(url, body, view) {
+  ctrl?.abort();
+  ctrl = new AbortController();
+  const signal = ctrl.signal;
+  const state = { stage: "Starting…", context: null, partial: null, done: null, error: null, steps: [] };
+  OPEN = new Set(); TOUCHED = false;
+  const paint = () => { window.__ctx = state.context; view(state); };
+  paint();
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
+    if (!res.ok || !res.body) throw new Error((await res.text()) || `HTTP ${res.status}`);
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    let pending = false;
+    const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; if (!signal.aborted) paint(); }); } };
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1);
+        if (!line.trim()) continue;
+        const e = JSON.parse(line);
+        if (e.type === "stage") state.stage = e.message;
+        else if (e.type === "context") state.context = e;
+        else if (e.type === "partial") state.partial = e.output;
+        else if (e.type === "step") state.steps.push(e);
+        else if (e.type === "done") { state.done = e; state.partial = e.output; }
+        else if (e.type === "error") state.error = e.message;
+        schedule();
+      }
+    }
+    if (!state.done && !state.error) state.error = "The stream ended before the AI finished.";
+  } catch (err) {
+    if (signal.aborted) return;
+    state.error = err.message || String(err);
+  }
+  if (!signal.aborted) paint();
+}
+
+function runExplore() {
+  if (!current) return;
+  hideSuggest();
+  const system = $("#system").value; const sysLabel = $("#system").selectedOptions[0].textContent.split(" · ")[0];
+  runStream("/api/explore", { input: current.input, label: current.label, system }, (s) => {
+    $("#out").innerHTML = `<div class="card"><h2>New equities for ${esc(current.label)} <span class="tag muted" style="vertical-align:middle">${esc(sysLabel)}</span></h2>${resultHtml(s, "explore")}</div>`;
+    wireCites();
+  });
+}
+
+function runSearch(ticker) {
+  if (!current) return;
+  const sym = BY_TICKER.get(ticker);
+  if (!sym) { $("#out").innerHTML = `<div class="error">No S&P 100 symbol matches “${esc(ticker)}”.</div>`; return; }
+  hideSuggest();
+  $("#q").value = `${sym.ticker} — ${sym.name}`;
+  runStream("/api/alternatives", { input: current.input, ticker, label: current.label }, (s) => {
+    $("#out").innerHTML = `${symbolCard(sym, s.context?.considered)}<div class="card"><h2>AI alternatives for ${esc(current.label)} <span class="tag muted" style="vertical-align:middle">S1 workflow</span></h2>${$("#system").value !== "s1" ? `<div class="sysnote">Alternatives always use S1: they rely on its code shortlist.</div>` : ""}${resultHtml(s, "alternatives")}</div>`;
+    wireCites();
+  });
+}
+
+// ---------------------------------------------------------------- rendering
+
+function symbolCard(sym, considered) {
+  const p = current.input.profile;
+  const rule = sym.rules[p];
+  const held = current.input.holdings.some((h) => h.ticker === sym.ticker);
+  const a = considered?.ifAdded;
+  return `<div class="card">
+    <div class="row" style="align-items:baseline">
+      <h2 style="margin:0">${esc(sym.ticker)} <span class="muted" style="font-weight:500">${esc(sym.name)}</span></h2>
+      <span class="tag muted">${esc(sym.sector)}</span>
+      <span class="spacer" style="flex:1"></span>
+      ${held ? `<span class="tag info">already held</span>` : ""}
+      <span class="tag ${rule.pass ? "ok" : "warn"}">${rule.pass ? `passes ${p} rule` : `fails ${p} rule`}</span>
+    </div>
+    <div class="chips" style="margin-top:10px">
+      <span class="chip">beta <b>${num(sym.beta)}</b></span>
+      <span class="chip">dividend yield <b>${num(sym.dividendYieldPct)}%</b></span>
+      <span class="chip">revenue growth <b>${num(sym.revenueGrowthPct, 1)}%</b></span>
+      <span class="chip">free cash flow <b>${usdB(sym.freeCashFlowUsd)}</b></span>
+    </div>
+    ${rule.pass ? "" : `<div class="small" style="margin-top:8px; color:var(--warn)">${rule.failures.map((f) => esc(f.replace(/\d+\.\d{3,}/g, (n) => Number(n).toFixed(2)))).join(" · ")}</div>`}
+    ${a ? `<div class="small muted" style="margin-top:8px">If added at 5%: ${esc(sym.sector)} ${pct(a.sectorWeightBefore)} → ${pct(a.sectorWeight)} ${a.concentrationOk ? "" : `<span class="tag warn">breaks 40% sector limit</span>`} · weighted beta ${a.weightedBetaBefore.toFixed(2)} → ${a.weightedBeta.toFixed(2)}</div>` : ""}
+    <div class="muted small" style="margin-top:6px">Checked in code against ${META.dataMode.fundamentals === "live" ? "live" : "snapshot"} fundamentals from ${META.asOf}.</div>
+  </div>`;
+}
+
+function resultHtml(s, kind) {
+  const out = s.partial || {};
+  const working = !s.done && !s.error;
+  const parts = [];
+  if (working && !(out.recommendations?.length)) parts.push(`<div class="loading" role="status"><span class="spinner"></span>${esc(kind === "alternatives" && s.context ? "AI alternatives are loading" : s.stage)}${s.steps.length ? ` · ${s.steps.length} step${s.steps.length === 1 ? "" : "s"} so far` : ""}</div>`);
+  if (s.error) parts.push(`<div class="error">Something went wrong: ${esc(s.error)}</div>`);
+
+  if (kind === "alternatives" && out.considered?.verdict) parts.push(`<h3>Verdict on ${esc(out.considered.ticker ?? "")}</h3><div class="verdict ${working && !out.recommendations ? "typing" : ""}">${esc(out.considered.verdict)}</div>`);
+  if (out.profileGap?.explanation) {
+    const d = out.profileGap.detected;
+    parts.push(`<h3>Profile gap</h3><div class="gap"><span class="tag ${d ? "warn" : "ok"}">${d ? "gap detected" : "no gap"}</span> ${esc(out.profileGap.explanation)}</div>`);
+  } else if (s.context) {
+    const b = s.context.exposure.before; const gap = b.betaGap ?? 0;
+    parts.push(`<h3>Profile gap</h3><div class="gap"><span class="tag ${gap > 0 ? "warn" : "ok"}">${gap > 0 ? "gap detected" : "no gap"}</span> Weighted beta ${num(b.weightedBeta, 3)}${gap > 0 ? `, outside the ${PROFILE[current.input.profile].toLowerCase()} band by ${num(gap, 3)}` : ", inside the band"} (computed in code).${working ? ` <span class="muted small">AI explanation follows…</span>` : ""}</div>`);
+  }
+  const recs = (out.recommendations || []).filter((r) => r && r.ticker);
+  if (recs.length) {
+    const allOpen = recs.every((r) => OPEN.has(r.ticker));
+    parts.push(`<div class="sughead"><h3>${kind === "alternatives" ? "Alternatives" : "Suggestions"} (${recs.length}${working ? "…" : ""})</h3><button class="linkbtn" type="button" id="toggleAll" data-open="${allOpen}">${allOpen ? "Collapse all" : "Expand all"}</button></div>`);
+    recs.forEach((r, i) => parts.push(pickHtml(r, s, working && i === recs.length - 1, i)));
+  } else if (s.done) {
+    parts.push(`<div class="empty">The AI returned no picks.</div>`);
+  }
+  if (working && recs.length) parts.push(`<div class="loading" role="status"><span class="spinner"></span>Writing more…</div>`);
+
+  if (s.context) parts.push(shortlistHtml(s.context));
+  if (s.steps.length) parts.push(stepsHtml(s.steps, working));
+  if (s.done) {
+    const u = s.done.usage;
+    parts.push(`<div class="usage">${esc(u.model)} · ${u.inputTokens.toLocaleString()} in / ${u.outputTokens.toLocaleString()} out tokens · ${u.costUsd === null ? "cost unknown" : `$${u.costUsd.toFixed(4)}`} · ${(u.ms / 1000).toFixed(1)} s</div>`);
+  }
+  return parts.join("");
+}
+
+function pickHtml(r, s, typing, index) {
+  const sym = BY_TICKER.get(r.ticker);
+  const check = s.done?.checks.find((c) => c.ticker === r.ticker);
+  const ev = s.context?.evidence?.[r.ticker];
+  const checks = check ? [
+    `<span class="tag ${check.passesProfile ? "ok" : "warn"}">${check.passesProfile ? "✓ passes profile rule" : "✗ fails profile rule"}</span>`,
+    check.inShortlist === null ? "" : `<span class="tag ${check.inShortlist ? "ok" : "warn"}">${check.inShortlist ? "✓ from shortlist" : "✗ not in shortlist"}</span>`,
+    `<span class="tag ${check.invalidChunkIds.length + check.invalidNewsIds.length ? "warn" : "ok"}">${check.invalidChunkIds.length + check.invalidNewsIds.length ? `✗ ${check.invalidChunkIds.length + check.invalidNewsIds.length} unknown citation(s)` : "✓ citations found"}</span>`,
+  ].join("") : "";
+  const sent = r.newsSentiment;
+  const sentTag = sent?.label ? `<span class="tag ${sent.label === "positive" ? "ok" : sent.label === "negative" ? "warn" : "muted"}">${esc(sent.label)}</span>` : "";
+  const fe = r.fitEffect || {};
+  const badChunks = new Set(check?.invalidChunkIds ?? []);
+  const badNews = new Set(check?.invalidNewsIds ?? []);
+  const cites = [
+    ...(r.citations || []).filter((c) => c?.chunkId).map((c) => `<button class="cite ${badChunks.has(c.chunkId) ? "bad" : ""}" data-t="${esc(r.ticker)}" data-chunk="${esc(c.chunkId)}">10-K ${esc(c.chunkId)}</button>`),
+    ...((sent?.citations) || []).filter((c) => c?.newsId).map((c) => `<button class="cite ${badNews.has(c.newsId) ? "bad" : ""}" data-t="${esc(r.ticker)}" data-news="${esc(c.newsId)}">news ${esc(c.newsId)}</button>`),
+  ];
+  const m = r.keyMetrics || {};
+  const open = OPEN.has(r.ticker);
+  return `<div class="pick ${open ? "open" : ""}" data-t="${esc(r.ticker)}">
+    <button class="head" type="button" aria-expanded="${open}">
+      <span class="chev" aria-hidden="true">▸</span>
+      <span class="tk">${esc(r.ticker)}</span><span class="muted">${esc(sym?.name ?? "")}</span>
+      <span class="tag muted">${esc(m.sector ?? sym?.sector ?? "")}</span>
+      ${sentTag}
+      <span class="checks">${checks || (typing ? `<span class="tag info">writing…</span>` : "")}</span>
+      ${r.rationale ? `<span class="teaser">${esc(r.rationale)}</span>` : ""}
+    </button>
+    <div class="body">
+    <div class="chips" style="margin-top:10px">
+      ${m.beta != null ? `<span class="chip">beta <b>${num(m.beta)}</b></span>` : ""}
+      ${m.dividendYieldPct != null ? `<span class="chip">yield <b>${num(m.dividendYieldPct)}%</b></span>` : ""}
+      ${m.revenueGrowthPct != null ? `<span class="chip">rev. growth <b>${num(m.revenueGrowthPct, 1)}%</b></span>` : ""}
+      ${m.freeCashFlowUsd != null ? `<span class="chip">FCF <b>${usdB(m.freeCashFlowUsd)}</b></span>` : ""}
+    </div>
+    ${r.rationale ? `<p class="${typing && !r.mainRisk ? "typing" : ""}">${esc(r.rationale)}</p>` : ""}
+    <dl>
+      ${r.mainRisk ? `<dt>Main risk</dt><dd>${esc(r.mainRisk)}</dd>` : ""}
+      ${fe.sectorConcentration ? `<dt>Sector concentration</dt><dd>${esc(fe.sectorConcentration)}</dd>` : ""}
+      ${fe.overlap ? `<dt>Overlap</dt><dd>${esc(fe.overlap)}</dd>` : ""}
+      ${fe.gapEffect ? `<dt>Profile gap</dt><dd>${esc(fe.gapEffect)}</dd>` : ""}
+      ${sent?.reason ? `<dt>News sentiment</dt><dd>${sentTag} ${esc(sent.reason)}</dd>` : ""}
+    </dl>
+    ${cites.length ? `<div class="cites">${cites.join("")}</div><div class="passage" hidden></div>` : ""}
+    </div>
+  </div>`;
+}
+
+function stepsHtml(steps, working) {
+  const tools = steps.filter((x) => x.kind === "tool").length, llm = steps.length - tools;
+  return `<details ${working ? "open" : ""}><summary>Steps the system took (${llm} model call${llm === 1 ? "" : "s"}, ${tools} tool call${tools === 1 ? "" : "s"})</summary>
+    <ul class="steps">${steps.map((x) => `<li><span class="k">${x.kind === "tool" ? esc(x.name) : "model call"}</span><span class="d">${esc(x.actor ?? "")}${x.actor ? " · " : ""}${x.kind === "llm" ? esc(x.name) + " · " : ""}${esc(x.detail)} · ${(x.ms / 1000).toFixed(1)} s${x.error ? ` <span class="e">${esc(x.error)}</span>` : ""}</span></li>`).join("")}</ul></details>`;
+}
+
+function shortlistHtml(ctx) {
+  const rows = ctx.shortlist.map((c) => `<tr><td><b>${esc(c.ticker)}</b> <span class="muted">${esc(c.name)}</span></td><td>${esc(c.sector)}</td><td class="num">${num(c.beta)}</td><td class="num">${num(c.dividendYieldPct)}%</td><td class="num">${num(c.revenueGrowthPct, 1)}%</td><td class="num">${pct(c.ifAdded.sectorWeight)}</td><td class="num">${c.ifAdded.weightedBeta.toFixed(3)}</td></tr>`).join("");
+  return `<details><summary>Shortlist built in code (${ctx.shortlist.length} stocks the AI chose from)</summary>
+    <table style="margin-top:8px"><thead><tr><th>Stock</th><th>Sector</th><th class="num">Beta</th><th class="num">Yield</th><th class="num">Rev. growth</th><th class="num">Sector if added</th><th class="num">Beta if added</th></tr></thead><tbody>${rows}</tbody></table>
+  </details>`;
+}
+
+// Picks start collapsed; which ones are open survives re-renders while the answer streams.
+let OPEN = new Set(), TOUCHED = false;
+
+function wireCites() {
+  $("#toggleAll")?.addEventListener("click", (e) => {
+    const open = e.currentTarget.dataset.open !== "true";
+    document.querySelectorAll(".pick").forEach((p) => {
+      p.classList.toggle("open", open); p.querySelector(".head").setAttribute("aria-expanded", String(open));
+      open ? OPEN.add(p.dataset.t) : OPEN.delete(p.dataset.t);
+    });
+    e.currentTarget.dataset.open = String(open); e.currentTarget.textContent = open ? "Collapse all" : "Expand all";
+  });
+  document.querySelectorAll(".pick > .head").forEach((h) => h.addEventListener("click", () => {
+    const pick = h.parentElement; const t = pick.dataset.t;
+    TOUCHED = true;
+    const open = !pick.classList.contains("open");
+    pick.classList.toggle("open", open); h.setAttribute("aria-expanded", String(open));
+    open ? OPEN.add(t) : OPEN.delete(t);
+    const tg = $("#toggleAll"); if (tg) { const all = [...document.querySelectorAll(".pick")].every((p) => p.classList.contains("open")); tg.dataset.open = String(all); tg.textContent = all ? "Collapse all" : "Expand all"; }
+  }));
+  document.querySelectorAll(".cite").forEach((b) => b.addEventListener("click", () => {
+    const pick = b.closest(".pick"); const box = pick.querySelector(".passage");
+    const on = b.classList.contains("on");
+    pick.querySelectorAll(".cite").forEach((x) => x.classList.remove("on"));
+    if (on) { box.hidden = true; return; }
+    b.classList.add("on");
+    const ev = window.__ctx?.evidence?.[b.dataset.t];
+    let text = "Not found among the passages and headlines the AI was given.";
+    if (b.dataset.chunk) { const f = ev?.filings.find((x) => x.chunkId === b.dataset.chunk); if (f) text = `Item ${f.section} · ${f.chunkId}\n\n${f.text}`; }
+    if (b.dataset.news) { const n = ev?.news?.find((x) => x.newsId === b.dataset.news); if (n) text = `${n.publishedAt.slice(0, 10)}${n.source ? ` · ${n.source}` : ""}\n\n${n.headline}`; }
+    box.textContent = text; box.hidden = false;
+  }));
+}
+
+// ---------------------------------------------------------------- symbol search
+
+let active = -1, matches = [];
+function suggest() {
+  const q = $("#q").value.trim().toLowerCase();
+  if (!q) { hideSuggest(); return; }
+  matches = META.symbols.filter((s) => s.ticker.toLowerCase().startsWith(q) || s.name.toLowerCase().includes(q)).slice(0, 12);
+  matches.sort((a, b) => (b.ticker.toLowerCase() === q) - (a.ticker.toLowerCase() === q) || (b.ticker.toLowerCase().startsWith(q)) - (a.ticker.toLowerCase().startsWith(q)));
+  active = -1;
+  const box = $("#suggest");
+  box.innerHTML = matches.length ? matches.map((s, i) => `<button type="button" role="option" data-i="${i}"><span class="tk">${esc(s.ticker)}</span><span>${esc(s.name)}</span><span class="sec">${esc(s.sector)}</span></button>`).join("") : `<div class="empty" style="padding:12px">No match in the S&P 100</div>`;
+  box.classList.add("open"); $("#q").setAttribute("aria-expanded", "true");
+  box.querySelectorAll("button").forEach((b) => b.addEventListener("mousedown", (e) => { e.preventDefault(); runSearch(matches[+b.dataset.i].ticker); }));
+}
+function hideSuggest() { $("#suggest").classList.remove("open"); $("#q").setAttribute("aria-expanded", "false"); }
+function resolveQuery() {
+  const raw = $("#q").value.trim(); if (!raw) return null;
+  const t = raw.split(/\s+—\s+/)[0].toUpperCase();
+  if (BY_TICKER.has(t)) return t;
+  const q = raw.toLowerCase();
+  return META.symbols.find((s) => s.name.toLowerCase().includes(q))?.ticker ?? t;
+}
+$("#q").addEventListener("input", suggest);
+$("#q").addEventListener("focus", suggest);
+$("#q").addEventListener("blur", () => setTimeout(hideSuggest, 120));
+$("#q").addEventListener("keydown", (e) => {
+  const items = [...$("#suggest").querySelectorAll("button")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); if (!items.length) return;
+    active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items.forEach((b, i) => b.classList.toggle("active", i === active));
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    const t = active >= 0 && matches[active] ? matches[active].ticker : resolveQuery();
+    if (t) runSearch(t);
+  } else if (e.key === "Escape") hideSuggest();
+});
+$("#go").addEventListener("click", () => { const t = resolveQuery(); if (t) runSearch(t); });
+
+// ---------------------------------------------------------------- mock investor dialog
+
+function holdingRow(t = "", w = "") {
+  const div = document.createElement("div");
+  div.className = "holding";
+  div.innerHTML = `<input type="text" list="tickers" placeholder="Ticker, e.g. AAPL" value="${esc(t)}" aria-label="Ticker" /><input type="number" min="0" max="100" step="0.1" placeholder="Weight %" value="${esc(w)}" aria-label="Weight percent" /><button type="button" aria-label="Remove holding">✕</button>`;
+  div.querySelector("button").addEventListener("click", () => { if ($("#holdings").children.length > 1) div.remove(); updateSum(); });
+  div.querySelectorAll("input").forEach((i) => i.addEventListener("input", updateSum));
+  return div;
+}
+function rowsData() { return [...$("#holdings").children].map((d) => { const [t, w] = d.querySelectorAll("input"); return { ticker: t.value.trim().toUpperCase(), weight: parseFloat(w.value) }; }); }
+function updateSum() {
+  const total = rowsData().reduce((s, r) => s + (isFinite(r.weight) ? r.weight : 0), 0);
+  const el = $("#sum"); el.textContent = `${total.toFixed(1)}%`;
+  el.className = `sum ${Math.abs(total - 100) <= 1 ? "good" : "bad"}`;
+  $("#addRow").disabled = $("#holdings").children.length >= 15;
+}
+function openDialog() {
+  $("#mName").value = `Mock investor ${mocks().length + 1}`;
+  $("#holdings").innerHTML = "";
+  for (let i = 0; i < 3; i++) $("#holdings").append(holdingRow());
+  $("#formErr").textContent = ""; updateSum();
+  $("#dlg").showModal();
+}
+$("#addRow").addEventListener("click", () => { if ($("#holdings").children.length < 15) { $("#holdings").append(holdingRow()); updateSum(); } });
+$("#equal").addEventListener("click", () => {
+  const rows = [...$("#holdings").children]; const w = (100 / rows.length).toFixed(2);
+  rows.forEach((d) => (d.querySelectorAll("input")[1].value = w)); updateSum();
+});
+$("#cancel").addEventListener("click", () => { $("#dlg").close(); $("#investor").value = lastValue; });
+$("#dlg").addEventListener("cancel", () => { $("#investor").value = lastValue; });
+$("#mockForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const rows = rowsData().filter((r) => r.ticker || isFinite(r.weight));
+  const err = (m) => ($("#formErr").textContent = m);
+  if (!rows.length) return err("Add at least one holding.");
+  if (rows.length > 15) return err("At most 15 holdings.");
+  const unknown = rows.filter((r) => !BY_TICKER.has(r.ticker)).map((r) => r.ticker || "(blank)");
+  if (unknown.length) return err(`Not in the S&P 100 snapshot: ${unknown.join(", ")}`);
+  const dup = rows.map((r) => r.ticker).filter((t, i, a) => a.indexOf(t) !== i);
+  if (dup.length) return err(`Duplicate holding: ${[...new Set(dup)].join(", ")}`);
+  if (rows.some((r) => !(r.weight > 0 && r.weight <= 100))) return err("Each weight must be between 0 and 100%.");
+  const total = rows.reduce((s, r) => s + r.weight, 0);
+  if (Math.abs(total - 100) > 1) return err(`Weights add to ${total.toFixed(1)}%; they must add to 100% (±1).`);
+  const id = Date.now().toString(36);
+  const input = { profile: $("#mProfile").value, holdings: rows.map((r) => ({ ticker: r.ticker, weight: Math.round((r.weight / total) * 10000) / 10000 })) };
+  localStorage.setItem(MOCK_KEY, JSON.stringify([...mocks(), { id, name: $("#mName").value.trim() || "Mock investor", input }]));
+  $("#dlg").close();
+  fillInvestors(`mock:${id}`);
+  onInvestor();
+});
+
+// ---------------------------------------------------------------- tabs + glossary
+
+function route() {
+  const g = location.hash === "#glossary" || location.hash.startsWith("#g-");
+  $("#screenerPage").hidden = g; $("#glossaryPage").hidden = !g;
+  $("#tabScreener").classList.toggle("on", !g); $("#tabGlossary").classList.toggle("on", g);
+  if (g && location.hash.startsWith("#g-")) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+
+function glossaryHtml() {
+  const R = META.rules, B = META.bands, maxS = Math.round(META.maxSectorWeight * 100), pw = Math.round(META.pickWeight * 100);
+  const groups = [
+    ["Your profile and portfolio", [
+      ["Risk profile", `How much ups and downs an investor is comfortable with. The screener knows three, and each sets a rule every suggested stock must pass:
+        <ul><li><b>Conservative</b>: beta ≤ ${R.conservative.maxBeta}, dividend yield ≥ ${R.conservative.minDividendYieldPct}%, and positive free cash flow.</li>
+        <li><b>Balanced</b>: beta between ${R.balanced.minBeta} and ${R.balanced.maxBeta}, and positive free cash flow.</li>
+        <li><b>Aggressive</b>: beta ≥ ${R.aggressive.minBeta} <i>or</i> revenue growth ≥ ${R.aggressive.minRevenueGrowthPct}%.</li></ul>`],
+      ["Holdings and weights", "The stocks the investor already owns and the share of the portfolio in each. Weights add up to 100%. A test portfolio has 1–15 holdings."],
+      ["Weighted beta", "The portfolio's overall beta: each holding's beta multiplied by its weight, then added up. It says how much the whole portfolio tends to move with the market.", "Half in a stock with beta 2.0 and half in one with beta 0.4 gives 0.5 × 2.0 + 0.5 × 0.4 = 1.2."],
+      ["Beta band", `The range the portfolio's weighted beta should sit in for its profile: conservative ${bandG(B.conservative)}, balanced ${bandG(B.balanced)}, aggressive ${bandG(B.aggressive)}.`],
+      ["Profile gap (mismatch)", "The holdings don't match the stated profile: the weighted beta is outside the band. The gap is how far outside. When there is a gap, suggestions should move the portfolio back toward the band.", "A conservative investor holding mostly chip makers might have a weighted beta of 1.48, 0.58 above the 0.9 limit."],
+      ["Sector weights", "How the portfolio is split across industries such as Information Technology, Health Care or Utilities. The bar under the investor shows them."],
+      ["Mock investor", "A made-up investor you create to try the screener: choose a profile and up to 15 holdings. It is saved only in this browser."],
+    ]],
+    ["Stock metrics", [
+      ["S&P 100", "The 100 largest US companies in the S&P 500 index. The screener only suggests stocks from this list."],
+      ["Beta", "How much a stock tends to move compared with the whole market. 1.0 moves with the market; below 1 is calmer; above 1 swings more.", "Beta 0.5: when the market moves 10%, the stock typically moves about 5%."],
+      ["Dividend yield", "Cash dividends paid per year as a percentage of the share price. Conservative investors usually want income, so their rule needs at least 2%."],
+      ["Revenue growth", "How much the company's sales grew over the past year, in percent. Aggressive investors look for fast growers."],
+      ["Free cash flow (FCF)", "Cash the business generates after paying for operations and investment. Positive FCF means it funds itself; shown in billions of US dollars."],
+      ["Sector", "The industry group a company belongs to, such as Financials or Energy."],
+    ]],
+    ["How suggestions are made", [
+      ["Explore", "Asks the AI for up to 5 new stocks for the selected investor, with the profile gap and the reasons for each pick."],
+      ["Shortlist", "Before the AI sees anything, code screens the S&P 100: it keeps stocks that pass the profile rule, aren't already held and don't break the sector limit, ranks them (closing the profile gap first) and keeps 10. The AI can only choose from these 10."],
+      ["Sector limit", `No sector may go above ${maxS}% of the portfolio. Each suggestion is assumed to be added at ${pw}% of the portfolio, and no pick may come from a sector already above ${maxS}% or push one over it.`],
+      ["If added", `What happens to the portfolio if a stock is added at ${pw}%: its sector's new weight and the new weighted beta.`],
+      ["Overlap", "Whether a suggestion is already held or very similar to something held."],
+      ["Alternatives", "Search a symbol to see whether it suits the investor (checked in code) and get up to 5 alternatives that do. Stocks from the same sector are preferred."],
+      ["Verdict", "The AI's one or two sentences on whether the searched stock suits the investor, based on the code's checks."],
+    ]],
+    ["Evidence and checks", [
+      ["10-K", "The annual report every US-listed company files with the SEC. The screener reads two sections of each company's latest 10-K."],
+      ["Item 1A: Risk factors", "The section where a company lists what could seriously hurt its business. Main risks come from here."],
+      ["Item 7: MD&A", "Management's discussion and analysis: how the business performed and what drives its results and outlook."],
+      ["Citation", "A chip such as <code>KO-1A-0014</code> (10-K passage) or a news ID. Click it to read the exact text the AI relied on. An orange chip means the ID doesn't exist in what the AI was given."],
+      ["News sentiment", "The AI's reading of the stock's 5 most recent headlines as a whole: positive, neutral or negative, or unavailable when there are none."],
+      ["Code checks", "Three tags added after a pick finishes, computed by code rather than the AI: <b>passes profile rule</b>, <b>from shortlist</b> and <b>citations found</b>. An orange tag means the AI got something wrong."],
+      ["AI can make mistakes", "The rationale, risks, sentiment and verdict are written by an AI model and may be wrong or incomplete. The numbers and the checks come from code. This is not financial advice."],
+    ]],
+    ["Data", [
+      ["Snapshot data", `The frozen data used to evaluate the screener: fundamentals and headlines as of ${set_asof()}. Results stay comparable from run to run.`],
+      ["Live data", "Fresh fundamentals and headlines from Finnhub, fetched when the app starts (DATA_MODE=live). 10-K passages still come from the filings ingested for the project."],
+      ["Tokens and cost", "Shown under each answer: how much text the AI read and wrote, the cost of that call in US dollars, and how long it took."],
+    ]],
+  ];
+  const id = (t) => "g-" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  return `<h2>Glossary</h2><p class="intro">What each term on the Screener page means.</p>
+    <div class="toc">${groups.flatMap(([, items]) => items.map(([t]) => `<a href="#${id(t)}">${esc(t)}</a>`)).join("")}</div>
+    ${groups.map(([title, items]) => `<section><h3>${esc(title)}</h3><dl>${items.map(([t, d, eg]) => `<dt id="${id(t)}">${esc(t)}</dt><dd>${d}${eg ? `<span class="eg">Example: ${esc(eg)}</span>` : ""}</dd>`).join("")}</dl></section>`).join("")}`;
+}
+function bandG(b) { return b.min === null ? `≤ ${b.max}` : b.max === null ? `≥ ${b.min}` : `${b.min}–${b.max}`; }
+function set_asof() { return META.snapshotDate ?? META.asOf; }
+
+init().catch((err) => ($("#out").innerHTML = `<div class="error">Could not load: ${esc(err.message)}</div>`));
+</script>
+</body>
+</html>

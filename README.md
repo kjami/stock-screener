@@ -32,6 +32,9 @@ cp .env.example .env   # then set API_PROVIDER and API_KEY
 | `pnpm ingest` | Build the 10-K corpus: download from EDGAR → extract Items 1A + 7 → chunk → embed → upsert to Pinecone (`--stage download\|extract\|embed\|upsert`, `--tickers JNJ,JPM`) |
 | `pnpm filings JNJ "talc litigation" --store both` | Try `searchFilings` on one company, local and Pinecone side by side |
 | `pnpm eval:retrieval --store both --mode both` | Recall@5 on the 30 hand-labelled retrieval questions, for each backend and search mode |
+| `pnpm app` | Test UI at http://localhost:4320: pick a test-set investor (or add a mock one) and a solution (S0–S3), Explore for picks and the profile gap, or search a symbol for AI alternatives (S1); streamed, with code checks on every pick and a glossary tab |
+| `API_PROVIDER=mock pnpm app` | Same UI with canned picks (no key, no cost) |
+| `DATA_MODE=live pnpm app` | Same UI on live Finnhub fundamentals and headlines (fetched once a day, ~4 min the first time; 10-K passages stay as ingested) |
 
 ## Configuration
 
