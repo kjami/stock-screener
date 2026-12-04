@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Company data · frozen snapshot</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e2dd;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --ok: #1f7a4d; --ok-soft: #dcf1e5; --warn: #b4521b; --warn-soft: #fbe7dc; --chip: #f0efea; --mark: #fff1a8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #9b9a94; --line: #34332f;
+      --accent: #7f9ef5; --accent-soft: #263055; --ok: #5fc08d; --ok-soft: #1d3a2b; --warn: #e3935e; --warn-soft: #4a2d1c; --chip: #2a2a27; --mark: #5c4f12; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color: var(--ink); background: var(--bg); }
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .topbar a { padding: 6px 12px; border-radius: 7px; color: var(--muted); text-decoration: none; font-weight: 600; }
+  .topbar a.on { background: var(--accent-soft); color: var(--accent); }
+  .topbar .spacer { flex: 1; }
+  .topbar .asof { color: var(--muted); font-size: 12px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 22px 20px 80px; }
+  .search { position: sticky; top: 53px; z-index: 4; background: var(--bg); padding: 4px 0 12px; }
+  .search input { width: 100%; padding: 11px 14px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .count { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .acc { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 8px; overflow: hidden; }
+  .acc > button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; cursor: pointer; }
+  .acc > button:hover { background: var(--chip); }
+  .acc > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tk { font-weight: 700; min-width: 64px; font-variant-numeric: tabular-nums; }
+  .nm { flex: 1; } .sec { color: var(--muted); font-size: 12.5px; }
+  .chev { color: var(--muted); transition: transform .15s; } .acc.open .chev { transform: rotate(90deg); }
+  .body { display: none; padding: 4px 16px 16px; border-top: 1px solid var(--line); } .acc.open .body { display: block; }
+  h3 { margin: 16px 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  td.num { text-align: right; }
+  .src { color: var(--muted); font-size: 12px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tag.pass { background: var(--ok-soft); color: var(--ok); } .tag.fail { background: var(--warn-soft); color: var(--warn); }
+  .news { margin: 6px 0; padding: 8px 10px; background: var(--chip); border-radius: 7px; }
+  .news .meta { color: var(--muted); font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a { color: var(--accent); }
+  .chunkbar { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; }
+  .chunkbar input { flex: 1; padding: 7px 10px; font: inherit; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); }
+  .chunkbar select { padding: 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font: inherit; }
+  details.chunk { margin: 5px 0; border: 1px solid var(--line); border-radius: 7px; }
+  details.chunk summary { cursor: pointer; padding: 6px 10px; font-size: 13px; }
+  details.chunk summary .id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; }
+  details.chunk summary .peek { color: var(--muted); }
+  details.chunk .txt { padding: 4px 12px 10px; white-space: pre-wrap; font-size: 13px; }
+  mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2px; }
+  .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+  .loading { color: var(--muted); padding: 10px 0; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="/">Hand scoring</a>
+  <a href="/data" class="on">Company data</a>
+  <span class="spacer"></span>
+  <span class="asof" id="asof"></span>
+</div>
+<div class="wrap">
+  <div class="search">
+    <input id="q" type="search" placeholder="Search symbol or company, e.g. KO or Coca" autocomplete="off" autofocus />
+    <div class="count" id="count"></div>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const usd = (x) => (Math.abs(x) >= 1e9 ? (x / 1e9).toFixed(2) + "B" : (x / 1e6).toFixed(1) + "M") + " USD";
+let symbols = [];
+const cache = new Map();
+
+async function init() {
+  const data = await (await fetch("/api/symbols")).json();
+  symbols = data.symbols;
+  document.getElementById("asof").textContent = `Frozen snapshot ${data.asOf} · what every system saw`;
+  document.getElementById("q").addEventListener("input", renderList);
+  renderList();
+}
+
+function renderList() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const shown = q ? symbols.filter((s) => s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)) : symbols;
+  document.getElementById("count").textContent = q ? `${shown.length} of ${symbols.length} symbols match "${q}"` : `All ${symbols.length} symbols`;
+  document.getElementById("list").innerHTML = shown.length
+    ? shown.map((s) => `<div class="acc" id="acc-${s.ticker}"><button aria-expanded="false" onclick="toggle('${s.ticker}')">
+        <span class="tk">${esc(s.ticker)}</span><span class="nm">${esc(s.name)}</span><span class="sec">${esc(s.sector)}${s.inSnapshot ? "" : " · not in snapshot"}</span><span class="chev">›</span></button>
+        <div class="body" id="body-${s.ticker}"></div></div>`).join("")
+    : `<div class="empty">No symbol matches.</div>`;
+}
+
+async function toggle(t) {
+  const acc = document.getElementById(`acc-${t}`), body = document.getElementById(`body-${t}`);
+  const open = !acc.classList.contains("open");
+  acc.classList.toggle("open", open);
+  acc.querySelector("button").setAttribute("aria-expanded", String(open));
+  if (!open || body.dataset.loaded) return;
+  body.innerHTML = `<div class="loading">Loading…</div>`;
+  const d = cache.get(t) ?? (await (await fetch(`/api/symbol/${encodeURIComponent(t)}`)).json());
+  cache.set(t, d);
+  body.innerHTML = renderDetail(d);
+  body.dataset.loaded = "1";
+}
+
+function renderDetail(d) {
+  const r = d.snapshot.row, fm = d.snapshot.fieldMap;
+  const fundamentals = r
+    ? `<table><tr><th>Metric</th><th class="num">Value</th><th>Source field</th></tr>
+        <tr><td>Beta</td><td class="num">${r.beta.toFixed(3)}</td><td class="src">${esc(fm.beta ?? "")}</td></tr>
+        <tr><td>Dividend yield</td><td class="num">${r.dividendYieldPct.toFixed(2)}%</td><td class="src">${esc(fm.dividendYieldPct ?? "")}</td></tr>
+        <tr><td>Revenue growth</td><td class="num">${r.revenueGrowthPct.toFixed(2)}%</td><td class="src">${esc(fm.revenueGrowthPct ?? "")}</td></tr>
+        <tr><td>Free cash flow</td><td class="num">${usd(r.freeCashFlowUsd)}</td><td class="src">${esc(fm.freeCashFlowUsd ?? "")}</td></tr>
+        <tr><td>Sector (GICS)</td><td class="num">${esc(r.sector)}</td><td class="src">${esc(fm.sector ?? "")}</td></tr></table>
+       ${d.snapshot.overrides.length ? `<p class="src">Overrides: ${d.snapshot.overrides.map((o) => `${esc(o.field)} ${o.original} → ${o.used} (${esc(o.reason)})`).join("; ")}</p>` : ""}
+       <p class="src">${esc(d.snapshot.provider)} snapshot as of ${esc(d.snapshot.asOf)}</p>`
+    : `<p><span class="tag fail">not in snapshot</span> ${esc(d.snapshot.dropped ?? "")}</p>`;
+  const rules = d.rules
+    ? `<table><tr><th>Profile</th><th>Rule check</th><th>Why</th></tr>${Object.entries(d.rules).map(([p, res]) => `<tr><td>${esc(p)}</td><td><span class="tag ${res.pass ? "pass" : "fail"}">${res.pass ? "passes" : "fails"}</span></td><td class="src">${res.failures.map(esc).join("; ") || "—"}</td></tr>`).join("")}</table>`
+    : "";
+  const news = d.news.items.length
+    ? d.news.items.map((n) => `<div class="news"><div class="meta">${esc(n.newsId)} · ${esc(n.publishedAt.slice(0, 10))} · ${esc(n.source)}</div>
+        <b>${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a>` : esc(n.headline)}</b>${n.summary ? `<div>${esc(n.summary)}</div>` : ""}</div>`).join("")
+    : `<p class="src">No headlines in the snapshot window.</p>`;
+  const f = d.filing;
+  const filing = f
+    ? `<table><tr><td>Form</td><td>${f.form}, filed ${esc(f.filingDate)} (period ending ${esc(f.reportDate)})</td></tr>
+        <tr><td>Document</td><td><a href="${esc(f.url)}" target="_blank" rel="noopener">SEC EDGAR</a>${f.exhibit13Url ? ` · <a href="${esc(f.exhibit13Url)}" target="_blank" rel="noopener">Annual report (EX-13)</a>` : ""}</td></tr>
+        ${Object.entries(f.sections).map(([s, x]) => `<tr><td>Item ${esc(s)}</td><td>${x.chunks} chunks · ${x.chars.toLocaleString()} chars · ${esc(x.method ?? "")}${x.problem ? ` · <span class="tag fail">${esc(x.problem)}</span>` : ""}</td></tr>`).join("")}</table>`
+    : `<p class="src">No 10-K ingested.</p>`;
+  return `<h3>Fundamentals (snapshot)</h3>${fundamentals}
+    ${rules ? `<h3>Profile rules</h3>${rules}` : ""}
+    <h3>News — top ${d.news.items.length} headlines (window ${esc(d.news.window.from)} to ${esc(d.news.window.to)})</h3>${news}
+    <h3>10-K filing</h3>${filing}
+    <h3>10-K chunks (${d.chunks.length})</h3>
+    <div class="chunkbar"><input placeholder="Find in this filing, or a chunk id like ${esc(d.ticker)}-1A-0012" oninput="filterChunks('${d.ticker}')" id="cq-${d.ticker}" />
+      <select onchange="filterChunks('${d.ticker}')" id="cs-${d.ticker}"><option value="">Both sections</option><option value="1A">Item 1A Risk Factors</option><option value="7">Item 7 MD&amp;A</option></select></div>
+    <div class="count" id="cc-${d.ticker}"></div>
+    <div id="chunks-${d.ticker}">${renderChunks(d, "", "")}</div>`;
+}
+
+function highlight(text, q) {
+  if (!q) return esc(text);
+  const out = []; let i = 0; const lower = text.toLowerCase();
+  for (let j = lower.indexOf(q); j >= 0; j = lower.indexOf(q, i)) { out.push(esc(text.slice(i, j)), `<mark>${esc(text.slice(j, j + q.length))}</mark>`); i = j + q.length; }
+  out.push(esc(text.slice(i)));
+  return out.join("");
+}
+
+function renderChunks(d, q, section) {
+  const shown = d.chunks.filter((c) => (!section || c.section === section) && (!q || c.chunkId.toLowerCase().includes(q) || c.text.toLowerCase().includes(q)));
+  setTimeout(() => { const el = document.getElementById(`cc-${d.ticker}`); if (el) el.textContent = q || section ? `${shown.length} of ${d.chunks.length} chunks match` : ""; });
+  if (!shown.length) return `<p class="src">No chunk matches.</p>`;
+  const open = q && shown.length <= 5 ? " open" : "";
+  return shown.map((c) => `<details class="chunk"${open}><summary><span class="id">${esc(c.chunkId)}</span> · Item ${esc(c.section)} · ~${c.tokens} tokens <span class="peek">— ${esc(c.text.slice(0, 90))}…</span></summary><div class="txt">${highlight(c.text, q)}</div></details>`).join("");
+}
+
+function filterChunks(t) {
+  const d = cache.get(t);
+  const q = document.getElementById(`cq-${t}`).value.trim().toLowerCase();
+  const section = document.getElementById(`cs-${t}`).value;
+  document.getElementById(`chunks-${t}`).innerHTML = renderChunks(d, q, section);
+}
+
+init();
+</script>
+</body>
+</html>

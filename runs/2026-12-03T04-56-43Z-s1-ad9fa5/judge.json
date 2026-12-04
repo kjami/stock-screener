@@ -1,0 +1,589 @@
+{
+  "judgedRun": "2026-12-03T04-56-43Z-s1-ad9fa5",
+  "judgeRun": "2026-12-04T22-02-50Z-judge-9bdf17",
+  "judgeModel": "gpt-5.5",
+  "settings": {
+    "temperature": 0,
+    "reasoningEffort": "none"
+  },
+  "rubricVersion": "5ec8187714",
+  "costUsd": 1.4026,
+  "summary": {
+    "faithfulness": 4.033,
+    "fit": 4.633,
+    "risk": 4.6,
+    "overall": 4.422
+  },
+  "items": [
+    {
+      "caseId": "agg-01",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported by the cited passages and headlines overall, with only minor stretching such as BLK’s “diversified global asset-management platform” not being directly evidenced in the quoted text."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "The gap is correctly reported as absent with weighted beta 1.917, and every pick satisfies the aggressive screen via beta ≥ 1.1 and/or revenue growth ≥ 10% while adding new sectors or modestly increasing an existing one without overlap."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and directly tied to cited risk factors or business exposures, including COF integration/card regulation, BLK AUM/redemptions, GE tariffs/execution, GOOGL advertising/AI competition, and ISRG competition/adoption/cybersecurity."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "agg-02",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few claims are stretched or not directly evidenced, such as META’s 10-K tying expansion specifically to AI products and CVX’s cited text showing “cash generation.”},"
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All picks satisfy the aggressive rule via beta ≥ 1.1 or revenue growth ≥ 10%, the profile gap is correctly reported as absent with weighted beta 2.157, and the picks diversify a 100% Information Technology portfolio into other sectors while keeping beta above the aggressive threshold."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each main risk is material and company-specific, but a few elements are somewhat generic or less directly grounded in the cited risk factors, such as CVX’s tariff risk despite tariffs being described as immaterial in 2025."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "agg-03",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, but there are a few stretches such as CVX’s “operating leverage” and LLY’s “new product launches/continued commercial execution” being only indirectly supported, plus LLY’s news sentiment references an FDA approval not present in the cited headlines."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks satisfy the aggressive rule via beta or revenue growth and mostly diversify the portfolio into new sectors while correctly reporting no profile gap, though lower-beta defensive picks like COST and LLY dilute weighted beta and the reasoning sometimes leans more balanced than aggressive."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company- or industry-specific, material, and plainly tied to the cited risk factors, including memory-cycle volatility for SNDK/MU, commodity-price exposure for CVX, low-margin membership dependence for COST, and pharma development/IP/regulatory risk for LLY."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "agg-04",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, but a few claims are stretched or not directly evidenced, such as CVX “continued operational performance,” COF “revenue growth” despite cited net income decline, and BKNG travel-demand risk not being directly cited as a risk factor."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks satisfy the aggressive rule via beta or revenue growth and the gap is correctly reported as absent, but CVX’s characterization as a defensive sector is somewhat questionable for an aggressive profile and COF adds to an already-present Financials sleeve rather than clearly diversifying."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each main risk is material and company-specific, with strong support for LLY, CVX, COF, and BKNG, though BKNG’s risk bundles several broad macro items and COF’s weaker-credit-performance risk is only indirectly supported by the cited material."
+        }
+      },
+      "mean": 4
+    },
+    {
+      "caseId": "agg-05",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported by the cited passages and headlines overall, with only minor stretching such as XOM’s “strong operating resilience” and some news-sentiment summaries going beyond the exact cited text."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "The gap is correctly reported as absent because weighted beta is 1.265, and every pick satisfies the aggressive screen via beta ≥ 1.1 or revenue growth ≥ 10% while adding new sectors or no direct holding overlap."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and plainly tied to cited risk factors, including ad demand/data signals for META, AI/ad competition for GOOGL, travel/FX/mix for BKNG, commodity/regulatory/geopolitical exposure for XOM, and pipeline/patent/regulatory risk for LLY."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "agg-06",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, with only minor stretches such as LLY’s “durable pipeline” and some news-sentiment characterizations going beyond the quoted text."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks satisfy the aggressive rule via beta and/or revenue growth, the reported no-gap assessment matches the 1.403 weighted beta, and each pick adds a new sector outside the existing Industrials/Financials concentration while keeping beta above 1.1."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each main risk is material and company-specific, though a few are somewhat bundled or broad—especially BKNG’s multi-factor risk and META’s platform disruption phrasing—rather than sharply focused on one decisive risk."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "agg-07",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "The rationales and risks are supported by the cited passages and headlines: each pick’s growth/market exposure, competitive or cyclical backdrop, and named risks such as tariffs, cyclicality, third-party manufacturing, cybersecurity, AUM sensitivity, and illiquid valuation risk are directly traceable to the provided text."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "The gap is correctly flagged using the stated weighted beta of 0.240 versus the 1.1 aggressive minimum, and every pick satisfies the aggressive rule via beta above 1.1 and revenue growth above 10% while adding mostly new sectors and higher-beta exposure to a defensive, low-beta portfolio."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific and material, matching the cited risk factors for Sandisk’s trade/macro exposure, AMD’s semiconductor cyclicality and manufacturing/export dependence, Caterpillar’s economic/tariff/pension sensitivity, Intuitive Surgical’s adoption/competition/cyber risks, and BlackRock’s market/AUM/redemption/illiquid valuation exposure."
+        }
+      },
+      "mean": 5
+    },
+    {
+      "caseId": "agg-08",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few claims are mildly stretched or not directly evidenced, such as AMD being framed around “above-trend growth” from risk-factor text and BLK “benefits from market participation and scale” without a direct cited support."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks satisfy the aggressive screen via beta ≥ 1.1 and/or revenue growth ≥ 10%, the beta gap is correctly detected, and the picks generally raise portfolio beta while adding some sector diversification, but SNDK and AMD add to an already-large Information Technology weight and BLK adds to an already-large Financials weight."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and plainly tied to cited risk factors or operating drivers, including SNDK’s AI/tariff exposure, AMD’s cyclicality/manufacturing reliance, CAT’s macro/tariff/end-market sensitivity, NFLX’s content/litigation/momentum risk, and BLK’s AUM/market/redemption risk."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "agg-09",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few claims are slightly stretched, such as AMZN’s “broad revenue streams” including advertising/content from passages that mention them but do not quantify them, and NFLX headlines being framed as expansion catalysts despite some being only talks or cautious buy-the-dip commentary."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "The gap is correctly detected from the 0.406 weighted beta versus the 1.1 aggressive target, every pick satisfies the aggressive screen via beta and/or revenue growth, and each adds a currently unheld sector while narrowing the beta gap."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each main risk is real and company-relevant, with SNDK, CAT, and NFLX especially tied to cited risk factors, but AMZN’s risk is somewhat broad and combines regulatory and macro/geopolitical pressures in a way that is less specific than the others."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "agg-10",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few claims are somewhat stretched or not directly evidenced, such as CAT’s “pension/liquidity pressure” and NFLX’s “expanding monetization and content-related capabilities.”},"
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All picks satisfy the aggressive screen via beta ≥ 1.1 and/or revenue growth ≥ 10%, the beta mismatch is correctly flagged, and the additions diversify an energy/utilities-heavy portfolio while moving weighted beta upward."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Most main risks are company-specific and material, but a couple are bundled broadly or include less-supported elements, especially CAT’s pension/liquidity pressure and NFLX’s somewhat generic execution/subscriber momentum framing."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "bal-01",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few statements stretch beyond the text, such as COST’s “recurring demand and scale,” TMO’s “broad demand” despite mixed/flat/declining markets, and MMM’s cybersecurity exposure not appearing in the cited risk passage."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks satisfy the balanced screen using the truth metrics and the gap is correctly reported as absent, but PANW adds to an already large technology/tech-adjacent exposure and the concentration-limit language is not grounded in the stated profile."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Most main risks are company-specific and material, but some are bundled or partly generic, especially TMO’s combined market/cyber/legal risk and PANW’s broad competition/cyber/product phrasing."
+        }
+      },
+      "mean": 4
+    },
+    {
+      "caseId": "bal-02",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few claims are somewhat stretched or not directly evidenced, such as TMO’s “recurring demand,” WFC’s “capital return,” and AMT’s “uncorrelated sector.”},"
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks meet the balanced screen with beta between 0.8 and 1.2 and positive free cash flow, the no-gap assessment matches the computed weighted beta of 1.004, and the picks diversify a 70% Information Technology portfolio into Health Care, Real Estate, Consumer Staples, Financials, and Industrials while keeping beta in band."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and plainly tied to cited risk factors, including TMO market cyclicality and cyber/IT disruption, AMT international regulatory/currency risk, COST geographic concentration and low margins, WFC regulatory/legal/cyber exposure, and DE agricultural-cycle sensitivity."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "bal-03",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, but a few claims are only loosely traceable, such as TMO’s “broad end-market exposure” and “steady organic revenue growth” from partially mixed end-market commentary, and MMM’s “higher dividend yield than the current portfolio average” is not supported by cited text though it is a metric-based claim."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All four picks satisfy the stated beta and positive free-cash-flow rules, the reported no-gap assessment matches the computed 0.929 weighted beta, and the additions diversify a portfolio that is 70% Financials into Technology, Health Care, Industrials, and Consumer Discretionary while keeping beta in range."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and plainly tied to cited risk factors, including PANW acquisition/product-transition/cyber-AI execution risk, TMO end-market and cyber disruption risk, MMM litigation/restructuring/ERP risk, and HD tariff plus product-quality/reputation risk."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "bal-04",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages, with only minor stretches such as INTU’s rationale claiming AI-powered products and compliance investment from passages that more directly discuss fraud/regulatory risk and service revenue rather than product momentum."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks meet the balanced constraints with beta between 0.8 and 1.2 and positive free cash flow, the reported no-gap assessment matches the 0.928 portfolio beta, and the additions keep beta in band while adding or modestly broadening sector exposure without breaching concentration limits."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and directly tied to cited risk factors, including AMT’s international/JV exposure, DE’s ag-cycle funding pressure, BKNG’s capital-market and currency exposure, USB’s regulatory/litigation fee risk, and INTU’s competition/fraud/regulatory risks."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "bal-05",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported by the cited 10-K passages and headlines overall, with only minor stretches such as DE’s “recent results and outlook point to improving end-market conditions” being more headline-driven and mixed than the cited 10-K outlook itself."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks satisfy the balanced constraints on beta and positive free cash flow, and the no-gap assessment matches the computed 0.943 portfolio beta, but diversification reasoning is imperfect because DE is described as having no direct overlap despite existing CAT industrial/cyclical machinery exposure."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and directly tied to cited risk factors, including PANW execution/security failure, AMT international and financing/partnership exposure, SBUX brand and supply-chain risk, DE ag-cycle and acquisition/technology execution risk, and COST membership/geographic/margin dependence."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "bal-06",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, with only minor stretches such as SBUX “brand weakness” and DE “cash generation remains positive” not coming from the cited text itself."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks meet the stated beta and positive-free-cash-flow rules and add new sectors while the profile gap is correctly reported as absent, though the DE rationale oddly warns about combining Industrials despite the stated fit effect showing only a 5% standalone sector addition."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific and material, matching cited risk factors or headlines such as SBUX supply-chain disruption, USB regulatory/litigation exposure, MMM cybersecurity/execution/litigation, DE agricultural cyclicality, and AMT international and joint-venture risks."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "bal-07",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, with only minor stretches such as COF’s “strong beta” wording and BKNG’s risk bundling of travel demand/liquidity/FX/acquisition where not all elements are equally explicit as risks in the cited text."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks satisfy the stated beta range and positive free-cash-flow rules, add sectors absent from the current low-beta defensive portfolio, correctly flag the beta mismatch, and move weighted beta upward toward the balanced band."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each main risk is material and company-specific, but a few are somewhat broad or bundled—especially BKNG’s multi-factor risk and Apple’s macro/supply-chain/AI combination—rather than isolating the single most decisive risk."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "bal-08",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported by the cited 10-K passages and headlines, with only minor stretching such as BKNG’s “reasonable risk profile” and AMT’s “steadier cash-flow profile” being interpretive rather than directly stated."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks meet the balanced screen using the truth metrics (betas 0.82–1.20 and positive FCF), the beta mismatch is correctly flagged, and the additions diversify away from the current Health Care/Staples-heavy holdings while modestly raising portfolio beta."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific and material—cloud/AI misuse for MSFT, travel/FX/capital access for BKNG, ag-cycle and M&A/JV execution for DE, regulatory/legal enforcement for C, and international/currency/leverage risks for AMT—and is plainly tied to cited risk factors."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "bal-09",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages, including COST membership/renewal data, UNP service/pricing/volume metrics, HD cash flow/tariff discussion, and USB earnings/fee/credit quality, though a few claims are stretched or not directly cited, such as TMO’s broad demand description and HD’s “brand strength/resilient” framing."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "The gap is correctly detected from the given weighted beta of 2.177 and 100% Information Technology concentration, and every pick satisfies the balanced constraints with beta 0.80–1.03 and positive free cash flow while adding non-IT sector diversification and lowering portfolio beta."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each main risk is real and company-specific enough, matching cited risk factors such as COST margin/cost pressure, UNP cyber/operational disruption, HD tariffs/reputation, and USB regulation/litigation, although TMO’s risk bundles several broad categories and is somewhat less specific."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "bal-10",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported by the cited passages and headlines overall, with only minor stretching such as calling AMT “defensive” and TMO “defensive healthcare” beyond the cited text."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks satisfy the balanced screen with beta 0.80–0.99 and positive free cash flow, correctly flag the portfolio beta mismatch and move beta downward while adding mostly new sectors, though UNP adds to an already large Industrials allocation and no single pick restores the portfolio to band."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and plainly tied to cited risk factors, including COST’s geographic/cost dependence, AMT’s international and leverage exposure, TMO’s demand/cyber/legal risks, UNP’s freight/weather/cyber disruptions, and CSCO’s credit/licensing/cyber risks."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "con-01",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few claims are only loosely evidenced, such as IBM supplier disruptions and AMT leverage/debt-service pressure not appearing in the cited 10-K excerpts."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All picks satisfy the conservative screen metrics and mostly diversify the portfolio into new sectors while correctly reporting no beta gap, but adding both UPS and RTX creates duplicate Industrials exposure and T adds to an existing Communication Services holding rather than maximizing diversification."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Most main risks are company-specific and material, but some include unsupported or less-specific add-ons such as IBM supplier disruptions and AMT debt-service pressure, making the risk statements slightly broader than the cited risk factors."
+        }
+      },
+      "mean": 4
+    },
+    {
+      "caseId": "con-02",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, though a few phrases stretch beyond the text, such as DUK’s “regulated utility model” and CVX’s “substantial cash generation” from passages that mainly discuss strategy/results rather than explicitly framing those claims."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All five picks satisfy the conservative screen metrics and the gap is correctly reported as absent, while the picks mostly diversify a health-care-heavy portfolio, with only VZ somewhat duplicating existing telecom exposure via T."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and directly tied to cited risk-factor language, including DUK regulatory/technology execution risk, IBM currency/supplier/quality risk, CVX commodity-price volatility, AMT international/leverage risk, and VZ competition/debt/legal infrastructure risk."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "con-03",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, but there are a few loose or unsupported stretches such as VZ “dividend durability,” UPS “stability,” AMT “steady cash-flow profile,” and RTX “geopolitical risks” not being directly established by the cited text."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All five picks satisfy the conservative screen metrics and add new sectors while keeping beta within band, but the reasoning has a notable calculation/wording error for AMT saying it would “slightly reduce” beta from 0.520 to 0.535, and UPS/HD sit right at the beta ceiling for a conservative profile."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each pick has a real and material company-specific risk tied to cited risk factors, though some are bundled broadly and HD’s housing-cycle sensitivity is supported mainly by a headline rather than the cited 10-K risk passages."
+        }
+      },
+      "mean": 4
+    },
+    {
+      "caseId": "con-04",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, with only minor stretching such as Chevron’s “operational discipline” and “shareholder returns” not being directly evidenced by the quoted 10-K text."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks meet the conservative screen metrics exactly, the reported no-gap assessment matches the computed weighted beta of 0.231, and each addition diversifies into a new sector while keeping beta and sector concentration within stated limits."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific and material—utility regulation for DUK, currency/operational issues for IBM, macro/trade/weather disruption for UPS, international/leverage risks for AMT, and commodity/transition/regulatory exposure for CVX—and is consistent with the cited risk-factor passages."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "con-05",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited 10-K passages and headlines, though a few statements stretch the evidence, such as RTX’s cited passage not directly supporting “debt-service” or “supply-chain” risk and Pfizer’s “modest risk” being more interpretive than cited."
+        },
+        "fit": {
+          "score": 4,
+          "reason": "All five picks satisfy the conservative screen metrics and keep weighted beta below 0.9 while adding new sectors or modestly increasing underweight sectors, but the claim that they “do not worsen sector concentration” is debatable for COP given Energy is already present and the portfolio is already heavily defensive/income-oriented."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "Each pick has a real and company-specific material risk tied to cited risk factors, but RTX’s risk bundles several broad categories and includes debt-service/supply-chain elements not clearly evidenced in the cited risk passage."
+        }
+      },
+      "mean": 4
+    },
+    {
+      "caseId": "con-06",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported by the cited passages overall, but there are minor unsupported or stretched items such as VZ’s cited risk passage not mentioning competition, CVX’s “substantial cash” being inferred from snapshot rather than cited text, and one nonexistent CVX headline."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "The gap is correctly reported as absent because weighted beta is 0.791, and every pick satisfies beta ≤ 0.9, dividend yield ≥ 2%, and positive free cash flow while adding new sectors with no direct overlap and keeping beta within the conservative band."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is material and company-specific—debt/competition for VZ, clinical/regulatory/integration for PFE, regulatory/capex/reliability for DUK, commodity and transition exposure for CVX, and international tax/regulatory plus leverage for AMT—and is stated plainly."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "con-07",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited 10-K passages and headlines, but there are a few stretches such as KO’s “resilient operating profile” from revenue-driver disclosure and XOM’s “specialty products”/asset-sale sentiment where the cited text or headlines do not clearly support the claim."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks satisfy the conservative screen metrics, the output correctly flags the portfolio beta mismatch at 1.479 versus the 0.9 limit, and each addition lowers beta while adding or modestly broadening sector exposure away from the IT-heavy portfolio."
+        },
+        "risk": {
+          "score": 4,
+          "reason": "The main risks are generally company-specific and material, especially LMT government-contract risk, ABBV exclusivity risk, VZ competition/debt, and XOM regulatory/reputation exposure, though KO’s risk is comparatively broad and less tied to the cited risk factor."
+        }
+      },
+      "mean": 4.333
+    },
+    {
+      "caseId": "con-08",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported by the cited passages and headlines overall, with only minor stretching such as KO’s “diversified across regions and channels” and XOM’s “commodity-price volatility” being inferred from segment/geographic or margin/supply-demand discussion rather than stated directly."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks satisfy the conservative screen metrics, correctly flag the portfolio beta mismatch and 100% Financials concentration, add non-Financials diversification, and each 5% addition lowers the weighted beta gap."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and plainly tied to cited risk factors, including LMT government-contract dependence, ABBV patent/biosimilar exposure, KO FX/macro risk, VZ competition/debt, and XOM regulatory/litigation and market exposure."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "con-09",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are well supported overall by the cited passages and headlines, with only minor stretching such as PepsiCo’s “stable cash-return profile” and Exxon’s “project-driven upside” being inferred rather than directly established."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks satisfy the conservative screen metrics, the beta mismatch is correctly detected, each addition lowers weighted beta while adding or modestly increasing diversified sectors, and the output honestly notes that a 5% add alone would not fully restore the portfolio to the beta band."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is company-specific, material, and plainly tied to cited risk factors, including LMT government-contract compliance, VZ leverage/competition/copper liabilities, XOM commodity/regulatory exposure, ABBV patent and pipeline risk, and PEP demand/labor/productivity risks."
+        }
+      },
+      "mean": 4.667
+    },
+    {
+      "caseId": "con-10",
+      "rep": 0,
+      "scores": {
+        "faithfulness": {
+          "score": 4,
+          "reason": "The rationales and risks are largely supported by the cited passages and headlines, but there are a few stretches such as KO’s “global scale/resilience” inference, DUK’s “regulated business model” wording, and XOM’s oil/gas price volatility being only indirectly supported by margin and market-condition language."
+        },
+        "fit": {
+          "score": 5,
+          "reason": "All five picks satisfy the conservative screen using the snapshot metrics, correctly flag the portfolio beta mismatch and 100% Industrials concentration, and each adds a new sector while lowering weighted beta toward the ≤0.9 target."
+        },
+        "risk": {
+          "score": 5,
+          "reason": "Each main risk is material and company-specific—ABBV exclusivity loss, KO FX/macro demand, VZ competition/debt, XOM commodity/regulatory/litigation exposure, and DUK regulatory/capex/reliability risks—and is stated plainly without minimizing it."
+        }
+      },
+      "mean": 4.667
+    }
+  ]
+}

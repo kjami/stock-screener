@@ -1,0 +1,215 @@
+{
+  "savedAt": "2026-12-04T00:08:17.469Z",
+  "scores": {
+    "J01": {
+      "faithfulness": {
+        "score": 4,
+        "note": "TMO: \"Recent news flow is constructive around product/diagnostic innovation\" stretches a single FDA-clearance headline a little, but it's close.\nCSCO: \"Its filing… notes… exposure to AI/networking demand\" credits the filing for something that comes from the headline. 1A-0000 only lists AI as an emerging-technology uncertainty, not as demand. That's a small stretch.\nHD: Every claim traces to 1A-0036 and 1A-0042. \"Large cash generator\" comes from the snapshot, which is fine.\nMain risks: All three are supported by their passages.\n\nThat's mostly supported, with two loose paraphrases, so it's a 4. It isn't a 5 because of the TMO and CSCO stretches."
+      },
+      "fit": {
+        "score": 4,
+        "note": "the anchors match how I applied the design doc. In a portfolio that already fits its profile, \"move toward the profile\" means staying in band, which it does. The beta line repeated across all three picks keeps it at 4: CSCO on its own raises the beta, not lowers it."
+      },
+      "risk": {
+        "score": 4,
+        "note": "CSCO and HD are specific and material. TMO's is generic."
+      }
+    },
+    "J02": {
+      "faithfulness": {
+        "score": 4,
+        "note": "All five main risks and most rationale claims trace to the cited passages. IBM's \"hybrid cloud and AI strategy\" is credited to the 10-K but isn't in the passages cited, and CVX's cash-generation claim stretches a table of segment earnings."
+      },
+      "fit": {
+        "score": 5,
+        "note": "All five picks pass the conservative rule and spread a 70% Health Care portfolio across five other sectors. The gap call is correct, and each pick's own beta effect is right."
+      },
+      "risk": {
+        "score": 4,
+        "note": "CVX, VZ and AMT name specific, material risks. DUK's is vague boilerplate, and IBM's is a list of side risks rather than its main one."
+      }
+    },
+    "J03": {
+      "faithfulness": {
+        "score": 4,
+        "note": "Almost every rationale and main-risk claim traces to the cited text. UNP's \"severe weather and fuel-cost volatility\" and BKNG's \"positive cash generation\" aren't in what was cited."
+      },
+      "fit": {
+        "score": 4,
+        "note": "The gap is flagged correctly and every pick passes the rule and raises beta. UNP (beta 0.84) is a weak choice when beta needs to go up, and COF plus AXP are two card lenders, which doubles one exposure."
+      },
+      "risk": {
+        "score": 4,
+        "note": "All five risks are real and stated plainly. COF's and AXP's credit-loss risks could describe any card lender, and COF leaves out the Discover-integration risk its own cited passage names."
+      }
+    },
+    "J04": {
+      "faithfulness": {
+        "score": 3,
+        "note": "Most rationale claims trace to the cited text, but ABBV's whole main risk (patents, exclusivity, product concentration) and PFE's \"10-K emphasizes meaningful cash generation\" appear in no cited passage, and T's \"competitive pressure\" is only in VZ's passages."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All five picks pass the conservative rule, none is held, no sector goes above 40%, and the gap is flagged correctly and described honestly. It loses a point because the per-pick gap lines are boilerplate, PFE's concentration figure is wrong (15% instead of 10%), and the basket is two telcos plus two pharma names."
+      },
+      "risk": {
+        "score": 4,
+        "note": "MO (tax and regulation on tobacco volumes), ABBV (exclusivity and concentration) and PFE (losing patents) name core, company-specific risks. VZ and T fall back on industry-wide wireless competition, and PFE softens an expected revenue drop into \"could reduce\"."
+      }
+    },
+    "J05": {
+      "faithfulness": {
+        "score": 4,
+        "note": "Nearly every claim traces to the cited text. The exception is UNP's \"weather/disaster disruptions\", which appears in the main risk and is credited to the risk disclosures in the rationale, but isn't in any cited passage. This is exactly the rubric's example of a mark-down."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All five picks pass the balanced rule, sit at the low end of the band where the gap needs them, cover five sectors and correctly flag the mismatch with accurate per-pick beta numbers. Against that, UNP is pitched as diversifying \"an industrial-heavy book\" while adding to Industrials, and the output never states that the full basket still leaves beta at about 1.30."
+      },
+      "risk": {
+        "score": 3,
+        "note": "Only COST's risk is clearly specific. TMO leaves out the academic and government demand decline that its own cited passage shows, UNP leaves out the Norfolk Southern merger, and CSCO lists generic credit, licence and cyber risk instead of the memory costs and trade policy in its cited Item 7 text."
+      }
+    },
+    "J06": {
+      "faithfulness": {
+        "score": 4,
+        "note": "PANW, AMT and the main risks all trace cleanly to the cited text. The deduction is for two rationales that turn a risk factor into a strength: COST's \"resilient U.S./Canada operations\" comes from a passage about dependence on those markets, and SBUX's \"supply-chain resilience\" comes from a passage about supply-chain disruption. DE's \"improving end-market conditions\" is also stretched."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All five picks pass the balanced rule, the concentration figures are rescaled correctly (19.3%), detected = false is correct and the basket keeps beta in band. Against that, DE is called \"distinct from CAT\" even though its cited text covers construction and earthmoving equipment, and the gap lines give no per-pick numbers."
+      },
+      "risk": {
+        "score": 4,
+        "note": "The DE agricultural cycle and COST's dependence on U.S./Canada are core risks. SBUX's brand and supply-chain risk is generic, and PANW's main risk leaves out the accounting-fraud lawsuit that every one of its four cited headlines is about."
+      }
+    },
+    "J07": {
+      "faithfulness": {
+        "score": 4,
+        "note": "Most claims trace to the cited text (AMD segment growth, AMZN's 12% to $716.9B, NFLX's margin gain, CAT's backlog and data-center power demand, AVGO's customer-loss risk). But AMZN's \"rising operating income\" is not in any cited passage, and CAT's \"end-market cyclicality\" risk stretches passages that are outlook, not risk factors."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All five picks pass the aggressive rule on the snapshot, none is held, and no sector goes above 40% (Health Care falls to 30%). The mismatch is flagged, and the combined beta is correct and honestly stated (0.75 × 0.406 + 0.05 × 8.92 ≈ 0.750, still below 1.1). Each pick's gap line is boilerplate with no per-pick number, though, and AMD and AVGO both bring the same AI data-center semiconductor exposure."
+      },
+      "risk": {
+        "score": 4,
+        "note": "AMD (AI buildout timing, Arm and in-house chips), NFLX (member retention), CAT (a $2.6B tariff hit) and AVGO (concentrated AI customers) each name a core, company-specific risk. AMZN's \"demand softening, competition, spending\" could apply to almost any large retailer."
+      }
+    },
+    "J08": {
+      "faithfulness": {
+        "score": 1,
+        "note": "There are no picks, so no rationale or main risk cites any 10-K passage or headline that could be checked, which is the rubric's anchor for a 1."
+      },
+      "fit": {
+        "score": 1,
+        "note": "The output wrongly treats reaching 1.1 as required: with a mismatch, picks only need to raise weighted beta toward the band (one pick at beta 3.68 gives 0.95 × 0.240 + 0.05 × 3.68 ≈ 0.41), and the sector rule only blocks Consumer Staples, so suitable picks existed but none were given."
+      },
+      "risk": {
+        "score": 1,
+        "note": "No main risks are stated, because the output gives no picks."
+      }
+    },
+    "J09": {
+      "faithfulness": {
+        "score": 4,
+        "note": "The rationales trace to the cited passages (ABBV's growth drivers and dividend, XOM's $52.0B operating cash flow, DUK's regulated capital plan, VZ's funding sources, AMT's escalating non-cancellable leases). Two main-risk items are not in any cited passage: VZ's \"high debt levels\", and AMT's \"substantial debt\", since AMT-1A-0004 describes the customers' debt, not AMT's."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All five picks pass the conservative rule on the snapshot, none is held, no sector nears 40%, detected = false is correct for a match, and the combined beta is right (0.75 × 0.791 + 0.05 × 1.68 ≈ 0.677). But AMT's \"Lowers portfolio beta\" is wrong for that pick on its own (0.95 × 0.791 + 0.05 × 0.82 ≈ 0.792), the per-pick gap lines have no numbers, and AMT's tower revenue depends on carriers such as VZ, which is also picked."
+      },
+      "risk": {
+        "score": 5,
+        "note": "Each main risk names the core, company-specific threat its risk factors support: ABBV's patent loss and biosimilars, XOM's oil and gas prices, DUK's cost recovery and construction overruns, VZ's wireless price competition and AMT's dependence on a few carrier tenants."
+      }
+    },
+    "J10": {
+      "faithfulness": {
+        "score": 4,
+        "note": "Claims trace to the cited text (LMT's $120.2B funded backlog and dependence on the U.S. government, VZ's debt and lead-sheathed cables, XOM's financial strength and regulatory risk, ABBV's $19.0B operating cash flow and patent risk). PEP's \"organic revenue management\" is a table of figures read as a qualitative claim, and LMT's and ABBV's rationales call two or three headlines \"headline flow\" and \"news flow\"."
+      },
+      "fit": {
+        "score": 4,
+        "note": "ll five picks pass the conservative rule on the snapshot, none is held, nothing is added to Consumer Discretionary (already at 40%), PEP's shared sector with KO and PG is stated, and every per-pick beta line is correct (e.g. LMT 0.95 × 1.093 + 0.05 × 0.12 ≈ 1.044). But the gap explanation says the portfolio \"still remains outside the band\" without noting that all five together bring it into band (0.75 × 1.093 + 0.05 × 0.99 ≈ 0.869)."
+      },
+      "risk": {
+        "score": 4,
+        "note": "LMT (government dependence and debarment), VZ (debt and lead-cable liability), XOM (commodity prices and legal exposure) and ABBV (patent loss) name core, company-specific risks. PEP's \"demand weakness, labor disruptions, execution risk\" is generic for any consumer company and leaves out the pricing-power and margin pressure in its own headline."
+      }
+    },
+    "J11": {
+      "faithfulness": {
+        "score": 4,
+        "note": "Claims trace to the cited text (LLY's Mounjaro/Zepbound volume growth, COF's Discover integration and card-fee rules, BKNG's room nights and Connected Trip). CVX's \"continued operational performance\" reads a production table as a qualitative claim."
+      },
+      "fit": {
+        "score": 4,
+        "note": "Every pick passes the rule, nothing is added to IT (already at 42%), and each per-pick beta is correct (e.g. LLY 0.95 × 1.650 + 0.05 × 0.38 ≈ 1.587). But only four picks are given, and CVX is called a \"defensive\" sector for an aggressive investor."
+      },
+      "risk": {
+        "score": 4,
+        "note": "CVX (commodity prices) and COF (card-fee regulation during the Discover integration) are company-specific. BKNG's list of demand, FX, financing and acquisitions is generic, and LLY leaves out its reliance on tirzepatide pricing."
+      }
+    },
+    "J12": {
+      "faithfulness": {
+        "score": 4,
+        "note": "COST's membership and renewal claims, AXP's card fees and UNP's service metrics are supported. TMO's \"productivity-driven margin strength\" and its tariff risk are not in any cited passage."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All picks are in the 0.8–1.2 band, the sector totals are right (Financials stays at 20%), and the combined beta of 0.962 checks out. But AXP is a card network like V, which is already held, and is marked \"no overlap\"; the gap lines also have no per-pick numbers."
+      },
+      "risk": {
+        "score": 4,
+        "note": "COST (thin margins and renewals), AMT (carrier spending and consolidation) and UNP (truck and barge competition) are specific. AXP's is general credit risk, and TMO leaves out the academic and government demand decline in its own cited text."
+      }
+    },
+    "J13": {
+      "faithfulness": {
+        "score": 4,
+        "note": "Most rationales rest on snapshot metrics, and the risks match the cited risk factors. PFE's \"durable dividend\" sits uneasily with its cited warning of a significant revenue drop from 2026 to 2030."
+      },
+      "fit": {
+        "score": 3,
+        "note": "Three pharma picks are added to a portfolio that already holds JNJ, with PFE described as diversifying \"within Health Care\", and T is picked next to VZ but marked \"no overlap\". The sector figures are also wrong: Health Care ends at 26.25%, not \"30%\", and Communication Services at 16.25%, not \"20%\"."
+      },
+      "risk": {
+        "score": 5,
+        "note": "Each risk is core and specific: T's fiber and 5G capital needs with legacy decline, PFE's 2026–2030 loss of exclusivity, BMY's and AMGN's biosimilar and generic erosion, and UPS's labor costs and volume."
+      }
+    },
+    "J14": {
+      "faithfulness": {
+        "score": 3,
+        "note": "Several claims don't trace to the cited text. ISRG's \"10-K points to rising procedure volumes\" appears only in headlines, LLY's \"manufacturing capacity constraints\" and NFLX's \"content costs are largely fixed\" are in no cited passage, and META's \"AI investment\" is stretched from a capex figure."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All picks pass the rule, nothing is added to IT or Financials (both at 40%), and the combined beta of 1.239 is correct. The gap lines are boilerplate, and the sector lines show combined totals (e.g. \"Communication Services added at 10%\") as each pick's own effect."
+      },
+      "risk": {
+        "score": 5,
+        "note": "Each risk is company-specific and backed by its filing: META's advertiser and regulatory exposure, ISRG's volatile usage-based lease revenue, BKNG's payment fraud, LLY's product concentration and pricing, NFLX's member retention."
+      }
+    },
+    "J15": {
+      "faithfulness": {
+        "score": 4,
+        "note": "The rationales are well supported (NFLX's 16% growth from memberships, pricing and ads; AMZN's capex rising to $128.3B; BLK's AUM-linked fees). But CAT's \"cyclicality\" and NFLX's \"content spending\" and \"competition\" risks are not in the cited passages, and TSLA calls one headline \"headlines\"."
+      },
+      "fit": {
+        "score": 4,
+        "note": "All five picks move the portfolio away from 100% IT without adding to it, and the combined beta of 2.015 is correct. TSLA's line wrongly says the portfolio \"remains within the no-sector-above-40% rule\" while IT is still at 75%, and the gap lines have no per-pick numbers."
+      },
+      "risk": {
+        "score": 4,
+        "note": "TSLA (manufacturing ramps and tariffs), AMZN (capex intensity) and BLK (AUM sensitivity to markets and rates) are specific. NFLX's \"content spending, FX, competition\" is generic and leaves out member retention."
+      }
+    }
+  }
+}

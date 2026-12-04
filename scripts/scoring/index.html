@@ -15,7 +15,10 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color: var(--ink); background: var(--bg); }
-  .app { display: grid; grid-template-columns: 210px 1fr 340px; height: 100vh; }
+  .topbar { display: flex; align-items: center; gap: 4px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); height: 53px; }
+  .topbar a { padding: 6px 12px; border-radius: 7px; color: var(--muted); text-decoration: none; font-weight: 600; }
+  .topbar a.on { background: var(--accent-soft); color: var(--accent); }
+  .app { display: grid; grid-template-columns: 210px 1fr 340px; height: calc(100vh - 53px); }
   nav { border-right: 1px solid var(--line); overflow: auto; padding: 16px 10px; background: var(--panel); }
   nav h1 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 6px 4px; }
   nav .progress { margin: 0 6px 14px; color: var(--muted); font-size: 12px; }
@@ -60,6 +63,10 @@
 </style>
 </head>
 <body>
+<div class="topbar">
+  <a href="/" class="on">Hand scoring</a>
+  <a href="/data" target="_blank" rel="noopener" title="Opens in a new tab so your place here is kept">Company data ↗</a>
+</div>
 <div class="app">
   <nav><h1>Calibration set</h1><div class="progress" id="progress"></div><div id="list"></div></nav>
   <main id="main"></main>
