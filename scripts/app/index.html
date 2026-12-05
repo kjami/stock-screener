@@ -811,6 +811,21 @@ function abox(x, y, w, h, kind, title, lines = []) {
     <text x="${x + 12}" y="${y + 24}" font-size="14" font-weight="700" fill="var(--ink)">${esc(title)}</text>
     ${lines.map((l, i) => `<text x="${x + 12}" y="${y + 44 + i * 17}" font-size="12" fill="var(--muted)">${esc(l)}</text>`).join("")}</g>`;
 }
+/** A sub-agent box: title, an order badge, then labelled sections (Tools / Does / Returns). Height 256. */
+function sbox(x, y, title, step, sections) {
+  const k = KIND.model, w = 200, h = 256;
+  let cy = y + 46, body = "";
+  for (const [label, lines] of sections) {
+    body += `<text x="${x + 12}" y="${cy}" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="var(--info)">${esc(label.toUpperCase())}</text>`;
+    cy += 16;
+    for (const l of lines) { body += `<text x="${x + 12}" y="${cy}" font-size="12" fill="var(--muted)">${esc(l)}</text>`; cy += 16; }
+    cy += 8;
+  }
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${k.fill}" stroke="${k.stroke}" stroke-width="1.6"/>
+    <text x="${x + 12}" y="${y + 24}" font-size="13.5" font-weight="700" fill="var(--ink)">${esc(title)}</text>
+    <circle cx="${x + w - 4}" cy="${y + 4}" r="11" fill="var(--info)" stroke="var(--panel)" stroke-width="2"/><text x="${x + w - 4}" y="${y + 8}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--panel)">${step}</text>
+    ${body}</g>`;
+}
 const aline = (d, both = false, dash = false) => `<path d="${d}" fill="none" stroke="var(--muted)" stroke-width="1.4" ${dash ? 'stroke-dasharray="5 4"' : ""} marker-end="url(#ah)" ${both ? 'marker-start="url(#ah)"' : ""}/>`;
 const alabel = (x, y, t, anchor = "start") => `<text x="${x}" y="${y}" font-size="11.5" fill="var(--muted)" text-anchor="${anchor}">${esc(t)}</text>`;
 const asvg = (h, body, label) => `<svg viewBox="0 0 960 ${h}" role="img" aria-label="${esc(label)}"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>${body}</svg>`;
@@ -876,24 +891,29 @@ const ARCH = {
   s3: {
     name: "S3 orchestrator + sub-agents",
     lead: "A larger model plans and delegates but never touches data itself. Four smaller sub-agents each run their own tool loop and return a compact structured result; the orchestrator merges them into the final answer.",
-    svg: () => asvg(520,
-      abox(20, 40, 140, 70, "input", "Investor", ["profile + holdings"]) +
-      abox(200, 30, 560, 90, "model", "Orchestrator · gpt-5.4", ["plans, delegates to the sub-agents, merges their results", "≤ 10 steps · never calls a data tool itself"]) +
-      abox(800, 40, 140, 70, "out", "Output JSON", ["→ code checks"]) +
-      aline("M160 75H196") + aline("M760 75H796") +
-      `<line x1="120" y1="160" x2="840" y2="160" stroke="var(--muted)" stroke-width="1.4"/>` + aline("M480 120V160", true) +
-      alabel(490, 148, "delegate a task · get a structured result") +
-      [120, 360, 600, 840].map((x) => aline(`M${x} 160V196`, true)).join("") +
-      abox(20, 200, 200, 128, "model", "Screener", ["getExposure,", "screenUniverse,", "getFundamentals", "→ ~10 candidates + gap"]) +
-      abox(260, 200, 200, 128, "model", "Filings Researcher", ["searchFilings,", "getFundamentals", "→ thesis, main risk,", "chunk IDs"]) +
-      abox(500, 200, 200, 128, "model", "News Sentiment Analyst", ["getNews", "→ label, reason,", "news IDs"]) +
-      abox(740, 200, 200, 128, "model", "Portfolio-fit Critic", ["getExposure", "→ fit check, gap", "before / after"]) +
-      alabel(480, 486, "each sub-agent: gpt-5.4-mini · ≤ 8 steps · all agents share one 200k-token budget", "middle") +
-      abox(20, 390, 200, 62, "data", "Fundamentals", ["Finnhub, snapshot or live"]) +
-      abox(260, 390, 200, 62, "data", "10-K index", ["BM25 + embeddings"]) +
-      abox(500, 390, 200, 62, "data", "Headlines", ["Finnhub, top 5"]) +
-      abox(740, 390, 200, 62, "data", "Fundamentals", ["Finnhub, snapshot or live"]) +
-      [120, 360, 600, 840].map((x) => aline(`M${x} 328V386`)).join(""),
+    svg: () => asvg(640,
+      abox(20, 46, 140, 70, "input", "Investor", ["profile + holdings"]) +
+      abox(190, 30, 590, 116, "model", "Orchestrator · gpt-5.4", [
+        "Plans, delegates and merges; never calls a data tool itself · ≤ 10 steps",
+        "1 Screener → 2 Filings Researcher + News Analyst, in the same step",
+        "3 Fit Critic on up to 5 picks; swap any failing pick and check again",
+        "4 Merge: picks, citations, risk (Researcher) · sentiment (News) · fit, gap (Critic)",
+      ]) +
+      abox(810, 46, 130, 70, "out", "Output JSON", ["→ code checks"]) +
+      aline("M160 81H186") + aline("M780 81H806") +
+      `<line x1="120" y1="176" x2="840" y2="176" stroke="var(--muted)" stroke-width="1.4"/>` + aline("M480 146V176", true) +
+      alabel(490, 168, "delegate a task · get a structured result back") +
+      [120, 360, 600, 840].map((x) => aline(`M${x} 176V210`, true)).join("") +
+      sbox(20, 214, "Screener", 1, [["Tools", ["getExposure, screenUniverse,", "getFundamentals"]], ["Does", ["finds ~10 candidates: pass", "the rule, not held, sector", "≤ 40%; favours missing", "sectors and closing the gap"]], ["Returns", ["portfolio gap + candidates", "with metrics"]]]) +
+      sbox(260, 214, "Filings Researcher", 2, [["Tools", ["searchFilings,", "getFundamentals"]], ["Does", ["reads each stock’s 10-K", "(Items 1A and 7) for why", "it fits and its main risk"]], ["Returns", ["thesis, main risk, chunk", "IDs with a summary each"]]]) +
+      sbox(500, 214, "News Sentiment Analyst", 2, [["Tools", ["getNews"]], ["Does", ["labels each stock’s top 5", "headlines as a whole:", "positive, neutral, negative"]], ["Returns", ["label, reason and the", "news IDs relied on"]]]) +
+      sbox(740, 214, "Portfolio-fit Critic", 3, [["Tools", ["getExposure"]], ["Does", ["checks the picks: held,", "sector > 40%, beta and gap", "before and after"]], ["Returns", ["pass or fail, each pick’s", "effect, gap explanation"]]]) +
+      abox(20, 510, 200, 62, "data", "Fundamentals", ["Finnhub, snapshot or live"]) +
+      abox(260, 510, 200, 62, "data", "10-K index", ["BM25 + embeddings"]) +
+      abox(500, 510, 200, 62, "data", "Headlines", ["Finnhub, top 5"]) +
+      abox(740, 510, 200, 62, "data", "Fundamentals", ["Finnhub, snapshot or live"]) +
+      [120, 360, 600, 840].map((x) => aline(`M${x} 470V506`)).join("") +
+      alabel(480, 604, "each sub-agent: gpt-5.4-mini · ≤ 8 steps · all agents share one 200k-token budget · numbers show the order", "middle"),
       "S3: an orchestrator delegates to four sub-agents"),
   },
 };
