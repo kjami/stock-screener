@@ -113,8 +113,12 @@
   dialog form { padding: 18px 20px; }
   dialog h2 { margin: 0 0 12px; font-size: 16px; }
   .holding { display: grid; grid-template-columns: 1fr 110px 32px; gap: 6px; margin-bottom: 6px; }
-  .holding button { all: unset; cursor: pointer; text-align: center; color: var(--muted); border-radius: 6px; }
-  .holding button:hover { background: var(--chip); }
+  .holding .tk-wrap { position: relative; }
+  .holding .tk-wrap input { width: 100%; }
+  .holding .suggest { max-height: 240px; }
+  dialog { overflow: visible; }
+  .holding > button { all: unset; cursor: pointer; text-align: center; color: var(--muted); border-radius: 6px; }
+  .holding > button:hover { background: var(--chip); }
   .sum { font-weight: 600; font-variant-numeric: tabular-nums; }
   .sum.bad { color: var(--warn); } .sum.good { color: var(--ok); }
   .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
@@ -241,7 +245,6 @@
     </div>
   </form>
 </dialog>
-<datalist id="tickers"></datalist>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -269,7 +272,6 @@ async function init() {
   $("#system").addEventListener("change", paintFooter);
   $("#glossaryPage").innerHTML = glossaryHtml();
   window.addEventListener("hashchange", route); route();
-  $("#tickers").innerHTML = META.symbols.map((s) => `<option value="${esc(s.ticker)}">${esc(s.name)}</option>`).join("");
   fillInvestors();
   $("#investor").addEventListener("change", onInvestor);
   $("#explore").addEventListener("click", runExplore);
@@ -621,10 +623,50 @@ $("#go").addEventListener("click", () => { const t = resolveQuery(); if (t) runS
 function holdingRow(t = "", w = "") {
   const div = document.createElement("div");
   div.className = "holding";
-  div.innerHTML = `<input type="text" list="tickers" placeholder="Ticker, e.g. AAPL" value="${esc(t)}" aria-label="Ticker" /><input type="number" min="0" max="100" step="0.1" placeholder="Weight %" value="${esc(w)}" aria-label="Weight percent" /><button type="button" aria-label="Remove holding">✕</button>`;
+  div.innerHTML = `<div class="tk-wrap"><input type="text" placeholder="Ticker or company, e.g. AAPL" value="${esc(t)}" aria-label="Ticker" autocomplete="off" role="combobox" aria-expanded="false" /><div class="suggest" role="listbox"></div></div><input type="number" min="0" max="100" step="0.1" placeholder="Weight %" value="${esc(w)}" aria-label="Weight percent" /><button type="button" aria-label="Remove holding">✕</button>`;
   div.querySelector("button").addEventListener("click", () => { if ($("#holdings").children.length > 1) div.remove(); updateSum(); });
   div.querySelectorAll("input").forEach((i) => i.addEventListener("input", updateSum));
+  wireTickerPicker(div.querySelector(".tk-wrap input"), div.querySelector(".suggest"), div.querySelector('input[type="number"]'));
   return div;
+}
+
+/** Same matching as the symbol search: ticker prefix or company name, exact ticker first. */
+function matchSymbols(q, n = 8) {
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  return META.symbols
+    .filter((s) => s.ticker.toLowerCase().startsWith(q) || s.name.toLowerCase().includes(q))
+    .sort((a, b) => (b.ticker.toLowerCase() === q) - (a.ticker.toLowerCase() === q) || b.ticker.toLowerCase().startsWith(q) - a.ticker.toLowerCase().startsWith(q))
+    .slice(0, n);
+}
+
+function wireTickerPicker(input, box, next) {
+  let items = [], active = -1;
+  const close = () => { box.classList.remove("open"); input.setAttribute("aria-expanded", "false"); active = -1; };
+  const choose = (sym) => { input.value = sym.ticker; close(); updateSum(); next?.focus(); };
+  const open = () => {
+    items = matchSymbols(input.value);
+    if (!items.length) { close(); return; }
+    active = -1;
+    box.innerHTML = items.map((s, i) => `<button type="button" role="option" data-i="${i}"><span class="tk">${esc(s.ticker)}</span><span>${esc(s.name)}</span><span class="sec">${esc(s.sector)}</span></button>`).join("");
+    box.classList.add("open"); input.setAttribute("aria-expanded", "true");
+    box.querySelectorAll("button").forEach((b) => b.addEventListener("mousedown", (e) => { e.preventDefault(); choose(items[+b.dataset.i]); }));
+  };
+  input.addEventListener("input", open);
+  input.addEventListener("focus", () => { if (input.value && !BY_TICKER.has(input.value.trim().toUpperCase())) open(); });
+  input.addEventListener("blur", () => setTimeout(close, 120));
+  input.addEventListener("keydown", (e) => {
+    const btns = [...box.querySelectorAll("button")];
+    if (!box.classList.contains("open") || !btns.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = (active + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length;
+      btns.forEach((b, i) => b.classList.toggle("active", i === active));
+    } else if (e.key === "Enter") {
+      e.preventDefault(); // never submit the form from the picker
+      choose(items[active >= 0 ? active : 0]);
+    } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+  });
 }
 function rowsData() { return [...$("#holdings").children].map((d) => { const [t, w] = d.querySelectorAll("input"); return { ticker: t.value.trim().toUpperCase(), weight: parseFloat(w.value) }; }); }
 function updateSum() {
