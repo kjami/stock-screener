@@ -144,6 +144,8 @@ export type SearchFilingsInput = z.infer<typeof SearchFilingsInput>;
 export interface FilingsResult {
   ticker: string;
   hits: { chunkId: string; section: FilingSection; filingDate: string; text: string }[];
+  /** Present when embedding search failed and these hits are ranked by keyword alone. */
+  note?: string;
 }
 
 export function searchFilings(ctx: ToolContext, input: SearchFilingsInput): Promise<FilingsResult | ToolError> {
@@ -151,7 +153,12 @@ export function searchFilings(ctx: ToolContext, input: SearchFilingsInput): Prom
     const { ticker, query, section, k } = SearchFilingsInput.parse(input);
     const hits = await ctx.filings.search(ticker, query, { k: k ?? 5, ...(section ? { section } : {}) });
     if (!hits.length && !ctx.rows.has(ticker)) throw new Error(`${ticker} is not in the S&P 100 universe`);
-    return { ticker, hits: hits.map(({ chunkId, section: s, filingDate, text }) => ({ chunkId, section: s, filingDate, text })) };
+    const degraded = hits.find((h) => h.degraded)?.degraded;
+    return {
+      ticker,
+      hits: hits.map(({ chunkId, section: s, filingDate, text }) => ({ chunkId, section: s, filingDate, text })),
+      ...(degraded ? { note: `Embedding search was unavailable, so these passages are ranked by keyword match only (${degraded}).` } : {}),
+    };
   });
 }
 

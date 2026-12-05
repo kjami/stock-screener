@@ -184,7 +184,7 @@ export async function prepareS1(
   input: InvestorInput,
   tctx: ToolContext,
   pick: (eligible: Candidate[], screened: FundamentalsRow[]) => Candidate[] = (eligible) => capPerSector(eligible, SHORTLIST_SIZE),
-): Promise<{ exposure: ExposureResult; candidates: Candidate[]; evidence: Evidence }> {
+): Promise<{ exposure: ExposureResult; candidates: Candidate[]; evidence: Evidence; searches: SearchTally }> {
   const exposure = await getExposure(tctx, { holdings: input.holdings, profile: input.profile });
   if (isToolError(exposure)) throw new Error(`getExposure: ${exposure.error}`);
   const screened = await screenUniverse(tctx, { profile: input.profile, excludeTickers: input.holdings.map((h) => h.ticker), limit: 100 });
@@ -195,17 +195,35 @@ export async function prepareS1(
   if (!candidates.length) throw new Error("shortlist is empty: no stock passes the profile and concentration rules");
 
   const evidence: Evidence = new Map();
+  const searches: SearchTally = { total: 0, failed: 0, keywordOnly: 0, firstError: null };
   await Promise.all(
     candidates.map(async ({ row }) => {
       const results = await Promise.all(S1_QUERIES.map((q) => searchFilings(tctx, { ticker: row.ticker, query: q.query, section: q.section, k: q.k })));
       const news = await getNews(tctx, row.ticker);
+      for (const r of results) tallySearch(searches, r);
       evidence.set(row.ticker, {
         filings: results.flatMap((r) => (isToolError(r) ? [] : r.hits)),
         news: isToolError(news) ? null : news.headlines,
       });
     }),
   );
-  return { exposure, candidates, evidence };
+  return { exposure, candidates, evidence, searches };
+}
+
+/** How the 10-K searches went: a failed one gives a stock no passages; a keyword-only one ranks them by BM25 alone. */
+export interface SearchTally {
+  total: number;
+  failed: number;
+  keywordOnly: number;
+  firstError: string | null;
+}
+
+export function tallySearch(t: SearchTally, r: FilingsResult | { error: string }): void {
+  t.total++;
+  if (isToolError(r)) {
+    t.failed++;
+    t.firstError ??= r.error;
+  } else if (r.note) t.keywordOnly++;
 }
 
 export const s1: System = {

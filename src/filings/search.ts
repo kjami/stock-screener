@@ -31,6 +31,11 @@ export interface FilingHit {
   filingDate: string;
   score: number;
   text: string;
+  /**
+   * Set when the query could not be embedded (e.g. the embedding API refused the call) and the
+   * hits are ranked by keyword (BM25) alone; says why. Absent on a normal search.
+   */
+  degraded?: string;
 }
 
 export interface SearchOptions {
@@ -75,12 +80,25 @@ function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: Vec
       const chunks = chunksOf(ticker);
       if (!chunks.size) return [];
       const k = opts.k ?? DEFAULT_K;
-      const { vector } = await embedQuery(config, query);
+      const inSection = opts.section ? (id: string) => chunks.get(id)?.section === opts.section : undefined;
+      const keywordRanking = () => bm25Of(ticker).search(query, inSection);
+
+      // Only the embedding call may fail over to keyword search: it is the one step that needs the
+      // API. A missing or stale local vector file is a setup error and still throws.
+      let vector: number[] | null = null;
+      let degraded: string | undefined;
+      try {
+        vector = (await embedQuery(config, query)).vector;
+      } catch (err) {
+        degraded = `keyword-only: the query could not be embedded (${err instanceof Error ? err.message.slice(0, 160) : String(err)})`;
+      }
+
       let ranked: { chunkId: string; score: number }[];
-      if (mode === "hybrid") {
+      if (vector === null) {
+        ranked = keywordRanking().slice(0, k).map((d) => ({ chunkId: d.id, score: d.score }));
+      } else if (mode === "hybrid") {
         const dense = await nearest(ticker, vector, HYBRID_DEPTH, opts.section);
-        const inSection = opts.section ? (id: string) => chunks.get(id)?.section === opts.section : undefined;
-        const keyword = bm25Of(ticker).search(query, inSection).slice(0, HYBRID_DEPTH);
+        const keyword = keywordRanking().slice(0, HYBRID_DEPTH);
         ranked = reciprocalRankFusion([dense.map((d) => d.chunkId), keyword.map((d) => d.id)])
           .slice(0, k)
           .map((r) => ({ chunkId: r.id, score: r.score }));
@@ -89,7 +107,7 @@ function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: Vec
       }
       return ranked.flatMap(({ chunkId, score }) => {
         const c = chunks.get(chunkId);
-        return c ? [{ chunkId, ticker: c.ticker, section: c.section, filingDate: c.filingDate, score: Math.round(score * 10000) / 10000, text: c.text }] : [];
+        return c ? [{ chunkId, ticker: c.ticker, section: c.section, filingDate: c.filingDate, score: Math.round(score * 10000) / 10000, text: c.text, ...(degraded ? { degraded } : {}) }] : [];
       });
     },
   };

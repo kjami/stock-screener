@@ -26,7 +26,7 @@ import { createMockModel } from "../testing/mock-model.ts";
 import { addPicks, computeExposure, MAX_SECTOR_WEIGHT } from "../rules/exposure.ts";
 import { betaGap, checkProfile } from "../rules/profile.ts";
 import { InvestorInput, Output, ProfileGap, Recommendation, Ticker, type Profile } from "../schemas/index.ts";
-import { capPerSector, MAX_PER_SECTOR, prepareS1, S1_INSTRUCTIONS, s1Prompt, SHORTLIST_SIZE, type Candidate, type Evidence } from "../systems/s1.ts";
+import { capPerSector, MAX_PER_SECTOR, prepareS1, tallySearch, type SearchTally, S1_INSTRUCTIONS, s1Prompt, SHORTLIST_SIZE, type Candidate, type Evidence } from "../systems/s1.ts";
 import { TASK } from "../systems/prompt.ts";
 import { createToolContext, getNews, isToolError, type ExposureResult, type ToolContext } from "../tools/index.ts";
 import { readChunks } from "../filings/store.ts";
@@ -58,6 +58,7 @@ export type AppEvent =
   | { type: "stage"; message: string }
   | { type: "context"; exposure: ExposureResult; shortlist: ShortlistItem[]; evidence: Record<string, EvidenceItem>; considered?: ConsideredStock }
   | { type: "partial"; output: unknown }
+  | { type: "warning"; key: string; message: string }
   | { type: "step"; kind: "llm" | "tool"; actor: string | null; name: string; detail: string; error: string | null; ms: number }
   | { type: "done"; output: unknown; checks: PickCheck[]; usage: { model: string; inputTokens: number; outputTokens: number; costUsd: number | null; ms: number } }
   | { type: "error"; message: string };
@@ -93,8 +94,10 @@ export async function* explore(rawInput: unknown, deps: AppDeps, caseId: string)
   const input = InvestorInput.parse(rawInput);
   const tctx = await toolContext(deps, caseId);
   yield { type: "stage", message: "Screening the S&P 100 and reading 10-K passages and headlines" };
-  const { exposure, candidates, evidence } = await prepareS1(input, tctx);
+  const { exposure, candidates, evidence, searches } = await prepareS1(input, tctx);
   yield { type: "context", exposure, shortlist: candidates.map(shortlistItem), evidence: evidenceRecord(evidence) };
+  const warn = searchWarning(searches);
+  if (warn) yield warn;
   yield { type: "stage", message: "AI is choosing picks from the shortlist" };
   yield* streamPicks({
     deps,
@@ -185,8 +188,10 @@ export async function* alternatives(rawInput: unknown, ticker: string, deps: App
   const considered = consideredStock(input, row, name, tctx.rows, isToolError(news) ? [] : news.headlines.map(({ newsId, publishedAt, headline }) => ({ newsId, publishedAt, headline })));
 
   yield { type: "stage", message: `Checking ${t} against the profile, then finding alternatives` };
-  const { exposure, candidates, evidence } = await prepareS1(input, tctx, (eligible) => alternativesShortlist(eligible, t, row.sector));
+  const { exposure, candidates, evidence, searches } = await prepareS1(input, tctx, (eligible) => alternativesShortlist(eligible, t, row.sector));
   yield { type: "context", exposure, shortlist: candidates.map(shortlistItem), evidence: evidenceRecord(evidence), considered };
+  const warn = searchWarning(searches);
+  if (warn) yield warn;
   yield { type: "stage", message: "AI alternatives are loading" };
   yield* streamPicks({
     deps,
@@ -204,6 +209,15 @@ export async function* alternatives(rawInput: unknown, ticker: string, deps: App
 }
 
 // ---------------------------------------------------------------- shared
+
+/** A page warning when any 10-K search failed or fell back to keyword-only ranking; null when all went normally. */
+export function searchWarning(t: SearchTally): AppEvent | null {
+  if (!t.failed && !t.keywordOnly) return null;
+  const parts: string[] = [];
+  if (t.keywordOnly) parts.push(`${t.keywordOnly} of ${t.total} 10-K searches used keyword ranking only because the embedding service was unavailable, so passages may be less relevant than usual`);
+  if (t.failed) parts.push(`${t.failed} of ${t.total} 10-K searches failed${t.firstError ? ` (${t.firstError.slice(0, 140)})` : ""}, so some stocks have no 10-K passages to cite`);
+  return { type: "warning", key: "filings", message: `${parts.join(". ")}.` };
+}
 
 /** API_PROVIDER=mock: the first 3 shortlisted stocks with their real ids, every text marked as mock. */
 function mockPicks(candidates: Candidate[], evidence: Evidence): Output["recommendations"] {
@@ -344,6 +358,7 @@ export async function* runSystem(id: keyof typeof OTHER_SYSTEMS, rawInput: unkno
   const input = InvestorInput.parse(rawInput);
   const system = OTHER_SYSTEMS[id];
   const queue: AppEvent[] = [];
+  const searches: SearchTally = { total: 0, failed: 0, keywordOnly: 0, firstError: null };
   let wake: (() => void) | null = null;
   const push = (e: AppEvent) => {
     queue.push(e);
@@ -357,6 +372,11 @@ export async function* runSystem(id: keyof typeof OTHER_SYSTEMS, rawInput: unkno
     totals: (c) => base.totals(c),
     log(entry: StepInput) {
       const rec = base.log(entry);
+      if (entry.kind === "tool" && entry.name === "searchFilings" && entry.output && typeof entry.output === "object") {
+        tallySearch(searches, entry.output as Parameters<typeof tallySearch>[1]);
+        const warn = searchWarning(searches);
+        if (warn) push(warn);
+      }
       push({
         type: "step",
         kind: entry.kind,

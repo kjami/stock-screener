@@ -93,6 +93,9 @@ export async function runRetrievalEval(index: FilingIndex, labels: RetrievalLabe
     const t0 = performance.now();
     const hits = await index.search(item.ticker, item.question, { k });
     const ms = Math.round(performance.now() - t0);
+    // A keyword-only fallback would measure a different search than the one named: stop instead.
+    const degraded = hits.find((h) => h.degraded)?.degraded;
+    if (degraded) throw new Error(`retrieval eval stopped on ${item.id}: ${degraded}`);
     const retrieved = hits.map((h) => h.chunkId);
     cases.push({ id: item.id, ticker: item.ticker, question: item.question, relevant: item.relevant, retrieved, ...scoreRetrieval(item.relevant, retrieved), ms });
   }

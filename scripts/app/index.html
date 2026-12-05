@@ -74,6 +74,8 @@
   .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+  .warnbox { padding: 10px 14px; border-radius: 9px; background: var(--warn-soft); color: var(--warn); margin-top: 12px; font-size: 13px; border-left: 4px solid var(--warn); }
+  .warnbox b { font-weight: 700; }
   .error { padding: 12px 14px; border-radius: 9px; background: var(--warn-soft); color: var(--warn); margin-top: 12px; font-weight: 600; }
   .gap { padding: 12px 14px; border-radius: 9px; background: var(--chip); margin-top: 4px; }
   .verdict { padding: 12px 14px; border-radius: 9px; border-left: 4px solid var(--accent); background: var(--accent-soft); margin-top: 4px; }
@@ -358,7 +360,7 @@ async function runStream(url, body, view) {
   ctrl?.abort();
   ctrl = new AbortController();
   const signal = ctrl.signal;
-  const state = { stage: "Starting…", context: null, partial: null, done: null, error: null, steps: [] };
+  const state = { stage: "Starting…", context: null, partial: null, done: null, error: null, steps: [], warnings: {} };
   OPEN = new Set(); TOUCHED = false;
   const paint = () => { window.__ctx = state.context; view(state); };
   paint();
@@ -381,6 +383,7 @@ async function runStream(url, body, view) {
         else if (e.type === "context") state.context = e;
         else if (e.type === "partial") state.partial = e.output;
         else if (e.type === "step") state.steps.push(e);
+        else if (e.type === "warning") state.warnings[e.key] = e.message;
         else if (e.type === "done") { state.done = e; state.partial = e.output; }
         else if (e.type === "error") state.error = e.message;
         schedule();
@@ -449,6 +452,7 @@ function resultHtml(s, kind) {
   const parts = [];
   if (working && !(out.recommendations?.length)) parts.push(`<div class="loading" role="status"><span class="spinner"></span>${esc(kind === "alternatives" && s.context ? "AI alternatives are loading" : s.stage)}${s.steps.length ? ` · ${s.steps.length} step${s.steps.length === 1 ? "" : "s"} so far` : ""}</div>`);
   if (s.error) parts.push(`<div class="error">Something went wrong: ${esc(s.error)}</div>`);
+  for (const msg of Object.values(s.warnings)) parts.push(`<div class="warnbox" role="status"><b>⚠ Evidence warning:</b> ${esc(msg)}</div>`);
 
   if (kind === "alternatives" && out.considered?.verdict) parts.push(`<h3>Verdict on ${esc(out.considered.ticker ?? "")}</h3><div class="verdict ${working && !out.recommendations ? "typing" : ""}">${esc(out.considered.verdict)}</div>`);
   if (out.profileGap?.explanation) {
