@@ -18,6 +18,7 @@
     "testset:headlines": "tsx scripts/pick-headlines.ts",
     "testset:verify": "tsx scripts/verify-testset.ts",
     "eval": "tsx scripts/eval.ts",
+    "eval:gate": "tsx scripts/eval-gate.ts",
     "ingest": "tsx scripts/ingest.ts",
     "filings": "tsx scripts/search.ts",
     "testset:retrieval": "tsx scripts/draft-retrieval-labels.ts",
@@ -52,5 +53,6 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }

@@ -114,6 +114,12 @@ const readBody = (req: IncomingMessage) =>
 
 let seq = 0;
 
+/**
+ * For the deploy job and keep-alive pings: cheap, no model call. `commit` is the deployed git sha
+ * (Render sets RENDER_GIT_COMMIT; GIT_COMMIT is for other hosts), `startedAt` changes on every restart.
+ */
+const health = { ok: true, commit: process.env.RENDER_GIT_COMMIT ?? process.env.GIT_COMMIT ?? null, startedAt: new Date().toISOString() };
+
 class HttpError extends Error {
   constructor(
     readonly status: number,
@@ -177,6 +183,7 @@ createServer((req, res) => {
   if (req.method === "GET" && url === "/api/meta")
     return send(res, 200, JSON.stringify({ asOf, snapshotDate: set.fundamentalsSnapshot, dataMode: { fundamentals: config.data.fundamentalsMode, news: config.data.newsMode }, rules: RULES, maxSectorWeight: MAX_SECTOR_WEIGHT, pickWeight: PICK_WEIGHT, model: config.models.generator, ai: { serverKey: hasApiKey(config), serverProvider: config.provider, providers: USER_KEY_PROVIDERS, models: Object.fromEntries(USER_KEY_PROVIDERS.map((p) => [p, p === config.provider ? config.models.generator : DEFAULT_MODELS[p].generator])) }, bands: Object.fromEntries(Profile.options.map((p) => [p, band(p)])), cases, symbols }));
   if (req.method === "GET" && url === "/api/results") return send(res, 200, JSON.stringify(buildResults()));
+  if ((req.method === "GET" || req.method === "HEAD") && url === "/api/health") return send(res, 200, JSON.stringify(health));
   if (req.method === "POST" && (url === "/api/explore" || url === "/api/alternatives")) {
     stream(req, res, url === "/api/explore" ? "explore" : "alternatives").catch((err) =>
       res.headersSent ? res.end() : send(res, err instanceof HttpError ? err.status : 400, JSON.stringify({ error: err instanceof Error ? err.message : String(err) })),
@@ -189,7 +196,9 @@ createServer((req, res) => {
   if (!hasApiKey(config)) console.warn("no API_KEY set: AI requests are refused unless the page sends its own key");
 });
 
-process.on("SIGINT", async () => {
-  await tracer.shutdown();
-  process.exit(0);
-});
+// Ctrl-C locally; SIGTERM is how Docker and Render stop the container.
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, async () => {
+    await tracer.shutdown();
+    process.exit(0);
+  });

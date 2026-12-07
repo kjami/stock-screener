@@ -1,0 +1,4 @@
+# pnpm 12 refuses to install while a dependency's build script is unapproved.
+# esbuild (used by tsx) needs its postinstall to fetch the platform binary; CI and Docker install from scratch.
+allowBuilds:
+  esbuild: true
