@@ -5,7 +5,8 @@
 FROM node:26-slim
 
 WORKDIR /app
-RUN corepack enable
+# Node 25+ no longer ships corepack; install the pnpm version package.json pins.
+RUN npm install -g pnpm@12.23.0
 
 # Dependencies first, so code changes reuse this layer.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
