@@ -191,14 +191,26 @@
   .sughead h3 { flex: 1; }
   .linkbtn { all: unset; cursor: pointer; color: var(--accent); font-size: 12.5px; font-weight: 600; }
   .linkbtn:hover { text-decoration: underline; }
+  .keybtn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .keybtn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .keybtn.none { border-color: var(--warn); color: var(--warn); }
+  .keybtn.none .dot { background: var(--warn); }
+  .keybtn + .theme { margin-left: 0; }
+  .nokey { display: none; padding: 10px 20px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .nokey.show { display: flex; gap: 10px; align-items: center; }
+  #keyDlg { width: min(460px, 94vw); }
+  #keyDlg .field { margin-bottom: 12px; }
+  #keyDlg input[type=password] { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-family: ui-monospace, Menlo, monospace; }
 </style>
 </head>
 <body>
 <div class="topbar">
   <a href="#screener" class="brand on" id="tabScreener" title="Back to the screener">Stock screener</a>
   <nav class="tabs" aria-label="Pages"><a href="#results" id="tabResults">Results</a><a href="#arch-s1" id="tabArch">Architecture</a><a href="#glossary" id="tabGlossary">Glossary</a></nav>
+  <button type="button" class="keybtn" id="keyBtn" title="Choose the AI provider and key used for AI requests"><span class="dot"></span><span id="keyLabel">AI key</span></button>
   <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-t="auto" title="Follow the system setting">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div>
 </div>
+<div class="nokey" id="noKey" role="alert"><span>No AI key is configured on this server. Enter your own key to run the AI; the data, results and architecture pages work without one.</span><button type="button" class="btn small" id="noKeyBtn">Enter key</button></div>
 <div class="disclaimer" role="note">⚠ AI can make mistakes. Check the code checks and citations on each pick. Not financial advice.</div>
 
 <div class="wrap" id="screenerPage">
@@ -238,6 +250,28 @@
 <div class="wrap arch" id="archPage" hidden></div>
 <div class="wrap gloss" id="glossaryPage" hidden></div>
 <footer class="footer" id="footer"></footer>
+
+<dialog id="keyDlg">
+  <form method="dialog" id="keyForm" novalidate>
+    <h2>AI provider and key</h2>
+    <div class="field">
+      <label class="label" for="kProvider">Provider</label>
+      <select id="kProvider"></select>
+    </div>
+    <div class="field">
+      <label class="label" for="kKey">API key</label>
+      <input type="password" id="kKey" autocomplete="off" spellcheck="false" placeholder="sk-…" />
+    </div>
+    <p class="muted small" id="kNote"></p>
+    <div class="formerr" id="kErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="kClear">Use server key</button>
+      <span class="spacer" style="flex:1"></span>
+      <button type="button" class="btn" id="kCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="dlg">
   <form method="dialog" id="mockForm" novalidate>
@@ -281,6 +315,56 @@ const num = (x, d = 2) => (x == null || !isFinite(x) ? "–" : Number(x).toFixed
 const PROFILE = { conservative: "Conservative", balanced: "Balanced", aggressive: "Aggressive" };
 const SECTOR_COLORS = ["#2f5bd3", "#1f9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#c49a00", "#a6761d", "#1b9ec9", "#8c564b", "#999"];
 const MOCK_KEY = "screener.mockInvestors";
+const AI_KEY = "screener.aiKey";
+const PROVIDER_NAME = { openai: "OpenAI", anthropic: "Anthropic", google: "Google" };
+
+/** The user's own key, kept in sessionStorage only (gone when the tab closes); null = use the server's. */
+const userKey = () => { try { const v = JSON.parse(sessionStorage.getItem(AI_KEY) || "null"); return v?.key ? v : null; } catch { return null; } };
+/** Provider and model the next AI request will use, or null when nothing can run it. */
+function aiTarget() {
+  const u = userKey();
+  if (u) return { source: "your key", provider: u.provider, model: META.ai.models[u.provider] };
+  if (META.ai.serverKey) return { source: "server key", provider: META.ai.serverProvider, model: META.model };
+  return null;
+}
+const aiHeaders = () => { const u = userKey(); return u ? { "x-llm-provider": u.provider, "x-llm-key": u.key } : {}; };
+
+function paintKey() {
+  const t = aiTarget();
+  $("#keyBtn").classList.toggle("none", !t);
+  $("#keyLabel").textContent = t ? `${PROVIDER_NAME[t.provider] ?? t.provider} · ${t.source}` : "No AI key";
+  $("#noKey").classList.toggle("show", !t);
+  window.__paintFooter?.();
+}
+
+function openKeyDialog() {
+  const u = userKey();
+  $("#kProvider").innerHTML = META.ai.providers.map((p) => `<option value="${p}">${esc(PROVIDER_NAME[p] ?? p)} · ${esc(META.ai.models[p])}</option>`).join("");
+  $("#kProvider").value = u?.provider ?? (META.ai.providers.includes(META.ai.serverProvider) ? META.ai.serverProvider : "openai");
+  $("#kKey").value = u?.key ?? "";
+  $("#kErr").textContent = "";
+  $("#kClear").textContent = META.ai.serverKey ? "Use server key" : "Clear key";
+  $("#kClear").hidden = !u;
+  $("#kNote").textContent = (META.ai.serverKey ? "Leave this empty to use the key the server is configured with. " : "The server has no key of its own, so AI requests need yours. ") +
+    "Your key stays in this browser tab (cleared when it closes) and is sent only with your AI requests; the server does not store or log it. Each request costs a few cents on your account.";
+  $("#keyDlg").showModal();
+  $("#kKey").focus();
+}
+
+function wireKeyDialog() {
+  $("#keyBtn").addEventListener("click", openKeyDialog);
+  $("#noKeyBtn").addEventListener("click", openKeyDialog);
+  $("#kCancel").addEventListener("click", () => $("#keyDlg").close());
+  $("#kClear").addEventListener("click", () => { sessionStorage.removeItem(AI_KEY); $("#keyDlg").close(); paintKey(); });
+  $("#keyForm").addEventListener("submit", (ev) => {
+    const key = $("#kKey").value.trim();
+    if (!key) {
+      if (!META.ai.serverKey) { ev.preventDefault(); $("#kErr").textContent = "Enter an API key: the server has none."; return; }
+      sessionStorage.removeItem(AI_KEY);
+    } else sessionStorage.setItem(AI_KEY, JSON.stringify({ provider: $("#kProvider").value, key }));
+    paintKey();
+  });
+}
 
 let META = null, BY_TICKER = new Map(), current = null, ctrl = null;
 
@@ -292,8 +376,12 @@ async function init() {
   const live = META.dataMode.fundamentals === "live" || META.dataMode.news === "live";
   const paintFooter = () => {
     const sys = $("#system").selectedOptions[0].textContent.split(" · ")[0];
-    $("#footer").innerHTML = `<span>test UI · ${esc(sys)}</span><span class="spacer"></span><span class="mode ${live ? "live" : "snapshot"}">${live ? "LIVE DATA" : "SNAPSHOT"}</span><span>fundamentals ${esc(META.dataMode.fundamentals)} ${esc(META.asOf)} · news ${esc(META.dataMode.news)} · ${esc(META.model)}</span>`;
+    const t = aiTarget();
+    $("#footer").innerHTML = `<span>test UI · ${esc(sys)}</span><span class="spacer"></span><span class="mode ${live ? "live" : "snapshot"}">${live ? "LIVE DATA" : "SNAPSHOT"}</span><span>fundamentals ${esc(META.dataMode.fundamentals)} ${esc(META.asOf)} · news ${esc(META.dataMode.news)} · ${t ? esc(t.model) : "no AI key"}</span>`;
   };
+  window.__paintFooter = paintFooter;
+  wireKeyDialog();
+  paintKey();
   paintFooter();
   $("#system").addEventListener("change", paintFooter);
   $("#glossaryPage").innerHTML = glossaryHtml();
@@ -393,8 +481,13 @@ async function runStream(url, body, view) {
   const paint = () => { window.__ctx = state.context; view(state); };
   paint();
   try {
-    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
-    if (!res.ok || !res.body) throw new Error((await res.text()) || `HTTP ${res.status}`);
+    if (!aiTarget()) throw new Error("No AI key: click “No AI key” at the top of the page and enter your key.");
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...aiHeaders() }, body: JSON.stringify(body), signal });
+    if (!res.ok || !res.body) {
+      const text = await res.text();
+      let msg; try { msg = JSON.parse(text).error; } catch { msg = text; }
+      throw new Error(msg || `HTTP ${res.status}`);
+    }
     const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
     let pending = false;
     const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; if (!signal.aborted) paint(); }); } };

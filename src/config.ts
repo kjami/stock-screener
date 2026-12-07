@@ -164,7 +164,17 @@ export class ConfigError extends Error {
   }
 }
 
-export function loadConfig(env: Record<string, string | undefined>): Config {
+export interface LoadOptions {
+  /**
+   * The web app takes a key per request (typed in the UI), so it may start without one in the
+   * environment: API_PROVIDER then defaults to openai and missing API keys are not an error.
+   * `hasApiKey` says whether the result can call a model on its own.
+   */
+  keyOptional?: boolean;
+}
+
+export function loadConfig(env: Record<string, string | undefined>, opts: LoadOptions = {}): Config {
+  if (opts.keyOptional && !blank(env.API_PROVIDER)) env = { ...env, API_PROVIDER: "openai" };
   const parsed = EnvSchema.safeParse(env);
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  ${i.path.join(".") || "(env)"}: ${i.message}`);
@@ -173,7 +183,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   const e = parsed.data;
   const problems: string[] = [];
 
-  if (e.API_PROVIDER !== "mock" && !e.API_KEY) problems.push(`API_KEY is required when API_PROVIDER=${e.API_PROVIDER}`);
+  if (e.API_PROVIDER !== "mock" && !e.API_KEY && !opts.keyOptional) problems.push(`API_KEY is required when API_PROVIDER=${e.API_PROVIDER}`);
   if (e.API_PROVIDER === "openai-compatible" && !e.API_BASE_URL) problems.push("API_BASE_URL is required when API_PROVIDER=openai-compatible");
 
   const overrides: Partial<Record<Role, string>> = {
@@ -201,7 +211,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   } else {
     embModel ??= DEFAULT_EMBEDDING_MODELS[embProvider as (typeof EMBEDDING_PROVIDERS)[number]];
     if (!embModel) problems.push(`EMBEDDING_MODEL is required when the embedding provider is ${embProvider}`);
-    if (embProvider !== "mock" && !embKey) problems.push("EMBEDDING_API_KEY is required (or use the main provider's key)");
+    if (embProvider !== "mock" && !embKey && !opts.keyOptional) problems.push("EMBEDDING_API_KEY is required (or use the main provider's key)");
   }
 
   if (e.VECTOR_STORE === "pinecone" && !e.PINECONE_API_KEY) problems.push("VECTOR_STORE=pinecone needs PINECONE_API_KEY");
@@ -245,14 +255,43 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   };
 }
 
+/** Providers a user can pick in the web app (openai-compatible also needs a base URL and model ids). */
+export const USER_KEY_PROVIDERS = ["openai", "anthropic", "google"] as const satisfies readonly ProviderName[];
+export type UserKeyProvider = (typeof USER_KEY_PROVIDERS)[number];
+
+/** True when the config can call a model: a key is set, or the provider is mock. */
+export function hasApiKey(config: Config): boolean {
+  return config.provider === "mock" || Boolean(config.apiKey);
+}
+
+/**
+ * The config for one web-app request made with the user's own key. Models come from .env when the
+ * user picked the .env provider, otherwise from that provider's defaults. The 10-K vectors were built
+ * with one embedding model, so the embedding provider and model never change: the user's key is used
+ * for query embeddings only when it is for that provider; otherwise the .env embedding key is used,
+ * and with neither, filing search falls back to keyword ranking.
+ */
+export function withUserKey(config: Config, user: { provider: UserKeyProvider; apiKey: string }): Config {
+  const same = user.provider === config.provider;
+  const embKey = user.provider === config.embedding.provider ? user.apiKey : config.embedding.apiKey;
+  return {
+    ...config,
+    provider: user.provider,
+    apiKey: user.apiKey,
+    baseUrl: same ? config.baseUrl : undefined,
+    models: same ? config.models : { ...DEFAULT_MODELS[user.provider] },
+    embedding: { ...config.embedding, apiKey: embKey },
+  };
+}
+
 /** Evals always read the snapshot, whatever .env says. */
 export function forEval(config: Config): Config {
   return { ...config, data: { ...config.data, fundamentalsMode: "snapshot", newsMode: "snapshot" } };
 }
 
 /** Loads .env (if present) into process.env, then validates. For entry points only. */
-export async function loadConfigFromProcess(): Promise<Config> {
+export async function loadConfigFromProcess(opts: LoadOptions = {}): Promise<Config> {
   const { config } = await import("dotenv");
   config({ quiet: true });
-  return loadConfig(process.env);
+  return loadConfig(process.env, opts);
 }

@@ -7,6 +7,11 @@
  *   Explore           S1's picks, profile gap and shortlist, streamed as the model writes
  *   search a symbol   its snapshot data and profile check, plus AI alternatives that fit the investor
  *
+ * AI calls use the key typed in the page (sent per request in x-llm-provider / x-llm-key headers,
+ * never stored or logged by the server), else API_KEY from .env or the deployment's env vars.
+ * With neither, the page and data still load but every AI request is refused (401).
+ * HOST=0.0.0.0 listens on all interfaces (for a deployment); the default is localhost only.
+ *
  * Data is the frozen snapshot the evaluation used (DATA_MODE=live reads Finnhub instead; 10-K passages stay as ingested). Each AI action costs about $0.02–0.03
  * and is logged under runs/<runId>-app (and traced in Langfuse when configured).
  */
@@ -14,7 +19,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { buildResults } from "./app-results.ts";
 import { alternatives, explore, OTHER_SYSTEMS, runSystem, type AppDeps, type AppEvent } from "../src/app/stream.ts";
-import { loadConfigFromProcess, type Config } from "../src/config.ts";
+import { hasApiKey, loadConfigFromProcess, USER_KEY_PROVIDERS, DEFAULT_MODELS, withUserKey, type Config, type UserKeyProvider } from "../src/config.ts";
 import { FinnhubClient } from "../src/data/finnhub.ts";
 import { fetchFundamentalsSnapshot, fundamentalsPath, liveFundamentalsSource, snapshotFundamentalsSource, writeFundamentalsSnapshot } from "../src/data/fundamentals.ts";
 import type { DataSources } from "../src/data/index.ts";
@@ -31,6 +36,7 @@ import { BETA_BAND, betaGap, checkProfile, RULES } from "../src/rules/profile.ts
 import { Profile } from "../src/schemas/index.ts";
 
 const PORT = Number(process.env.PORT ?? 4320);
+const HOST = process.env.HOST ?? "127.0.0.1";
 const PAGE = "scripts/app/index.html";
 /** Live fundamentals are fetched once per day and cached here (gitignored), never into data/snapshot. */
 const LIVE_FUNDAMENTALS_DIR = "data/cache/fundamentals";
@@ -58,7 +64,7 @@ async function createAppData(config: Config, universe: Universe): Promise<DataSo
 }
 
 const set = loadTestSet();
-const base = await loadConfigFromProcess();
+const base = await loadConfigFromProcess({ keyOptional: true });
 // Snapshot (default) is the evaluation's frozen data; DATA_MODE=live (or FUNDAMENTALS_MODE / NEWS_MODE) reads Finnhub.
 const config = { ...base, data: { ...base.data, snapshotDate: set.fundamentalsSnapshot } };
 const universe = loadUniverse();
@@ -108,8 +114,37 @@ const readBody = (req: IncomingMessage) =>
 
 let seq = 0;
 
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const header = (req: IncomingMessage, name: string) => {
+  const v = req.headers[name];
+  return (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+};
+
+/** The request's own key and provider when it sent one, else the server's; throws 401 when there is none. */
+function requestDeps(req: IncomingMessage): AppDeps {
+  const key = header(req, "x-llm-key");
+  if (key) {
+    const provider = (header(req, "x-llm-provider") ?? "openai").toLowerCase();
+    if (!(USER_KEY_PROVIDERS as readonly string[]).includes(provider)) throw new HttpError(400, `unsupported provider "${provider}"; use one of ${USER_KEY_PROVIDERS.join(", ")}`);
+    const cfg = withUserKey(config, { provider: provider as UserKeyProvider, apiKey: key });
+    return { ...deps, config: cfg, filings: deps.filings.withConfig?.(cfg) ?? deps.filings };
+  }
+  if (!hasApiKey(config)) throw new HttpError(401, "No API key: enter your key in the AI key box at the top of the page (the server has none configured).");
+  return deps;
+}
+
 /** Streams events as NDJSON, one line each, so the page can render partial picks. */
 async function stream(req: IncomingMessage, res: ServerResponse, kind: "explore" | "alternatives") {
+  const rdeps = requestDeps(req);
+  const keySource = rdeps === deps ? "server" : "user";
   const body = (await readBody(req)) as { input?: unknown; ticker?: string; label?: string; system?: string };
   const other = kind === "explore" && body.system && body.system !== "s1" ? (body.system as keyof typeof OTHER_SYSTEMS) : null;
   if (other && !(other in OTHER_SYSTEMS)) throw new Error(`unknown system ${body.system}`);
@@ -119,8 +154,8 @@ async function stream(req: IncomingMessage, res: ServerResponse, kind: "explore"
   res.on("close", () => (closed = true));
   const write = (e: AppEvent) => !closed && res.write(JSON.stringify(e) + "\n");
   try {
-    await tracer.traceCase({ name: `app/${kind}`, sessionId: logger.runId, tags: ["app", kind, other ?? "s1"], metadata: { caseId, label: body.label ?? "", system: other ?? "s1" }, input: body }, async () => {
-      const events = other ? runSystem(other, body.input, deps, caseId) : kind === "explore" ? explore(body.input, deps, caseId) : alternatives(body.input, String(body.ticker ?? ""), deps, caseId);
+    await tracer.traceCase({ name: `app/${kind}`, sessionId: logger.runId, tags: ["app", kind, other ?? "s1"], metadata: { caseId, label: body.label ?? "", system: other ?? "s1", provider: rdeps.config.provider, model: rdeps.config.models.generator, keySource }, input: body }, async () => {
+      const events = other ? runSystem(other, body.input, rdeps, caseId) : kind === "explore" ? explore(body.input, rdeps, caseId) : alternatives(body.input, String(body.ticker ?? ""), rdeps, caseId);
       let final: unknown = null;
       for await (const e of events) {
         if (closed) break;
@@ -140,14 +175,19 @@ createServer((req, res) => {
   const url = req.url ?? "/";
   if (req.method === "GET" && (url === "/" || url === "/index.html")) return send(res, 200, readFileSync(PAGE, "utf8"), "text/html");
   if (req.method === "GET" && url === "/api/meta")
-    return send(res, 200, JSON.stringify({ asOf, snapshotDate: set.fundamentalsSnapshot, dataMode: { fundamentals: config.data.fundamentalsMode, news: config.data.newsMode }, rules: RULES, maxSectorWeight: MAX_SECTOR_WEIGHT, pickWeight: PICK_WEIGHT, model: config.models.generator, bands: Object.fromEntries(Profile.options.map((p) => [p, band(p)])), cases, symbols }));
+    return send(res, 200, JSON.stringify({ asOf, snapshotDate: set.fundamentalsSnapshot, dataMode: { fundamentals: config.data.fundamentalsMode, news: config.data.newsMode }, rules: RULES, maxSectorWeight: MAX_SECTOR_WEIGHT, pickWeight: PICK_WEIGHT, model: config.models.generator, ai: { serverKey: hasApiKey(config), serverProvider: config.provider, providers: USER_KEY_PROVIDERS, models: Object.fromEntries(USER_KEY_PROVIDERS.map((p) => [p, p === config.provider ? config.models.generator : DEFAULT_MODELS[p].generator])) }, bands: Object.fromEntries(Profile.options.map((p) => [p, band(p)])), cases, symbols }));
   if (req.method === "GET" && url === "/api/results") return send(res, 200, JSON.stringify(buildResults()));
   if (req.method === "POST" && (url === "/api/explore" || url === "/api/alternatives")) {
-    stream(req, res, url === "/api/explore" ? "explore" : "alternatives").catch((err) => send(res, 400, JSON.stringify({ error: String(err) })));
+    stream(req, res, url === "/api/explore" ? "explore" : "alternatives").catch((err) =>
+      res.headersSent ? res.end() : send(res, err instanceof HttpError ? err.status : 400, JSON.stringify({ error: err instanceof Error ? err.message : String(err) })),
+    );
     return;
   }
   send(res, 404, JSON.stringify({ error: "not found" }));
-}).listen(PORT, "127.0.0.1", () => console.log(`screener test UI: http://localhost:${PORT}  (model ${config.models.generator}, fundamentals ${config.data.fundamentalsMode} ${asOf}, news ${config.data.newsMode}, log ${logger.runId})`));
+}).listen(PORT, HOST, () => {
+  console.log(`screener test UI: http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}  (model ${config.models.generator}, fundamentals ${config.data.fundamentalsMode} ${asOf}, news ${config.data.newsMode}, log ${logger.runId})`);
+  if (!hasApiKey(config)) console.warn("no API_KEY set: AI requests are refused unless the page sends its own key");
+});
 
 process.on("SIGINT", async () => {
   await tracer.shutdown();

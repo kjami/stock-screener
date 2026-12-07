@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError, costUsd, forEval, loadConfig } from "../src/config.ts";
+import { ConfigError, costUsd, DEFAULT_MODELS, forEval, hasApiKey, loadConfig, withUserKey } from "../src/config.ts";
 
 const base = { API_PROVIDER: "openai", API_KEY: "sk-test" };
 
@@ -89,5 +89,35 @@ describe("costUsd", () => {
   it("returns null, not 0, for a model with no price entry", () => {
     expect(costUsd("unpriced-model", 1000, 1000)).toBeNull();
     expect(costUsd("mock-generator", 1000, 1000)).toBe(0);
+  });
+});
+
+describe("web app keys", () => {
+  it("keyOptional loads with no key and no provider, and reports no key", () => {
+    expect(() => loadConfig({})).toThrow(ConfigError);
+    const c = loadConfig({}, { keyOptional: true });
+    expect(c.provider).toBe("openai");
+    expect(c.apiKey).toBeUndefined();
+    expect(hasApiKey(c)).toBe(false);
+    expect(hasApiKey(loadConfig(base, { keyOptional: true }))).toBe(true);
+    expect(hasApiKey(loadConfig({ API_PROVIDER: "mock" }))).toBe(true);
+  });
+
+  it("a user key for the .env provider keeps the .env models and embeds with the user key", () => {
+    const env = loadConfig({ ...base, MODEL_GENERATOR: "gpt-5.4-mini" });
+    const c = withUserKey(env, { provider: "openai", apiKey: "sk-user" });
+    expect(c.apiKey).toBe("sk-user");
+    expect(c.models.generator).toBe("gpt-5.4-mini");
+    expect(c.embedding).toMatchObject({ provider: "openai", apiKey: "sk-user", model: "text-embedding-3-small" });
+  });
+
+  it("a user key for another provider uses that provider's default models but keeps the index's embedding model", () => {
+    const env = loadConfig({}, { keyOptional: true });
+    const c = withUserKey(env, { provider: "anthropic", apiKey: "sk-ant" });
+    expect(c.provider).toBe("anthropic");
+    expect(c.models).toEqual(DEFAULT_MODELS.anthropic);
+    // No .env key: the 10-K search has nothing to embed with and falls back to keywords.
+    expect(c.embedding).toMatchObject({ provider: "openai", apiKey: undefined, model: "text-embedding-3-small" });
+    expect(withUserKey(loadConfig(base), { provider: "google", apiKey: "g" }).embedding.apiKey).toBe("sk-test");
   });
 });

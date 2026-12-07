@@ -51,6 +51,8 @@ export interface FilingIndex {
   readonly mode: SearchMode;
   /** Empty array for a ticker with no chunks (not in the corpus, or extraction failed). */
   search(ticker: string, query: string, opts?: SearchOptions): Promise<FilingHit[]>;
+  /** The same index (and caches) embedding queries with another config's key; the web app's per-user keys. */
+  withConfig?(config: Config): FilingIndex;
 }
 
 export const DEFAULT_K = 5;
@@ -73,9 +75,10 @@ function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: Vec
     if (!i) bm25Cache.set(t, (i = new Bm25Index([...chunksOf(t).values()].map((c) => ({ id: c.chunkId, text: c.text })))));
     return i;
   };
-  return {
+  const build = (config: Config): FilingIndex => ({
     backend,
     mode,
+    withConfig: build,
     async search(ticker, query, opts = {}) {
       const chunks = chunksOf(ticker);
       if (!chunks.size) return [];
@@ -110,7 +113,8 @@ function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: Vec
         return c ? [{ chunkId, ticker: c.ticker, section: c.section, filingDate: c.filingDate, score: Math.round(score * 10000) / 10000, text: c.text, ...(degraded ? { degraded } : {}) }] : [];
       });
     },
-  };
+  });
+  return build(config);
 }
 
 export function localFilingIndex(config: Config, dir?: string, mode?: SearchMode): FilingIndex {
