@@ -1,0 +1,33 @@
+# Render Blueprint for the demo (Render dashboard → New → Blueprint → this repo).
+# Deploys are triggered by GitHub Actions (.github/workflows/ci-deploy.yml) through the service's
+# deploy hook, only after tests and the eval gate pass, so Render's own auto-deploy is off.
+services:
+  - type: web
+    name: stock-screener
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    envVars:
+      # Same models and effort as the evaluated S1 run (2026-12-04T22-09-33Z-s1-d52a09).
+      - key: MODEL_GENERATOR
+        value: gpt-5.4-mini
+      - key: MODEL_ORCHESTRATOR
+        value: gpt-5.4
+      - key: MODEL_SUBAGENT
+        value: gpt-5.4-mini
+      - key: REASONING_EFFORT
+        value: low
+      # The 10-K vectors are not in the repo or the image; Pinecone serves them.
+      - key: VECTOR_STORE
+        value: pinecone
+      - key: PINECONE_INDEX
+        value: cohort
+      - key: PINECONE_API_KEY
+        sync: false
+      # Optional: an OpenAI key used only to embed search queries (fractions of a cent),
+      # so filing search stays dense+keyword for visitors with Anthropic or Google keys.
+      # Without it those visitors get keyword-only search. Leave API_KEY unset (see README).
+      - key: EMBEDDING_API_KEY
+        sync: false

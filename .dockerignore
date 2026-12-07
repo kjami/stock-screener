@@ -1,0 +1,21 @@
+# Keep the image to what the app reads: code, committed data and committed run summaries.
+.git
+.github
+.claude
+node_modules
+.env
+.env.*
+*.log
+.DS_Store
+
+# Same as .gitignore: per-case run logs stay local, summaries (read by the Results tab) ship.
+runs/*/*
+!runs/*/summary.json
+!runs/*/summary.md
+!runs/*/judge.json
+!runs/*/judge.md
+
+# Raw 10-K downloads and local vectors; the deployment uses Pinecone.
+data/filings/raw
+data/filings/vectors
+data/cache

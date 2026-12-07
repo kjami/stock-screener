@@ -1,0 +1,185 @@
+# Tests every change; on main (a merge or a push) also runs the paid eval gate, then deploys to Render.
+# Run it by hand from the Actions tab ("Run workflow") to redeploy, with or without the eval.
+#
+# Needs (Settings → Secrets and variables → Actions):
+#   secrets   OPENAI_API_KEY      eval gate only; never set on Render
+#             PINECONE_API_KEY    eval gate (10-K search)
+#             RENDER_DEPLOY_HOOK  Render → service → Settings → Deploy Hook
+#   variables DEMO_URL            e.g. https://stock-screener.onrender.com
+#             EVAL_CASES          optional, default two cases per profile
+name: CI and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      skip_eval:
+        description: Skip the paid eval gate (about $0.15) and deploy on tests alone
+        type: boolean
+        default: false
+      deploy:
+        description: Deploy to Render after the checks (main only)
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Tests, mock eval, container boot
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Smoke (mock model)
+        env:
+          API_PROVIDER: mock
+        run: pnpm smoke
+
+      - name: S1 eval wiring (mock model, 3 cases)
+        env:
+          API_PROVIDER: mock
+        run: |
+          pnpm eval --system s1 --cases con-01,bal-01,agg-01 | tee eval.log
+          pnpm eval:gate "$(sed -n 's|^report: \(.*\)/summary.md$|\1|p' eval.log)" --mock
+
+      - name: Build image
+        run: docker build -t stock-screener:ci .
+
+      - name: Boot image and check routes
+        run: |
+          docker run -d --name app -p 4320:4320 stock-screener:ci
+          for i in $(seq 1 30); do curl -fsS localhost:4320/api/health && break; sleep 2; done
+          echo
+          for path in / /api/health /api/meta /api/results; do
+            curl -fsS -o /dev/null -w "GET $path %{http_code}\n" "localhost:4320$path"
+          done
+          # No key on the server: AI routes must refuse (401) rather than spend.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:4320/api/explore -d '{}')
+          echo "POST /api/explore without a key: $code"
+          test "$code" = 401
+
+      - name: Container logs
+        if: failure()
+        run: docker logs app || true
+
+  eval-gate:
+    name: S1 eval gate (real model)
+    needs: checks
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.skip_eval)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Same setup as the evaluated S1 run (2026-12-04T22-09-33Z-s1-d52a09).
+      API_PROVIDER: openai
+      API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      MODEL_GENERATOR: gpt-5.4-mini
+      MODEL_ORCHESTRATOR: gpt-5.4
+      MODEL_SUBAGENT: gpt-5.4-mini
+      REASONING_EFFORT: low
+      VECTOR_STORE: pinecone
+      PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+      PINECONE_INDEX: cohort
+      LANGFUSE_ENABLED: "false"
+      EVAL_CASES: ${{ vars.EVAL_CASES || 'con-01,con-02,bal-01,bal-02,agg-01,agg-02' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check secrets
+        run: |
+          [ -n "$API_KEY" ] || { echo "::error::Add the OPENAI_API_KEY repository secret"; exit 1; }
+          [ -n "$PINECONE_API_KEY" ] || { echo "::error::Add the PINECONE_API_KEY repository secret"; exit 1; }
+
+      - name: Run S1 on the gate cases
+        run: |
+          pnpm eval --system s1 --cases "$EVAL_CASES" | tee eval.log
+          echo "RUN_DIR=$(sed -n 's|^report: \(.*\)/summary.md$|\1|p' eval.log)" >> "$GITHUB_ENV"
+
+      - name: Gate
+        run: pnpm eval:gate "$RUN_DIR"
+
+      - name: Keep the run for inspection
+        if: always() && env.RUN_DIR != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-run
+          path: ${{ env.RUN_DIR }}
+          retention-days: 14
+
+  deploy:
+    name: Deploy to Render
+    needs: [checks, eval-gate]
+    # always() lets this run when the eval gate was skipped on purpose (manual run with skip_eval).
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      needs.checks.result == 'success' &&
+      (needs.eval-gate.result == 'success' || (needs.eval-gate.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.skip_eval)) &&
+      (github.event_name == 'push' || inputs.deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    environment:
+      name: demo
+      url: ${{ vars.DEMO_URL }}
+    env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      DEMO_URL: ${{ vars.DEMO_URL }}
+    steps:
+      - name: Trigger the deploy and wait until this commit is live
+        run: |
+          [ -n "$RENDER_DEPLOY_HOOK" ] || { echo "::error::Add the RENDER_DEPLOY_HOOK repository secret"; exit 1; }
+          [ -n "$DEMO_URL" ] || { echo "::error::Add the DEMO_URL repository variable"; exit 1; }
+          url="${DEMO_URL%/}/api/health"
+          health() { curl -fsS --max-time 120 "$url" 2>/dev/null || true; }
+
+          # startedAt before the deploy (the first call may also wake a sleeping free instance).
+          before=$(health | jq -r '.startedAt // empty' 2>/dev/null || true)
+
+          sep='?'; case "$RENDER_DEPLOY_HOOK" in *\?*) sep='&';; esac
+          curl -fsS -X POST -o /dev/null "${RENDER_DEPLOY_HOOK}${sep}ref=${GITHUB_SHA}"
+          echo "Deploy of ${GITHUB_SHA::7} triggered; waiting for $url"
+
+          deadline=$((SECONDS + 900))
+          while [ $SECONDS -lt $deadline ]; do
+            h=$(health)
+            commit=$(jq -r '.commit // empty' <<<"$h" 2>/dev/null || true)
+            started=$(jq -r '.startedAt // empty' <<<"$h" 2>/dev/null || true)
+            if [ "$commit" = "$GITHUB_SHA" ]; then
+              echo "Live: ${commit::7}, started $started"
+              echo "Deployed \`${commit::7}\` to $DEMO_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            # Fallback for a host that does not report the commit: a fresh start after the trigger.
+            if [ -z "$commit" ] && [ -n "$started" ] && [ "$started" != "$before" ]; then
+              echo "::warning::Restarted at $started, but the server does not report its commit"
+              exit 0
+            fi
+            echo "  still ${commit:-unknown}${commit:+ (${commit::7})}…"
+            sleep 20
+          done
+          echo "::error::$DEMO_URL did not serve ${GITHUB_SHA::7} within 15 minutes; check the deploy in the Render dashboard"
+          exit 1
