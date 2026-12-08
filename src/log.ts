@@ -50,6 +50,7 @@ export interface RunLogger {
   totals(caseId: string): CaseTotals;
 }
 
+/** Zeroed totals for a new case. */
 const emptyTotals = (): CaseTotals => ({ llmCalls: 0, toolCalls: 0, errors: 0, tokens: { input: 0, output: 0 }, costUsd: 0 });
 
 /** Sortable, readable run id: 2026-11-25T21-52-03Z-s0-1a2b3c */
@@ -58,6 +59,7 @@ export function newRunId(system: SystemId, now = new Date()): string {
   return `${stamp}-${system}-${randomUUID().slice(0, 6)}`;
 }
 
+/** A logger that appends steps to runs/<runId>/steps.jsonl and keeps per-case totals in memory. */
 export function createRunLogger(opts: { system: SystemId; runId?: string; runsDir?: string }): RunLogger {
   const runId = opts.runId ?? newRunId(opts.system);
   const dir = join(opts.runsDir ?? "runs", runId);
@@ -70,6 +72,7 @@ export function createRunLogger(opts: { system: SystemId; runId?: string; runsDi
     runId,
     system: opts.system,
     path,
+    /** Appends one step with the next step number for its case and adds it to the totals. */
     log(entry) {
       const step = entry.step ?? nextStep.get(entry.caseId) ?? 0;
       nextStep.set(entry.caseId, step + 1);
@@ -90,6 +93,7 @@ export function createRunLogger(opts: { system: SystemId; runId?: string; runsDi
       totals.set(entry.caseId, t);
       return record;
     },
+    /** A copy of the case's totals so far. */
     totals(caseId) {
       const t = totals.get(caseId) ?? emptyTotals();
       return { ...t, tokens: { ...t.tokens } };

@@ -14,6 +14,7 @@
 import { parse } from "node-html-parser";
 import type { FilingSection } from "../schemas/index.ts";
 
+/** 10-K HTML → plain text, without the inline-XBRL header. */
 export function htmlToText(html: string): string {
   const root = parse(html, { blockTextElements: { script: false, style: false } });
   // Inline-XBRL header holds machine-readable facts, not prose.
@@ -21,6 +22,7 @@ export function htmlToText(html: string): string {
   return normalise(root.structuredText);
 }
 
+/** Cleans whitespace and invisible characters, one paragraph per line. */
 export function normalise(text: string): string {
   return text
     .replace(/ /g, " ")
@@ -85,6 +87,7 @@ const SECTION_TITLES = [
   String.raw`sustainability`,
   String.raw`human\s+capital[^\n]*`,
 ];
+/** A regex for a heading line made of a section title, with or without its "Item N." prefix and a page number. */
 const titleLine = (body: string) =>
   new RegExp(String.raw`^(?:item\s*\d+[a-c]?\b[.:\s]*)?(?:${body})\s*\.?\s*(?:\d+(?:[-–]\d+)?)?$`, "im");
 const OTHER_SECTION = titleLine(SECTION_TITLES.join("|"));
@@ -110,6 +113,7 @@ export interface SectionResult {
   method: "item-heading" | "title-heading" | "exhibit-13" | null;
 }
 
+/** The longest text between a matching start heading and the next end heading (skips the table of contents' short spans). */
 function longestItemSpan(text: string, starts: RegExp, end: RegExp): { start: number; text: string } | null {
   let best: { start: number; text: string } | null = null;
   for (const m of text.matchAll(starts)) {
@@ -162,6 +166,7 @@ function titleSpan(text: string, section: FilingSection, title: RegExp = TITLE[s
   return longest;
 }
 
+/** Item 1A or 7 text from a 10-K: by Item heading, else by section title; else a reason it could not be found. */
 export function extractSection(text: string, section: FilingSection): SectionResult {
   const h = HEADINGS[section];
   const byItem = longestItemSpan(text, h.start, h.end);

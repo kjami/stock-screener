@@ -23,6 +23,7 @@ export const S0_SYSTEM = `${TASK}\n\n${S0_NO_DATA}`;
 export const s0: System = {
   id: "s0",
   label: "S0 closed-book",
+  /** One structured call from the case text alone: no tools, no data. */
   async run(input, ctx) {
     const res = await callStructured({
       model: getLanguageModel(ctx.config, "generator"),

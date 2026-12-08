@@ -32,6 +32,7 @@ export type HeadlineLabels = z.infer<typeof HeadlineLabels>;
 
 export const HEADLINE_LABELS_PATH = "data/testset/headline-labels.json";
 
+/** Reads and validates the hand-labelled headline sentiments. */
 export function loadHeadlineLabels(path = HEADLINE_LABELS_PATH): HeadlineLabels {
   return HeadlineLabels.parse(JSON.parse(readFileSync(path, "utf8")));
 }
@@ -56,6 +57,7 @@ export type TestSet = z.infer<typeof TestSet>;
 
 export const TESTSET_PATH = "data/testset/cases.json";
 
+/** Reads and validates the frozen 30-case test set. */
 export function loadTestSet(path = TESTSET_PATH): TestSet {
   return TestSet.parse(JSON.parse(readFileSync(path, "utf8")));
 }

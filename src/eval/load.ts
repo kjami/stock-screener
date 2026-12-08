@@ -21,6 +21,7 @@ export interface EvalData {
   chunkText: (chunkId: string) => string | undefined;
 }
 
+/** Loads the test set and everything outputs are checked against: fundamentals, news, universe and the 10-K chunk index. */
 export function loadEvalData(): EvalData {
   const set = loadTestSet();
   const f = readFundamentalsSnapshot(fundamentalsPath(set.fundamentalsSnapshot));
@@ -42,6 +43,7 @@ export function loadEvalData(): EvalData {
   };
 }
 
+/** Reads a run's per-case results (runs/<id>/results.jsonl). */
 export function readRunResults(runDir: string): (CaseResult & { output: Output | null })[] {
   return readFileSync(join(runDir, "results.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as CaseResult);
 }

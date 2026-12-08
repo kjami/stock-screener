@@ -44,6 +44,7 @@ export interface NumericClaim {
   ok: boolean;
 }
 
+/** True when a stated number is within the field's tolerance (absolute or relative) of the snapshot value. */
 export function numberMatches(field: NumericField, claimed: number, actual: number): boolean {
   const t = TOLERANCE[field];
   if ("abs" in t) return Math.abs(claimed - actual) <= t.abs + 1e-9;
@@ -101,6 +102,7 @@ export function extractRationaleClaims(text: string): { field: NumericField; val
 /** "Healthcare" and "Health Care" are the same GICS sector; only letters are compared. */
 export const sameSector = (a: string, b: string) => a.toLowerCase().replace(/[^a-z]/g, "") === b.toLowerCase().replace(/[^a-z]/g, "");
 
+/** Checks each stated keyMetric (and numbers quoted in the rationale) against the snapshot row. */
 export function checkNumericClaims(rec: Recommendation, row: FundamentalsRow): NumericClaim[] {
   const claims: NumericClaim[] = [];
   const km: KeyMetrics = rec.keyMetrics;
@@ -157,8 +159,10 @@ export interface CaseScore {
   };
 }
 
+/** Rounds to 3 decimals. */
 const round3 = (x: number) => Math.round(x * 1000) / 1000;
 
+/** Code metrics for one case: valid tickers, profile rule, citations, numbers, portfolio fit and profile-gap handling. */
 export function scoreCase(tc: TestCase, output: Output | null, refs: References): CaseScore {
   const { profile, holdings } = tc.input;
   const recs = output?.recommendations ?? [];
@@ -250,6 +254,7 @@ export interface Rate {
   den: number;
 }
 
+/** A ratio with its numerator and denominator; null when the denominator is 0. */
 export const rate = (num: number, den: number): Rate => ({ value: den ? Math.round((num / den) * 10000) / 10000 : null, num, den });
 
 export interface CaseRunStats {
@@ -276,9 +281,11 @@ export interface Summary {
   latency: { meanMs: number; p50Ms: number; p95Ms: number };
 }
 
+/** The p-th percentile of an already sorted array (nearest rank); 0 when empty. */
 const percentile = (sorted: number[], p: number) =>
   sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)]! : 0;
 
+/** Aggregates case scores and run stats into a run summary (rates, cost, latency). */
 export function summarize(scores: CaseScore[], stats: CaseRunStats[]): Summary {
   const allRules = scores.flatMap((s) => s.rule);
   const mmRules = scores.filter((s) => s.mismatch).flatMap((s) => s.rule);

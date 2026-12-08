@@ -13,6 +13,7 @@ const src = snapshotFundamentalsSource({ date: process.argv[2] });
 const rows = await src.getAll();
 console.log(`snapshot ${await src.asOf()}: ${rows.length} stocks\n`);
 
+/** The p-quantile of xs (0.5 = median). */
 const pct = (xs: number[], p: number) => xs.toSorted((a, b) => a - b)[Math.floor((xs.length - 1) * p)]!;
 const betas = rows.map((r) => r.beta);
 console.log(`beta     min ${Math.min(...betas).toFixed(2)}  p25 ${pct(betas, 0.25).toFixed(2)}  median ${pct(betas, 0.5).toFixed(2)}  p75 ${pct(betas, 0.75).toFixed(2)}  max ${Math.max(...betas).toFixed(2)}`);

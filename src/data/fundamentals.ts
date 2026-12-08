@@ -28,6 +28,7 @@ export const FIELD_MAP = {
   sector: "universe (GICS)",
 } as const;
 
+/** The value when it is a finite number, else undefined. */
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
 export interface Override { ticker: string; field: string; original: number; used: number; reason: string }
@@ -123,10 +124,12 @@ export function listSnapshotDates(prefix: "fundamentals" | "news", dir = SNAPSHO
   return readdirSync(dir).flatMap((f) => re.exec(f)?.[1] ?? []).sort().reverse();
 }
 
+/** Reads and validates a fundamentals snapshot file. */
 export function readFundamentalsSnapshot(path: string): FundamentalsSnapshot {
   return FundamentalsSnapshot.parse(JSON.parse(readFileSync(path, "utf8")));
 }
 
+/** Writes a fundamentals snapshot as dated JSON and returns its path. */
 export function writeFundamentalsSnapshot(snapshot: FundamentalsSnapshot, dir = SNAPSHOT_DIR): string {
   mkdirSync(dir, { recursive: true });
   const path = fundamentalsPath(snapshot.asOf, dir);

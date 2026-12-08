@@ -37,6 +37,7 @@ export const RetrievalLabels = z.object({
 });
 export type RetrievalLabels = z.infer<typeof RetrievalLabels>;
 
+/** Reads and validates the hand-labelled retrieval questions. */
 export function loadRetrievalLabels(path = RETRIEVAL_LABELS_PATH): RetrievalLabels {
   return RetrievalLabels.parse(JSON.parse(readFileSync(path, "utf8")));
 }
@@ -65,14 +66,17 @@ export interface RetrievalSummary {
   misses: string[];
 }
 
+/** Rank of the first relevant chunk in the results (null if none) and how many relevant chunks were found. */
 export function scoreRetrieval(relevant: string[], retrieved: string[]): { firstRelevantRank: number | null; foundRelevant: number } {
   const rel = new Set(relevant);
   const idx = retrieved.findIndex((id) => rel.has(id));
   return { firstRelevantRank: idx < 0 ? null : idx + 1, foundRelevant: retrieved.filter((id) => rel.has(id)).length };
 }
 
+/** Recall@k, recall@1, MRR@k, coverage and latency over all labelled questions. */
 export function summarizeRetrieval(backend: string, k: number, cases: RetrievalCase[], mode = "dense"): RetrievalSummary {
   const ms = cases.map((c) => c.ms).sort((a, b) => a - b);
+  /** The p-th percentile search latency (nearest rank). */
   const pct = (p: number) => (ms.length ? ms[Math.min(ms.length - 1, Math.ceil((p / 100) * ms.length) - 1)]! : 0);
   return {
     backend,
@@ -87,6 +91,7 @@ export function summarizeRetrieval(backend: string, k: number, cases: RetrievalC
   };
 }
 
+/** Runs every labelled question through the index and scores it. Stops on a keyword-only search, which would not measure embeddings. */
 export async function runRetrievalEval(index: FilingIndex, labels: RetrievalLabels, k = 5): Promise<{ summary: RetrievalSummary; cases: RetrievalCase[] }> {
   const cases: RetrievalCase[] = [];
   for (const item of labels.items) {

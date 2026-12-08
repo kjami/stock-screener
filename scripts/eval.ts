@@ -96,6 +96,7 @@ const { report, dir } = await runEval({
 });
 
 const s = report.summary;
+/** A rate as a percentage, or "n/a". */
 const pct = (r: { value: number | null }) => (r.value === null ? "n/a" : `${(r.value * 100).toFixed(1)}%`);
 console.log(`\nrule ${pct(s.profileRulePass)} · invalid tickers ${pct(s.invalidTicker)} · citations ${pct(s.citationValidity)} · numbers ${pct(s.numericAccuracy)} · fit ${pct(s.portfolioFit)} · gap flag ${pct(s.gapFlag)} (false ${pct(s.falseGapFlag)}) · gap reduction ${pct(s.gapReduction)}`);
 console.log(`cost ${s.cost.totalUsd === null ? "unknown" : `$${s.cost.totalUsd.toFixed(4)}`} · failed ${s.failedCases}/${s.cases}`);

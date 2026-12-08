@@ -41,6 +41,7 @@ const PAGE = "scripts/app/index.html";
 /** Live fundamentals are fetched once per day and cached here (gitignored), never into data/snapshot. */
 const LIVE_FUNDAMENTALS_DIR = "data/cache/fundamentals";
 
+/** Data sources for the app: the frozen snapshot, or live Finnhub data with fundamentals fetched once a day into data/cache. */
 async function createAppData(config: Config, universe: Universe): Promise<DataSources> {
   const { fundamentalsMode, newsMode, snapshotDate } = config.data;
   const key = config.data.fundamentalsApiKey ?? config.data.newsApiKey;
@@ -76,7 +77,9 @@ const tracer = initTracing(config);
 const deps: AppDeps = { config, data, filings, logger };
 
 const rows = new Map((await data.fundamentals.getAll()).map((r) => [r.ticker, r]));
+/** Fundamentals row for a ticker. */
 const lookup = (t: string) => rows.get(t);
+/** The profile's beta band as JSON (null for an open end). */
 const band = (p: Profile) => ({ min: Number.isFinite(BETA_BAND[p].min) ? BETA_BAND[p].min : null, max: Number.isFinite(BETA_BAND[p].max) ? BETA_BAND[p].max : null });
 
 const cases = set.cases.map((c) => {
@@ -91,11 +94,13 @@ const symbols = universe.members
   })
   .sort((a, b) => a.ticker.localeCompare(b.ticker));
 
+/** Sends a complete, uncached response. */
 const send = (res: ServerResponse, code: number, body: string, type = "application/json") => {
   res.writeHead(code, { "content-type": `${type}; charset=utf-8`, "cache-control": "no-store" });
   res.end(body);
 };
 
+/** Reads a JSON request body (at most 100 KB). */
 const readBody = (req: IncomingMessage) =>
   new Promise<unknown>((resolve, reject) => {
     let raw = "";
@@ -136,6 +141,7 @@ class HttpError extends Error {
   }
 }
 
+/** A request header's first value, trimmed; undefined when absent or empty. */
 const header = (req: IncomingMessage, name: string) => {
   const v = req.headers[name];
   return (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
@@ -165,6 +171,7 @@ async function stream(req: IncomingMessage, res: ServerResponse, kind: "explore"
   res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   let closed = false;
   res.on("close", () => (closed = true));
+  /** Writes one event as an NDJSON line, unless the client has gone. */
   const write = (e: AppEvent) => !closed && res.write(JSON.stringify(e) + "\n");
   try {
     await tracer.traceCase({ name: `app/${kind}`, sessionId: logger.runId, tags: ["app", kind, other ?? "s1"], metadata: { caseId, label: body.label ?? "", system: other ?? "s1", provider: rdeps.config.provider, model: rdeps.config.models.generator, keySource }, input: body }, async () => {

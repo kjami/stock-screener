@@ -50,6 +50,7 @@ export function cleanSourceText(text: string, max: number): string {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
+/** Wraps cleaned, capped text in a <source> block tagged with its kind and id. */
 export function fence(kind: "10-K" | "news", id: string, text: string, max: number): string {
   return `<source type="${kind}" id="${id}">${cleanSourceText(text, max)}</source>`;
 }
@@ -70,6 +71,7 @@ export const INJECTION_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "chat markup", re: /<\|?\s*(im_start|im_end|system|assistant)\s*\|?>|\[\/?INST\]|```\s*system/i },
 ];
 
+/** The name of the first injection pattern the text matches, or null. */
 export function screenText(text: string): string | null {
   for (const p of INJECTION_PATTERNS) if (p.re.test(text)) return p.name;
   return null;

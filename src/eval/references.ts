@@ -16,6 +16,7 @@ export interface ChunkIndex {
 /** Before ingestion there are no chunks, so every filing citation is invalid. */
 export const EMPTY_CHUNK_INDEX: ChunkIndex = { size: 0, getChunk: () => undefined };
 
+/** Chunk id → ticker and section, for checking citations. */
 export function chunkIndexFrom(chunks: { chunkId: string; ticker: string; section: FilingSection }[]): ChunkIndex {
   const byId = new Map(chunks.map((c) => [c.chunkId, { ticker: c.ticker, section: c.section }]));
   return { size: byId.size, getChunk: (id) => byId.get(id) };
@@ -31,6 +32,7 @@ export interface References {
   chunks: ChunkIndex;
 }
 
+/** Lookups the evaluator checks outputs against, built from frozen snapshot data. */
 export function buildReferences(opts: {
   fundamentalsAsOf: string;
   rows: FundamentalsRow[];

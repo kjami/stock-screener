@@ -21,6 +21,7 @@ const which = process.argv[2] ?? "all";
 const client = new FinnhubClient({ apiKey: key });
 const { members } = loadUniverse();
 const asOf = new Date().toLocaleDateString("en-CA");
+/** A progress callback that logs every 10th stock and the last. */
 const progress = (label: string) => (done: number, total: number, t: string) => {
   if (done % 10 === 0 || done === total) console.log(`${label} ${done}/${total} (${t})`);
 };

@@ -2,7 +2,7 @@
 
 Given an investor's risk profile and current holdings, recommend up to five S&P 100 stocks that fit the profile, each grounded in cited 10-K text, fundamentals and recent news sentiment. Four systems (S0 closed-book, S1 workflow, S2 single ReAct agent, S3 orchestrator + sub-agents) are compared on the same frozen data and 30-case test set.
 
-Design doc: *Profile-Aware Stock Screener*.
+Design doc: *Profile-Aware Stock Screener*. Developer docs (architecture, development, data, evaluation, guardrails, deployment): [docs/](docs/README.md).
 
 > Educational project, not financial advice.
 
@@ -108,6 +108,6 @@ src/
                    used by S2 and by S3's orchestrator and four sub-agents
   testing/         mock model
 scripts/           smoke, eval, snapshot and test-set tools
-docs/failure-log.md  run and eval failures and pivots
+docs/              developer guides (start at docs/README.md), decision rule, failure log
 test/
 ```

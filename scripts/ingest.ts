@@ -37,6 +37,7 @@ const P = paths();
 ensureDirs();
 
 const refsPath = "data/filings/raw/refs.json";
+/** Saved EDGAR filing references by ticker, so downloads can resume. */
 const loadRefs = (): Record<string, FilingRef> => (existsSync(refsPath) ? JSON.parse(readFileSync(refsPath, "utf8")) : {});
 
 if (stages.includes("download")) {

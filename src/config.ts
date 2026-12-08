@@ -80,6 +80,7 @@ export type DataMode = z.infer<typeof DataMode>;
 
 /** Empty strings in .env mean "not set". */
 const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+/** Trims and lower-cases a string env value; other values pass through. */
 const lower = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : v);
 const opt = <T extends z.ZodType>(s: T) => z.preprocess(blank, s.optional());
 const optLower = <T extends z.ZodType>(s: T) => z.preprocess((v) => lower(blank(v)), s.optional());
@@ -158,6 +159,7 @@ export interface Config {
 }
 
 export class ConfigError extends Error {
+  /** A configuration error whose message lists every invalid setting. */
   constructor(message: string) {
     super(message);
     this.name = "ConfigError";
@@ -173,6 +175,7 @@ export interface LoadOptions {
   keyOptional?: boolean;
 }
 
+/** Validates an env object into a Config; pure, so tests pass their own env. Throws ConfigError listing every problem. */
 export function loadConfig(env: Record<string, string | undefined>, opts: LoadOptions = {}): Config {
   if (opts.keyOptional && !blank(env.API_PROVIDER)) env = { ...env, API_PROVIDER: "openai" };
   const parsed = EnvSchema.safeParse(env);

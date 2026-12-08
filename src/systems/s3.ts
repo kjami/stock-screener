@@ -124,6 +124,7 @@ Plan:
 
 export const ORCHESTRATOR_SYSTEM = `${TASK}\n\n${ORCHESTRATOR_INSTRUCTIONS}`;
 
+/** The investor block every sub-agent prompt starts with. */
 function investorBlock(input: InvestorInput): string {
   return caseText(input);
 }
@@ -188,6 +189,7 @@ export function subAgentTools(opts: { input: InvestorInput; tctx: ToolContext; c
 export const s3: System = {
   id: "s3",
   label: "S3 orchestrator + sub-agents",
+  /** The orchestrator calls the four sub-agents as tools, then returns the merged Output. */
   async run(input, ctx) {
     const filings = ctx.filings ?? createFilingIndex(ctx.config);
     const tctx = await createToolContext({ caseId: ctx.caseId, logger: ctx.logger, data: ctx.data, filings });

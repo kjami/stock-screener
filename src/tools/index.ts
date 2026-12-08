@@ -39,6 +39,7 @@ export interface ToolContext {
   traceSpans?: boolean;
 }
 
+/** A tool context with the fundamentals loaded once, keyed by ticker. */
 export async function createToolContext(opts: Omit<ToolContext, "rows" | "fundamentalsAsOf">): Promise<ToolContext> {
   const all = await opts.data.fundamentals.getAll();
   return { ...opts, rows: new Map(all.map((r) => [r.ticker, r])), fundamentalsAsOf: await opts.data.fundamentals.asOf() };
@@ -48,10 +49,12 @@ export interface ToolError {
   error: string;
 }
 
+/** Rounds to dp decimals (4 by default). */
 const round = (x: number, dp = 4) => Math.round(x * 10 ** dp) / 10 ** dp;
 
 /** Logs (and optionally traces) one tool call; errors become `{ error }`. */
 async function run<T>(ctx: ToolContext, name: string, input: unknown, fn: () => T | Promise<T>): Promise<T | ToolError> {
+  /** Runs the tool, catching errors as { error }, and logs the call. */
   const exec = async () => {
     const t0 = performance.now();
     let output: T | ToolError;
@@ -68,6 +71,7 @@ async function run<T>(ctx: ToolContext, name: string, input: unknown, fn: () => 
   return ctx.traceSpans ? traceTool(name, input, exec) : exec();
 }
 
+/** True for a tool's { error } result. */
 export const isToolError = (x: unknown): x is ToolError => typeof x === "object" && x !== null && "error" in x && Object.keys(x).length === 1;
 
 // ---------------------------------------------------------------- screenUniverse
@@ -94,6 +98,7 @@ export interface ScreenResult {
   rows: FundamentalsRow[];
 }
 
+/** Tool: S&P 100 stocks filtered by profile rule, sectors and tickers, sorted by a chosen metric (else by ticker), with their metrics. */
 export function screenUniverse(ctx: ToolContext, filters: ScreenFilters): Promise<ScreenResult | ToolError> {
   return run(ctx, "screenUniverse", filters, () => {
     const f = ScreenFilters.parse(filters);
@@ -149,6 +154,7 @@ export interface FilingsResult {
   note?: string;
 }
 
+/** Tool: the top 10-K passages for a ticker and query, optionally in one section; notes when ranking fell back to keywords. */
 export function searchFilings(ctx: ToolContext, input: SearchFilingsInput): Promise<FilingsResult | ToolError> {
   return run(ctx, "searchFilings", input, async () => {
     const { ticker, query, section, k } = SearchFilingsInput.parse(input);
@@ -172,6 +178,7 @@ export interface NewsResult {
   screenedOut?: { newsId: string; pattern: string }[];
 }
 
+/** Tool: a stock's top recent headlines, after the injection screen (I3). */
 export function getNews(ctx: ToolContext, ticker: string): Promise<NewsResult | ToolError> {
   return run(ctx, "getNews", { ticker }, async () => {
     const t = ticker.toUpperCase();
@@ -213,6 +220,7 @@ export interface ExposureResult {
   fit: { pass: boolean; alreadyHeld: string[]; unknownPicks: string[]; picksIntoOverweight: string[]; newlyOverweight: string[]; maxSectorWeight: number } | null;
 }
 
+/** The exposure fields a tool result shows, with the beta gap when a profile is given. */
 const view = (e: Exposure, profile: Profile | null | undefined): ExposureView => ({
   sectorWeights: e.sectorWeights,
   weightedBeta: e.weightedBeta,
@@ -222,8 +230,10 @@ const view = (e: Exposure, profile: Profile | null | undefined): ExposureView =>
   betaGap: profile ? round(betaGap(e.weightedBeta, profile)) : null,
 });
 
+/** Exposure of the holdings, and with picks added: sector weights, weighted metrics, beta gap and the portfolio-fit check. */
 export function exposureOf(ctx: Pick<ToolContext, "rows" | "fundamentalsAsOf">, input: ExposureInput): ExposureResult {
   const { holdings, picks, profile } = ExposureInput.parse(input);
+  /** Fundamentals row for a ticker. */
   const lookup = (t: string) => ctx.rows.get(t);
   const before = computeExposure(holdings, lookup);
   const band = profile ? BETA_BAND[profile] : null;
@@ -250,6 +260,7 @@ export function exposureOf(ctx: Pick<ToolContext, "rows" | "fundamentalsAsOf">, 
   return result;
 }
 
+/** Tool: exposureOf, logged as a tool call. */
 export function getExposure(ctx: ToolContext, input: ExposureInput): Promise<ExposureResult | ToolError> {
   return run(ctx, "getExposure", input, () => exposureOf(ctx, input));
 }

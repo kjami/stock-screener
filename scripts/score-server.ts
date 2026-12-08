@@ -43,6 +43,7 @@ const symbols = universe.members
   .map((m) => ({ ticker: m.ticker, name: m.name, sector: m.sector, inSnapshot: rows.has(m.ticker) }))
   .sort((a, b) => a.ticker.localeCompare(b.ticker));
 
+/** Everything the scoring UI shows for a ticker: its universe entry, fundamentals row, why it was dropped and any overrides. */
 async function symbolDetail(ticker: string) {
   const member = universe.members.find((m) => m.ticker === ticker);
   if (!member) return null;

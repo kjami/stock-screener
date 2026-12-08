@@ -43,6 +43,7 @@ export interface GuardrailReport {
   allRemoved: boolean;
 }
 
+/** A report with no findings. */
 export const emptyReport = (): GuardrailReport => ({ removedPicks: [], removedCitations: [], sentimentUnavailable: [], correctedMetrics: [], adviceFlags: [], allRemoved: false });
 
 /** Did the guardrails change or flag anything? */
@@ -64,6 +65,7 @@ export const ADVICE_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "strong buy", re: /\bstrong\s+(?:buy|sell)\b/i },
 ];
 
+/** One flag per advice pattern the text matches, tagged with where the text came from. */
 export function adviceFlags(where: string, text: string | null | undefined): GuardrailReport["adviceFlags"] {
   if (!text) return [];
   return ADVICE_PATTERNS.filter((p) => p.re.test(text)).map((p) => ({ where, phrase: p.name }));
@@ -73,6 +75,7 @@ export function adviceFlags(where: string, text: string | null | undefined): Gua
 
 const NUMERIC_FIELDS: NumericField[] = ["beta", "dividendYieldPct", "revenueGrowthPct", "freeCashFlowUsd"];
 
+/** The snapshot's metrics for this pick; records each stated value outside the eval's tolerance as a correction. */
 function metricsFromCode(r: Recommendation, row: FundamentalsRow, report: GuardrailReport): Recommendation["keyMetrics"] {
   const m = r.keyMetrics;
   for (const f of NUMERIC_FIELDS) {
@@ -93,6 +96,7 @@ export function enforceOutput<T extends Pick<Output, "recommendations" | "profil
   const held = new Set(ctx.input.holdings.map((h) => h.ticker));
   const seen = new Set<string>();
   const kept: Recommendation[] = [];
+  /** Records a removed pick and why. */
   const remove = (ticker: string, reason: string) => report.removedPicks.push({ ticker, reason });
 
   for (const original of output.recommendations) {

@@ -37,12 +37,14 @@ for (const store of stores) for (const mode of modes) {
   const { summary, cases } = await runRetrievalEval(createFilingIndex(config, store, mode), labels, k);
   summaries.push(summary);
   for (const c of cases) appendFileSync(join(dir, "cases.jsonl"), JSON.stringify({ backend: store, mode, ...c }) + "\n");
+  /** A rate as "76.7% (23/30)". */
   const f = (r: { value: number | null; num: number; den: number }) => `${((r.value ?? 0) * 100).toFixed(1)}% (${r.num}/${r.den})`;
   console.log(`[${store}/${mode}] Recall@${k} ${f(summary.recallAtK)} · Recall@1 ${f(summary.recallAt1)} · MRR ${summary.mrrAtK} · coverage ${f(summary.coverageAtK)} · p50 ${summary.latency.p50Ms} ms · misses: ${summary.misses.join(", ") || "none"}`);
 }
 
 const report = { runId, k, embedding: manifest?.embedding, corpus: labels.corpus, labelsStatus: labels.status, summaries };
 writeFileSync(join(dir, "summary.json"), JSON.stringify(report, null, 2) + "\n");
+/** A rate as "76.7% (23/30)". */
 const pct = (r: { value: number | null; num: number; den: number }) => `${((r.value ?? 0) * 100).toFixed(1)}% (${r.num}/${r.den})`;
 writeFileSync(
   join(dir, "summary.md"),

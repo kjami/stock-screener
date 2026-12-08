@@ -7,8 +7,10 @@ import { MAX_SECTOR_WEIGHT, PICK_WEIGHT } from "../rules/exposure.ts";
 import { BETA_BAND, RULES } from "../rules/profile.ts";
 import { MAX_RECOMMENDATIONS, type InvestorInput, type Profile } from "../schemas/index.ts";
 
+/** 0.4 → "40%". */
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
+/** The profile's per-stock rule in words, for prompts. */
 export function ruleText(profile: Profile): string {
   switch (profile) {
     case "conservative":
@@ -20,6 +22,7 @@ export function ruleText(profile: Profile): string {
   }
 }
 
+/** The profile's weighted-beta band in words, for prompts. */
 export function bandText(profile: Profile): string {
   const { min, max } = BETA_BAND[profile];
   if (!Number.isFinite(min)) return `${max} or lower`;
@@ -46,6 +49,7 @@ For each pick give: key metrics (null for any you do not know), a rationale, at 
 (Item 1A risk factors or Item 7 MD&A), the main risk, and its effect on sector concentration, overlap with the
 holdings and the profile gap. Fewer than ${MAX_RECOMMENDATIONS} picks is fine when fewer qualify.`;
 
+/** The investor's profile, rule, band and holdings as prompt text, identical for every system. */
 export function caseText(input: InvestorInput): string {
   const rows = input.holdings.map((h) => `- ${h.ticker}: ${(h.weight * 100).toFixed(1)}%`).join("\n");
   return `Stated profile: ${input.profile}

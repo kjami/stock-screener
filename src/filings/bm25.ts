@@ -42,6 +42,7 @@ export class Bm25Index {
   private readonly df = new Map<string, number>();
   private readonly avgdl: number;
 
+  /** Indexes the documents' term frequencies and document frequencies. */
   constructor(docs: Bm25Doc[], private readonly k1 = BM25_K1, private readonly b = BM25_B) {
     this.docs = docs.map((d) => {
       const tf = new Map<string, number>();
@@ -53,6 +54,7 @@ export class Bm25Index {
     this.avgdl = this.docs.reduce((s, d) => s + d.len, 0) / Math.max(1, this.docs.length);
   }
 
+  /** BM25 inverse document frequency of a term. */
   idf(term: string): number {
     const n = this.df.get(term) ?? 0;
     const N = this.docs.length;
