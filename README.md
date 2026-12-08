@@ -6,6 +6,8 @@ Design doc: *Profile-Aware Stock Screener*. Developer docs (architecture, develo
 
 > Educational project, not financial advice.
 
+What's changed, in plain language: [CHANGELOG.md](CHANGELOG.md).
+
 ## Setup
 
 Requires Node 26 (`.nvmrc`) and pnpm.
