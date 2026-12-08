@@ -15,7 +15,8 @@ const { localFilingIndex } = await import("../src/filings/search.ts");
 const { ensureDirs, writeChunks, writeManifest, writeVectors } = await import("../src/filings/store.ts");
 const { searchFilings } = await import("../src/tools/index.ts");
 const { runRetrievalEval } = await import("../src/eval/retrieval.ts");
-const { searchWarning } = await import("../src/app/stream.ts");
+const { maskKeys, searchWarning } = await import("../src/app/stream.ts");
+const { newSearchTally, tallySearch } = await import("../src/systems/s1.ts");
 const { createRunLogger } = await import("../src/log.ts");
 
 const dir = mkdtempSync(join(tmpdir(), "screener-fallback-"));
@@ -52,8 +53,26 @@ describe("filing search when the query can't be embedded", () => {
 
 describe("app warning", () => {
   it("is silent when every search went normally and names failures and fallbacks otherwise", () => {
-    expect(searchWarning({ total: 20, failed: 0, keywordOnly: 0, firstError: null })).toBeNull();
-    const w = searchWarning({ total: 20, failed: 2, keywordOnly: 18, firstError: "spend limit reached" });
+    expect(searchWarning(newSearchTally())).toBeNull();
+    const w = searchWarning({ total: 20, failed: 2, keywordOnly: 18, firstError: "spend limit reached", keywordReason: null });
     expect(w?.type === "warning" && w.message).toMatch(/18 of 20 10-K searches used keyword ranking only.*2 of 20 10-K searches failed \(spend limit reached\)/);
+  });
+
+  it("says why searches fell back to keywords, without quoting the key", () => {
+    const t = newSearchTally();
+    // Built the way searchFilings wraps the index's degraded reason.
+    const reason = "Incorrect API key provided: sk-proj-****abcd. See docs (link)";
+    const note = `Embedding search was unavailable, so these passages are ranked by keyword match only (keyword-only: the query could not be embedded (${reason})).`;
+    tallySearch(t, { ticker: "JNJ", hits: [], note });
+    tallySearch(t, { ticker: "KO", hits: [], note: note.replace("Incorrect", "Other") });
+    expect(t.keywordReason).toBe(reason);
+    const w = searchWarning(t);
+    expect(w?.type === "warning" && w.message).toContain("embedding service was unavailable (Incorrect API key provided: sk-…. See docs (link))");
+    expect(w?.type === "warning" && w.message).not.toContain("abcd");
+  });
+
+  it("masks key-like tokens from any provider", () => {
+    expect(maskKeys("bad key sk-ant-api03-XYZ123456 and AIzaSyABCDEF123456")).toBe("bad key sk-… and AIza-…");
+    expect(maskKeys("OpenAI API key is missing")).toBe("OpenAI API key is missing");
   });
 });

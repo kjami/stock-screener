@@ -59,6 +59,8 @@ export const DEFAULT_K = 5;
 /** How deep each ranking goes before fusion; a company has ~100 chunks, so 50 covers the plausible candidates. */
 export const HYBRID_DEPTH = 50;
 
+const loggedEmbedErrors = new Set<string>();
+
 /** Embeds the query once, then asks the backend for the nearest chunks. */
 type VectorSearch = (ticker: string, vector: number[], k: number, section?: FilingSection) => Promise<{ chunkId: string; score: number }[]>;
 
@@ -93,7 +95,13 @@ function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: Vec
       try {
         vector = (await embedQuery(config, query)).vector;
       } catch (err) {
-        degraded = `keyword-only: the query could not be embedded (${err instanceof Error ? err.message.slice(0, 160) : String(err)})`;
+        const reason = err instanceof Error ? err.message.slice(0, 160) : String(err);
+        degraded = `keyword-only: the query could not be embedded (${reason})`;
+        // Once per distinct reason, so a host's logs say why without 20 lines per request.
+        if (!loggedEmbedErrors.has(reason)) {
+          loggedEmbedErrors.add(reason);
+          console.warn(`10-K search fell back to keyword ranking: query embedding failed (${config.embedding.provider}/${config.embedding.model}, key ${config.embedding.apiKey ? "set" : "missing"}): ${reason}`);
+        }
       }
 
       let ranked: { chunkId: string; score: number }[];
