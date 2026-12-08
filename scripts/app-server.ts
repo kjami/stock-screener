@@ -116,9 +116,16 @@ let seq = 0;
 
 /**
  * For the deploy job and keep-alive pings: cheap, no model call. `commit` is the deployed git sha
- * (Render sets RENDER_GIT_COMMIT; GIT_COMMIT is for other hosts), `startedAt` changes on every restart.
+ * (Render sets RENDER_GIT_COMMIT; GIT_COMMIT is for other hosts), `startedAt` (UTC, ISO) changes on every
+ * restart and is what the deploy job compares; `startedAtET` is the same moment in US Eastern time, for people.
  */
-const health = { ok: true, commit: process.env.RENDER_GIT_COMMIT ?? process.env.GIT_COMMIT ?? null, startedAt: new Date().toISOString() };
+const started = new Date();
+const health = {
+  ok: true,
+  commit: process.env.RENDER_GIT_COMMIT ?? process.env.GIT_COMMIT ?? null,
+  startedAt: started.toISOString(),
+  startedAtET: started.toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "long" }),
+};
 
 class HttpError extends Error {
   constructor(
