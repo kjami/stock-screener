@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { alternatives, alternativesShortlist, consideredStock, explore, runSystem, SAME_SECTOR_ALTERNATIVES, type AppDeps, type AppEvent } from "../src/app/stream.ts";
 import { loadConfig } from "../src/config.ts";
+import type { Output } from "../src/schemas/index.ts";
 import { createDataSources } from "../src/data/index.ts";
 import { loadTestSet } from "../src/eval/testset.ts";
 import type { FilingIndex } from "../src/filings/search.ts";
@@ -106,12 +107,32 @@ describe("streamed actions (mock provider)", () => {
     await expect(collect(explore({ profile: "balanced", holdings: [{ ticker: "AAPL", weight: 0.5 }] }, deps, "t-bad"))).rejects.toThrow(/sum to 1/);
   });
 
-  it("runs another system (S0) and flags its made-up citation in code", async () => {
-    const events = await collect(runSystem("s0", caseInput("con-01"), deps, "t-s0"));
+  it("runs another system (S0) and the guardrails remove its canned pick", async () => {
+    // con-01 holds KO: removed as held, before its made-up citation is even checked.
+    const held = (await collect(runSystem("s0", caseInput("con-01"), deps, "t-s0"))).at(-1)!;
+    if (held.type !== "done") throw new Error("no done event");
+    expect(held.guardrails.removedPicks).toEqual([{ ticker: "KO", reason: "already held" }]);
+    expect((held.output as Output).recommendations).toEqual([]);
+    expect(held.guardrails.allRemoved).toBe(true);
+
+    // Not held: removed because its only 10-K citation does not exist.
+    const events = await collect(runSystem("s0", { profile: "conservative", holdings: [{ ticker: "JNJ", weight: 1 }] }, deps, "t-s0b"));
     expect(events.some((e) => e.type === "step" && e.kind === "llm")).toBe(true);
     const done = events.at(-1)!;
-    expect(done.type).toBe("done");
-    if (done.type !== "done") return;
-    expect(done.checks[0]).toMatchObject({ ticker: "KO", inShortlist: null, invalidChunkIds: ["MOCK-CHUNK"] });
+    if (done.type !== "done") throw new Error("no done event");
+    expect(done.guardrails.removedCitations).toEqual([{ ticker: "KO", id: "MOCK-CHUNK", kind: "10-K", reason: "not in this stock's 10-K evidence" }]);
+    expect(done.guardrails.removedPicks).toEqual([{ ticker: "KO", reason: "no 10-K citation left after removing unsupported ones" }]);
+  });
+
+  it("rejects holdings outside the S&P 100 before any model call", async () => {
+    await expect(collect(explore({ profile: "balanced", holdings: [{ ticker: "GME", weight: 1 }] }, deps, "t-gme"))).rejects.toThrow(/GME is not in the S&P 100/);
+    await expect(collect(alternatives(caseInput("con-01"), "ZZZZ", deps, "t-zzzz"))).rejects.toThrow(/ZZZZ is not in the S&P 100/);
+  });
+
+  it("passes S1's mock picks through the guardrails unchanged", async () => {
+    const done = (await collect(explore(caseInput("con-01"), deps, "t-guard"))).at(-1)!;
+    if (done.type !== "done") throw new Error("no done event");
+    expect(done.guardrails.removedPicks).toEqual([]);
+    expect(done.guardrails.removedCitations).toEqual([]);
   });
 });

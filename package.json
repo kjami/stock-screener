@@ -19,6 +19,7 @@
     "testset:verify": "tsx scripts/verify-testset.ts",
     "eval": "tsx scripts/eval.ts",
     "eval:gate": "tsx scripts/eval-gate.ts",
+    "guardrails:report": "tsx scripts/guardrails-report.ts",
     "ingest": "tsx scripts/ingest.ts",
     "filings": "tsx scripts/search.ts",
     "testset:retrieval": "tsx scripts/draft-retrieval-labels.ts",

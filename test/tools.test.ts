@@ -142,7 +142,8 @@ describe("S1 end to end (mock model)", () => {
       new Map([["JNJ", { filings: [{ chunkId: "JNJ-1A-0000", section: "1A" as const, filingDate: "2026-02-11", text: "talc" }], news: [{ newsId: "JNJ-1", publishedAt: "2026-11-20T00:00:00Z", headline: "h", summary: "", source: "s" }] }]]),
     );
     expect(prompt).toContain("[JNJ-1A-0000] (Item 1A)");
-    expect(prompt).toContain("[JNJ-1] 2026-11-20 h");
+    expect(prompt).toContain('[JNJ-1] 2026-11-20 <source type="news" id="JNJ-1">h</source>');
+    expect(prompt).toContain('<source type="10-K" id="JNJ-1A-0000">talc</source>');
     expect(prompt).toContain("inside the band");
   });
 });
