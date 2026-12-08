@@ -27,9 +27,11 @@ export const DECISION_RULE = { budgetUsdPerCase: 0.15, minRulePass: 0.9, minCita
 
 const LABELS: Record<string, string> = { s0: "S0 closed-book", s1: "S1 workflow", s2: "S2 ReAct agent", s3: "S3 orchestrator + sub-agents" };
 
+/** Parsed JSON at path, or null when the file is missing. */
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null);
 type Ratio = { value: number | null; num: number; den: number };
 
+/** The page's Results tab: each system's metrics, judge scores and pick stability, plus calibration, retrieval and sentiment results, read from the committed run summaries. */
 export function buildResults() {
   const systems = Object.entries(RESULT_RUNS.main).map(([id, runId]) => {
     const s = read(`runs/${runId}/summary.json`);

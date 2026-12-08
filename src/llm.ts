@@ -39,8 +39,10 @@ export interface StructuredResult<T> {
   ms: number;
 }
 
+/** The model id of a model object or id string. */
 const modelIdOf = (m: LanguageModel) => (typeof m === "string" ? m : m.modelId);
 
+/** One structured LLM call validated against a Zod schema, logged with tokens, cost and latency (failures are logged too, then rethrown). */
 export async function callStructured<S extends z.ZodType>(call: StructuredCall<S>): Promise<StructuredResult<z.infer<S>>> {
   const name = modelIdOf(call.model);
   const input = { system: call.system, prompt: call.prompt, ...(call.reasoningEffort ? { reasoningEffort: call.reasoningEffort } : {}) };

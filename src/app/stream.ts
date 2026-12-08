@@ -141,7 +141,9 @@ export function alternativesShortlist(eligible: Candidate[], considered: string,
   return [...same, ...capPerSector(pool.filter((c) => !taken.has(c.row.ticker)), SHORTLIST_SIZE - same.length, perSector)];
 }
 
+/** Code checks for the stock the investor searched: the profile rule, whether it is held, and its effect on sector weight and beta if added at 5%. */
 export function consideredStock(input: InvestorInput, row: FundamentalsRow, name: string, rows: Map<string, FundamentalsRow>, headlines: ConsideredStock["headlines"]): ConsideredStock {
+  /** Fundamentals row for a ticker, for the exposure maths. */
   const lookup = (t: string) => rows.get(t);
   const held = input.holdings.some((h) => h.ticker === row.ticker);
   const rule = checkProfile(row, input.profile);
@@ -165,7 +167,9 @@ export function consideredStock(input: InvestorInput, row: FundamentalsRow, name
   return { ticker: row.ticker, name, sector: row.sector, held, metrics: { beta, dividendYieldPct, revenueGrowthPct, freeCashFlowUsd }, rule, ifAdded, headlines };
 }
 
+/** The searched stock's code checks and headlines as prompt text, so the AI's verdict rests on them. */
 export function consideredText(c: ConsideredStock, profile: Profile): string {
+  /** 0.153 → "15.3%". */
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
   const m = c.metrics;
   const lines = [
@@ -181,6 +185,7 @@ export function consideredText(c: ConsideredStock, profile: Profile): string {
   return lines.join("\n");
 }
 
+/** Searched-stock flow: checks the stock in code, then streams S1-style alternatives that suit the investor better, through the output guardrails. */
 export async function* alternatives(rawInput: unknown, ticker: string, deps: AppDeps, caseId: string): AsyncGenerator<AppEvent> {
   const input = checkInvestorInput(rawInput, universeOf(deps));
   const t = checkTicker(ticker, universeOf(deps));
@@ -254,15 +259,18 @@ function mockPicks(candidates: Candidate[], evidence: Evidence): Output["recomme
   });
 }
 
+/** Profile gap for API_PROVIDER=mock, computed from the exposure numbers. */
 const mockGap = (exposure: ExposureResult) => {
   const gap = exposure.before.betaGap ?? 0;
   return { detected: gap > 0, explanation: `MOCK OUTPUT: weighted beta ${exposure.before.weightedBeta.toFixed(3)}, ${gap > 0 ? `outside the band by ${gap.toFixed(3)}` : "inside the band"}.` };
 };
 
+/** Tool context for one app request, logged under the app's run. */
 async function toolContext(deps: AppDeps, caseId: string): Promise<ToolContext> {
   return createToolContext({ caseId, logger: deps.logger, data: deps.data, filings: deps.filings, actor: "app" });
 }
 
+/** A shortlist candidate as the page shows it. */
 const shortlistItem = (c: Candidate): ShortlistItem => ({
   ticker: c.row.ticker,
   name: c.row.name,
@@ -274,6 +282,7 @@ const shortlistItem = (c: Candidate): ShortlistItem => ({
   ifAdded: c.alone,
 });
 
+/** Evidence map → plain object of 10-K passages and headlines per ticker, for the page. */
 const evidenceRecord = (ev: Evidence): Record<string, EvidenceItem> =>
   Object.fromEntries(
     [...ev].map(([t, e]) => [
@@ -309,6 +318,7 @@ export function checkPicks(
   });
 }
 
+/** One streamed LLM call: yields partial outputs as the model writes, then the guarded final output with its code checks, guardrail report and usage. */
 async function* streamPicks<S extends z.ZodType<{ recommendations: unknown[] }>>(opts: {
   deps: AppDeps;
   caseId: string;
@@ -362,6 +372,7 @@ async function* streamPicks<S extends z.ZodType<{ recommendations: unknown[] }>>
 export const OTHER_SYSTEMS: Record<"s0" | "s2" | "s3", System> = { s0, s2, s3 };
 export type AppSystemId = "s1" | keyof typeof OTHER_SYSTEMS;
 
+/** Shortens a value (string or JSON) to n characters for a step line. */
 const clip = (x: unknown, n = 140) => {
   const t = typeof x === "string" ? x : JSON.stringify(x);
   return t && t.length > n ? `${t.slice(0, n)}…` : (t ?? "");
@@ -377,6 +388,7 @@ export async function* runSystem(id: keyof typeof OTHER_SYSTEMS, rawInput: unkno
   const queue: AppEvent[] = [];
   const searches = newSearchTally();
   let wake: (() => void) | null = null;
+  /** Queues an event for the generator and wakes it if it is waiting. */
   const push = (e: AppEvent) => {
     queue.push(e);
     wake?.();
@@ -387,6 +399,7 @@ export async function* runSystem(id: keyof typeof OTHER_SYSTEMS, rawInput: unkno
     system: base.system,
     path: base.path,
     totals: (c) => base.totals(c),
+    /** Logs the step, then turns it into a page event (and a search warning for 10-K searches). */
     log(entry: StepInput) {
       const rec = base.log(entry);
       if (entry.kind === "tool" && entry.name === "searchFilings" && entry.output && typeof entry.output === "object") {

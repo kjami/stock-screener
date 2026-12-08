@@ -64,28 +64,34 @@ const loggedEmbedErrors = new Set<string>();
 /** Embeds the query once, then asks the backend for the nearest chunks. */
 type VectorSearch = (ticker: string, vector: number[], k: number, section?: FilingSection) => Promise<{ chunkId: string; score: number }[]>;
 
+/** A FilingIndex over a vector backend: embeds the query, then dense or hybrid (dense + BM25 by RRF) search, falling back to keyword-only when embedding fails. */
 function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: VectorSearch, dir?: string, mode: SearchMode = config.filings.searchMode): FilingIndex {
   const chunkCache = new Map<string, Map<string, Chunk>>();
   const bm25Cache = new Map<string, Bm25Index>();
+  /** A ticker's chunks by id, read once and cached. */
   const chunksOf = (t: string) => {
     let m = chunkCache.get(t);
     if (!m) chunkCache.set(t, (m = new Map(readChunks(t, dir).map((c) => [c.chunkId, c]))));
     return m;
   };
+  /** A ticker's BM25 index, built once and cached. */
   const bm25Of = (t: string) => {
     let i = bm25Cache.get(t);
     if (!i) bm25Cache.set(t, (i = new Bm25Index([...chunksOf(t).values()].map((c) => ({ id: c.chunkId, text: c.text })))));
     return i;
   };
+  /** The index for one config, so per-request keys share the caches. */
   const build = (config: Config): FilingIndex => ({
     backend,
     mode,
     withConfig: build,
+    /** Top k chunks for a ticker and query, optionally within one section. */
     async search(ticker, query, opts = {}) {
       const chunks = chunksOf(ticker);
       if (!chunks.size) return [];
       const k = opts.k ?? DEFAULT_K;
       const inSection = opts.section ? (id: string) => chunks.get(id)?.section === opts.section : undefined;
+      /** BM25 ranking of this ticker's chunks for the query. */
       const keywordRanking = () => bm25Of(ticker).search(query, inSection);
 
       // Only the embedding call may fail over to keyword search: it is the one step that needs the
@@ -125,9 +131,11 @@ function makeIndex(config: Config, backend: FilingIndex["backend"], nearest: Vec
   return build(config);
 }
 
+/** Exact cosine search over the local vector files. */
 export function localFilingIndex(config: Config, dir?: string, mode?: SearchMode): FilingIndex {
   const dims = readManifest(dir)?.embedding?.dimensions;
   const cache = new Map<string, { chunks: Chunk[]; vectors: Float32Array[] }>();
+  /** A ticker's chunks and vectors, read once; throws when vectors are missing or stale. */
   const load = (t: string) => {
     let e = cache.get(t);
     if (!e) {
@@ -160,6 +168,7 @@ export function localFilingIndex(config: Config, dir?: string, mode?: SearchMode
   );
 }
 
+/** Search against the Pinecone index, one namespace per ticker. */
 export function pineconeFilingIndex(config: Config, dir?: string, mode?: SearchMode): FilingIndex {
   const pc = config.filings.pinecone;
   if (!pc) throw new Error("VECTOR_STORE=pinecone needs PINECONE_API_KEY");
@@ -176,6 +185,7 @@ export function pineconeFilingIndex(config: Config, dir?: string, mode?: SearchM
   );
 }
 
+/** The filing index for the configured vector store (local or Pinecone). */
 export function createFilingIndex(config: Config, backend = config.filings.vectorStore, mode: SearchMode = config.filings.searchMode): FilingIndex {
   return backend === "pinecone" ? pineconeFilingIndex(config, undefined, mode) : localFilingIndex(config, undefined, mode);
 }

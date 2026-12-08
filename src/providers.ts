@@ -13,6 +13,7 @@ import type { EmbeddingModel, LanguageModel } from "ai";
 import type { Config, Role } from "./config.ts";
 import { createMockEmbeddingModel, createMockModel } from "./testing/mock-model.ts";
 
+/** The AI SDK model for a role (generator, orchestrator, sub-agent, judge) on the configured provider. */
 export function getLanguageModel(config: Config, role: Role): LanguageModel {
   const modelId = config.models[role];
   const apiKey = config.apiKey;
@@ -31,6 +32,7 @@ export function getLanguageModel(config: Config, role: Role): LanguageModel {
   }
 }
 
+/** The AI SDK embedding model for the configured embedding provider. */
 export function getEmbeddingModel(config: Config): EmbeddingModel {
   const { provider, apiKey, baseUrl, model } = config.embedding;
   switch (provider) {

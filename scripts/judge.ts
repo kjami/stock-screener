@@ -23,6 +23,7 @@ const tracer = initTracing(config);
 const { byId, refs, chunkText } = loadEvalData();
 const logger = createRunLogger({ system: "judge" });
 
+/** Rounds to dp decimals (3 by default). */
 const round = (x: number, dp = 3) => Math.round(x * 10 ** dp) / 10 ** dp;
 
 for (const dir of positionals) {
@@ -48,6 +49,7 @@ for (const dir of positionals) {
     }),
   );
   items.sort((a, b) => a.caseId.localeCompare(b.caseId) || a.rep - b.rep);
+  /** Mean of one judge score over the run's cases. */
   const mean = (f: (s: JudgeScores) => number) => round(items.reduce((s, i) => s + f(i.scores), 0) / items.length);
   const summary = {
     faithfulness: mean((s) => s.faithfulness.score),

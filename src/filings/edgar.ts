@@ -54,6 +54,7 @@ export class EdgarClient {
   private lastCall = 0;
   private ciks: Map<string, string> | undefined;
 
+  /** Client with SEC-friendly defaults: a User-Agent, 150 ms between calls, 3 retries. */
   constructor(opts: EdgarClientOptions = {}) {
     this.ua = opts.userAgent ?? DEFAULT_SEC_USER_AGENT;
     this.minIntervalMs = opts.minIntervalMs ?? 150;
@@ -63,6 +64,7 @@ export class EdgarClient {
 
   /** Serialised, throttled GET with retry on 429/5xx. */
   private get(url: string): Promise<Response> {
+    /** One request, waiting for the rate limit and retrying 429/5xx with exponential backoff. */
     const run = async () => {
       for (let attempt = 0; ; attempt++) {
         const wait = this.lastCall + this.minIntervalMs - Date.now();
@@ -82,6 +84,7 @@ export class EdgarClient {
     return p;
   }
 
+  /** The company's 10-digit SEC CIK, from SEC's ticker list (cached) or a manual override. */
   async cikFor(ticker: string): Promise<string> {
     const override = CIK_OVERRIDES[ticker];
     if (override) return override.cik;
@@ -137,6 +140,7 @@ export class EdgarClient {
     return null;
   }
 
+  /** Downloads a document as text. */
   async download(url: string): Promise<string> {
     return (await this.get(url)).text();
   }

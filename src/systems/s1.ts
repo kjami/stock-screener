@@ -77,6 +77,7 @@ export function shortlist(input: InvestorInput, screened: FundamentalsRow[], row
 
 /** Every stock that passes the shortlist's eligibility test, in the shortlist's order (before the per-sector cap). */
 export function eligibleCandidates(input: InvestorInput, screened: FundamentalsRow[], rows: Map<string, FundamentalsRow>): { eligible: Candidate[]; mismatch: boolean } {
+  /** Fundamentals row for a ticker, for the exposure maths. */
   const lookup = (t: string) => rows.get(t);
   const held = new Set(input.holdings.map((h) => h.ticker));
   const before = computeExposure(input.holdings, lookup);
@@ -133,9 +134,12 @@ export const S1_INSTRUCTIONS = `You are given everything you need below; you hav
 
 export const S1_SYSTEM = `${TASK}\n\n${S1_INSTRUCTIONS}`;
 
+/** 0.153 → "15.3%". */
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+/** Dollars → "12.3B USD". */
 const usd = (x: number) => `${(x / 1e9).toFixed(1)}B USD`;
 
+/** S1's user prompt: the case, the computed exposure, and each shortlisted stock with its metrics, if-added effect, fenced 10-K passages and headlines. */
 export function s1Prompt(
   input: InvestorInput,
   exposure: ExposureResult,
@@ -229,6 +233,7 @@ export interface SearchTally {
   keywordReason: string | null;
 }
 
+/** An empty search tally. */
 export const newSearchTally = (): SearchTally => ({ total: 0, failed: 0, keywordOnly: 0, firstError: null, keywordReason: null });
 
 /** The embedding error inside a keyword-only search's note, without the note's wrapper text. */
@@ -237,6 +242,7 @@ export function keywordOnlyReason(note: string): string {
   return m ? m[1]! : note;
 }
 
+/** Counts one search result as normal, failed or keyword-only, keeping the first error and fallback reason. */
 export function tallySearch(t: SearchTally, r: FilingsResult | { error: string }): void {
   t.total++;
   if (isToolError(r)) {
@@ -251,6 +257,7 @@ export function tallySearch(t: SearchTally, r: FilingsResult | { error: string }
 export const s1: System = {
   id: "s1",
   label: "S1 workflow",
+  /** Code screens, shortlists and gathers evidence (prepareS1), then one structured call picks and explains. */
   async run(input, ctx) {
     const filings = ctx.filings ?? createFilingIndex(ctx.config);
     const tctx: ToolContext = await createToolContext({ caseId: ctx.caseId, logger: ctx.logger, data: ctx.data, filings, actor: "s1", traceSpans: true });

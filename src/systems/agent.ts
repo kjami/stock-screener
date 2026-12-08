@@ -36,12 +36,15 @@ export interface AgentRun<S extends z.ZodType> {
   actor: string;
 }
 
+/** The bounded tool loop shared by S2 and S3: runs the model with tools until it answers, reaches its step limit or spends the case's token budget, logging each step. */
 export async function runAgent<S extends z.ZodType>(a: AgentRun<S>): Promise<z.infer<S>> {
   const budget = a.config.caps.maxTokensPerCase;
+  /** Tokens this case has used so far. */
   const used = () => {
     const t = a.logger.totals(a.caseId).tokens;
     return t.input + t.output;
   };
+  /** Stops the loop once the case's token budget is spent. */
   const overBudget: StopCondition<any, any> = () => used() >= budget;
 
   let last = performance.now();

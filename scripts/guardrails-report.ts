@@ -72,6 +72,7 @@ const systems: SystemRow[] = dirs.map((dir) => {
   return row;
 });
 
+/** Adds one case's guardrail findings to its system's counts, keeping a few examples. */
 function tally(row: SystemRow, caseId: string, g: GuardrailReport) {
   const changed = g.removedPicks.length + g.removedCitations.length + g.sentimentUnavailable.length + g.correctedMetrics.length + g.adviceFlags.length > 0;
   if (changed) row.casesChanged++;
@@ -112,6 +113,7 @@ const out = join("runs", runId);
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "summary.json"), JSON.stringify({ runId, createdAt: new Date().toISOString(), sources: dirs.map((d) => basename(d)), systems, headlines }, null, 2) + "\n");
 
+/** Reason counts as "reason n; …", or "0". */
 const count = (o: Record<string, number>) => (Object.keys(o).length ? Object.entries(o).map(([k, v]) => `${k} ${v}`).join("; ") : "0");
 const md = [
   `# Guardrails report (${runId})`,

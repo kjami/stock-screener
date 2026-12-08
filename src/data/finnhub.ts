@@ -39,6 +39,7 @@ export interface FinnhubClientOptions {
 }
 
 export class FinnhubError extends Error {
+  /** A Finnhub HTTP error with its status code. */
   constructor(message: string, readonly status: number) {
     super(message);
     this.name = "FinnhubError";
@@ -56,6 +57,7 @@ export class FinnhubClient {
   private queue: Promise<unknown> = Promise.resolve();
   private lastCall = 0;
 
+  /** Client with defaults: ~1.1 s between calls (Finnhub allows 60 a minute) and 3 retries. */
   constructor(opts: FinnhubClientOptions) {
     this.apiKey = opts.apiKey;
     this.minIntervalMs = opts.minIntervalMs ?? 1100;
@@ -64,10 +66,12 @@ export class FinnhubClient {
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
+  /** Basic financials for a symbol (beta, dividend yield, growth, cash flow). */
   metric(symbol: string): Promise<FinnhubMetricResponse> {
     return this.get("/stock/metric", { symbol, metric: "all" });
   }
 
+  /** Company profile for a symbol (name, industry). */
   profile(symbol: string): Promise<FinnhubProfile> {
     return this.get("/stock/profile2", { symbol });
   }

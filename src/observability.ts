@@ -49,6 +49,7 @@ export interface Tracer {
 
 export const NOOP_TRACER: Tracer = {
   enabled: false,
+  /** No tracing: just runs fn. */
   async traceCase(_trace, fn) {
     return { result: await fn(), traceId: undefined };
   },
@@ -90,6 +91,7 @@ export function initTracing(config: Config): Tracer {
 
   active = {
     enabled: true,
+    /** Runs fn inside a Langfuse trace with the case's session, tags and metadata, recording its input and output. */
     async traceCase(trace, fn) {
       return propagateAttributes(
         { sessionId: trace.sessionId, tags: trace.tags, metadata: trace.metadata, traceName: trace.name },
@@ -102,10 +104,12 @@ export function initTracing(config: Config): Tracer {
           }),
       );
     },
+    /** Attaches code metrics to a trace as Langfuse scores. */
     score(traceId, scores) {
       if (!traceId) return;
       for (const s of scores) client.score.create({ traceId, name: s.name, value: s.value, ...(s.comment ? { comment: s.comment } : {}) });
     },
+    /** Flushes queued scores and spans, then shuts the clients down. */
     async shutdown() {
       // Scores are queued in batches of 10; flush explicitly so a last partial batch is not lost.
       const results = await Promise.allSettled([

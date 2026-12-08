@@ -38,6 +38,7 @@ const ALIASES: Record<string, string[]> = {
 
 const SUFFIXES = /\b(inc\.?|incorporated|corporation|corp\.?|company|co\.?|holdings?|plc|group|ltd\.?|the)\b|\(class [a-z]\)|[.,]/gi;
 
+/** Escapes a string for use inside a RegExp. */
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Patterns that mark an item as being about this company. */
@@ -50,11 +51,13 @@ export function companyMatchers(member: UniverseMember): RegExp[] {
   return matchers;
 }
 
+/** True when the headline or summary names the company. */
 export function isAboutCompany(item: Pick<FinnhubNewsItem, "headline" | "summary">, matchers: RegExp[]): boolean {
   const text = `${item.headline}\n${item.summary}`;
   return matchers.some((re) => re.test(text));
 }
 
+/** Finnhub news item → our NewsItem, with a stable id <ticker>-<finnhub id>. */
 export function toNewsItem(ticker: string, raw: FinnhubNewsItem): NewsItem {
   return {
     newsId: `${ticker}-${raw.id}`,
@@ -74,6 +77,7 @@ export function toNewsItem(ticker: string, raw: FinnhubNewsItem): NewsItem {
  */
 export function selectTopNews(member: UniverseMember, raw: FinnhubNewsItem[], k = NEWS_TOP_K): NewsItem[] {
   const matchers = companyMatchers(member);
+  /** True when the company is named in the headline itself (ranked first). */
   const inHeadline = (r: FinnhubNewsItem) => matchers.some((re) => re.test(r.headline));
   const seen = new Set<string>();
   return raw
@@ -89,12 +93,14 @@ export function selectTopNews(member: UniverseMember, raw: FinnhubNewsItem[], k 
     .map((r) => toNewsItem(member.ticker, r));
 }
 
+/** The date range of headlines a snapshot covers: `days` before asOf, up to asOf. */
 export function newsWindow(asOf: string, days = NEWS_WINDOW_DAYS): { from: string; to: string } {
   const to = new Date(`${asOf}T00:00:00Z`);
   const from = new Date(to.getTime() - days * 86_400_000);
   return { from: from.toISOString().slice(0, 10), to: asOf };
 }
 
+/** Fetches and filters each member's recent headlines from Finnhub into one dated snapshot. */
 export async function fetchNewsSnapshot(
   client: FinnhubClient,
   members: UniverseMember[],
@@ -119,6 +125,7 @@ export async function fetchNewsSnapshot(
 
 export const newsPath = (date: string, dir = SNAPSHOT_DIR) => join(dir, `news-${date}.json`);
 
+/** Writes a news snapshot as dated JSON and returns its path. */
 export function writeNewsSnapshot(snapshot: NewsSnapshot, dir = SNAPSHOT_DIR): string {
   mkdirSync(dir, { recursive: true });
   const path = newsPath(snapshot.asOf, dir);
@@ -126,6 +133,7 @@ export function writeNewsSnapshot(snapshot: NewsSnapshot, dir = SNAPSHOT_DIR): s
   return path;
 }
 
+/** Reads and validates a news snapshot file. */
 export function readNewsSnapshot(path: string): NewsSnapshot {
   return NewsSnapshot.parse(JSON.parse(readFileSync(path, "utf8")));
 }
@@ -134,6 +142,7 @@ export function readNewsSnapshot(path: string): NewsSnapshot {
 
 export function snapshotNewsSource(opts: { date?: string; dir?: string } = {}): NewsSource {
   let byTicker: Map<string, NewsItem[]> | undefined;
+  /** Loads the snapshot once, grouped by ticker. */
   const load = () => {
     if (byTicker) return byTicker;
     const date = opts.date ?? listSnapshotDates("news", opts.dir)[0];
@@ -145,6 +154,7 @@ export function snapshotNewsSource(opts: { date?: string; dir?: string } = {}): 
   };
   return {
     mode: "snapshot",
+    /** The ticker's top k snapshot headlines. */
     async getTopNews(ticker, k = NEWS_TOP_K) {
       return (load().get(ticker) ?? []).slice(0, k);
     },
@@ -167,6 +177,7 @@ export function liveNewsSource(opts: {
   const byTicker = new Map(opts.members.map((m) => [m.ticker, m]));
   return {
     mode: "live",
+    /** The ticker's top k live headlines, fetched from Finnhub once a day and cached on disk. */
     async getTopNews(ticker, k = NEWS_TOP_K) {
       const member = byTicker.get(ticker);
       if (!member) return [];

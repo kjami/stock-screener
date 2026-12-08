@@ -27,7 +27,9 @@ const start = text.indexOf('id="constituents"');
 if (start < 0) throw new Error("constituents table not found");
 const table = text.slice(start, text.indexOf("|}", start));
 
+/** Removes HTML comments from wikitext. */
 const stripComments = (s: string) => s.replace(/<!--[\s\S]*?-->/g, "");
+/** Wikitext links → their display text, with <ref> footnotes removed. */
 const unlink = (s: string) => s.replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, "$1").replace(/<ref[\s\S]*?(?:\/>|<\/ref>)/g, "").trim();
 
 const members: UniverseMember[] = [];

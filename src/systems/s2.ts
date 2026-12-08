@@ -34,6 +34,7 @@ export const S2_SYSTEM = `${TASK}\n\n${S2_INSTRUCTIONS}`;
 export const s2: System = {
   id: "s2",
   label: "S2 ReAct agent",
+  /** One ReAct agent with all five tools, until it returns an Output. */
   async run(input, ctx) {
     const filings = ctx.filings ?? createFilingIndex(ctx.config);
     const tctx = await createToolContext({ caseId: ctx.caseId, logger: ctx.logger, data: ctx.data, filings, actor: "agent" });

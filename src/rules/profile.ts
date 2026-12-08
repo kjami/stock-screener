@@ -25,6 +25,7 @@ export interface RuleResult {
 
 type Row = Pick<FundamentalsRow, "beta" | "dividendYieldPct" | "revenueGrowthPct" | "freeCashFlowUsd">;
 
+/** Whether a stock passes the profile's rule, and which conditions it fails. */
 export function checkProfile(row: Row, profile: Profile): RuleResult {
   const failures: string[] = [];
   switch (profile) {
@@ -52,6 +53,7 @@ export function checkProfile(row: Row, profile: Profile): RuleResult {
   return { pass: failures.length === 0, failures };
 }
 
+/** True when the stock passes the profile's rule. */
 export const passesProfile = (row: Row, profile: Profile) => checkProfile(row, profile).pass;
 
 // ---------------------------------------------------------------- portfolio band
@@ -75,4 +77,5 @@ export function betaGap(weightedBeta: number, profile: Profile): number {
   return 0;
 }
 
+/** True when the weighted beta is outside the profile's band. */
 export const isMismatched = (weightedBeta: number, profile: Profile) => betaGap(weightedBeta, profile) > 0;

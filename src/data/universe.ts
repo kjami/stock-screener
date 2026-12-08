@@ -37,6 +37,7 @@ export type Universe = z.infer<typeof Universe>;
 
 export const UNIVERSE_PATH = "data/universe/sp100.json";
 
+/** Reads and validates the frozen S&P 100 universe. */
 export function loadUniverse(path = UNIVERSE_PATH): Universe {
   return Universe.parse(JSON.parse(readFileSync(path, "utf8")));
 }

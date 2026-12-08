@@ -37,6 +37,7 @@ export interface MockModelOptions {
   streamDelayMs?: number;
 }
 
+/** A mock language model that returns (and streams) a canned response with fixed token usage, for tests and API_PROVIDER=mock. */
 export function createMockModel(opts: MockModelOptions = {}): MockLanguageModelV4 {
   const text = opts.rawText ?? JSON.stringify(opts.response ?? MOCK_OUTPUT);
   const inputTokens = opts.inputTokens ?? 100;
@@ -93,6 +94,7 @@ export function mockEmbed(text: string, dims = MOCK_EMBEDDING_DIMS): number[] {
   return v;
 }
 
+/** A mock embedding model: deterministic vectors from hashed words, so similar texts land close together. */
 export function createMockEmbeddingModel(opts: { modelId?: string; dims?: number } = {}): MockEmbeddingModelV4 {
   return new MockEmbeddingModelV4({
     provider: "mock",

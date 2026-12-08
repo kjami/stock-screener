@@ -55,6 +55,7 @@ for (const dir of positionals) {
   writeFileSync(join(dir, "results.jsonl"), results.map((r) => JSON.stringify(r)).join("\n") + "\n");
   writeFileSync(join(dir, "summary.json"), JSON.stringify(next, null, 2) + "\n");
   writeFileSync(join(dir, "summary.md"), renderSummary(next, results) + `\nRe-scored ${next.rescored.at(-1)!.at}: ${values.reason}\n`);
+  /** The headline metrics of a summary on one line. */
   const show = (s: typeof summary) => `rule ${s.profileRulePass.value} · numbers ${s.numericAccuracy.value} · citations ${s.citationValidity.value} · news ${s.newsCitationValidity.value}`;
   console.log(`${dir}\n  before: ${show(before)}\n  after:  ${show(summary)}`);
 }

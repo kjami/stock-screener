@@ -18,6 +18,7 @@ const MIN_CHUNK_TOKENS = 120;
 /** Paragraphs shorter than this (headings, page numbers) are glued to the next one. */
 const MIN_PARAGRAPH_CHARS = 40;
 
+/** Rough token count: about 4 characters per token. */
 export const estimateTokens = (s: string) => Math.ceil(s.length / 4);
 
 export interface Chunk {
@@ -31,11 +32,13 @@ export interface Chunk {
   text: string;
 }
 
+/** Stable chunk id, e.g. JNJ-1A-0007. */
 export const chunkId = (ticker: string, section: FilingSection, seq: number) => `${ticker}-${section}-${String(seq).padStart(4, "0")}`;
 
 /** Lines that are page furniture, not prose. */
 const NOISE = /^(\d{1,3}|page \d+|table of contents|.{0,60}\|\s*\d{4} form 10-k\s*\|?\s*\d*)$/i;
 
+/** Splits section text into paragraphs, dropping page furniture and joining short lines onto the next. */
 function paragraphs(text: string): string[] {
   const lines = text.split("\n").map((l) => l.trim()).filter((l) => l && !NOISE.test(l));
   const out: string[] = [];
@@ -52,6 +55,7 @@ function paragraphs(text: string): string[] {
   return out;
 }
 
+/** Splits a paragraph longer than MAX_TOKENS at sentence ends. */
 function splitLong(p: string): string[] {
   if (estimateTokens(p) <= MAX_TOKENS) return [p];
   const sentences = p.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) ?? [p];
@@ -69,11 +73,13 @@ function splitLong(p: string): string[] {
   return parts.flatMap((x) => (estimateTokens(x) <= MAX_TOKENS ? [x] : x.match(new RegExp(`[\\s\\S]{1,${TARGET_TOKENS * 4}}`, "g"))!));
 }
 
+/** Packs a section's paragraphs into chunks of about TARGET_TOKENS, never over MAX_TOKENS. */
 export function chunkSection(text: string, meta: { ticker: string; section: FilingSection; filingDate: string }): Chunk[] {
   const pieces = paragraphs(text).flatMap(splitLong);
   const chunks: Chunk[] = [];
   let cur: string[] = [];
   let curTokens = 0;
+  /** Closes the current chunk and starts a new one. */
   const flush = () => {
     if (!cur.length) return;
     const body = cur.join("\n");

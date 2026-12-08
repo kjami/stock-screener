@@ -16,6 +16,7 @@ export interface DataSources {
   news: NewsSource;
 }
 
+/** Fundamentals and news sources for the configured data modes (snapshot or live Finnhub). Live mode needs a Finnhub key. */
 export function createDataSources(config: Config, universe: Universe = loadUniverse()): DataSources {
   const { data } = config;
   const needsClient = data.fundamentalsMode === "live" || data.newsMode === "live";

@@ -73,6 +73,7 @@ export interface RunOptions {
   onCase?: (r: CaseResult) => void;
 }
 
+/** Runs fn over items with at most `limit` running at once. */
 async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
   let next = 0;
   const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
@@ -81,8 +82,10 @@ async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>
   await Promise.all(workers);
 }
 
+/** An error as "Name: message", capped at 2000 characters. */
 const errMessage = (err: unknown) => (err instanceof Error ? `${err.name}: ${err.message}` : String(err)).slice(0, 2000);
 
+/** Runs a system over the cases (with repeats and concurrency), scores each, and writes results.jsonl, summary.json and summary.md. A throwing case is recorded as failed, not a crash. */
 export async function runEval(opts: RunOptions): Promise<{ report: RunReport; results: CaseResult[]; dir: string }> {
   const repeats = opts.repeats ?? 1;
   const logger = opts.logger ?? createRunLogger({ system: opts.system.id, runsDir: opts.runsDir });
@@ -163,8 +166,10 @@ export async function runEval(opts: RunOptions): Promise<{ report: RunReport; re
 
 /** One case's code metrics as Langfuse scores (0–1). Metrics with nothing to measure are left out. */
 export function traceScores(s: CaseScore): TraceScore[] {
+  /** ok / n, or null when n is 0. */
   const frac = (ok: number, n: number) => (n ? ok / n : null);
   const out: TraceScore[] = [{ name: "output_valid", value: s.outputValid ? 1 : 0 }];
+  /** Adds a rounded score (skipped when null) to the trace. */
   const add = (name: string, value: number | null, comment?: string) => {
     if (value !== null) out.push({ name, value: Math.round(value * 1000) / 1000, ...(comment ? { comment } : {}) });
   };
@@ -181,8 +186,10 @@ export function traceScores(s: CaseScore): TraceScore[] {
   return out;
 }
 
+/** Pick stability per case across repeats. */
 export const varianceRowsFor = (results: CaseResult[]): VarianceRow[] => varianceRows(results);
 
+/** Groups repeated results by case and measures how stable the picks are (Jaccard). */
 function varianceRows(results: CaseResult[]): VarianceRow[] {
   const byCase = new Map<string, CaseResult[]>();
   for (const r of results) byCase.set(r.caseId, [...(byCase.get(r.caseId) ?? []), r]);
@@ -216,6 +223,7 @@ const ROWS: [string, (s: Summary) => Rate, string][] = [
   ["Gap-reduction rate (mismatched)", (s) => s.gapReduction, "≥ 80%"],
 ];
 
+/** The run's summary.md: models, a metrics table against targets, one row per case and, with repeats, pick stability per case. */
 export function renderSummary(report: RunReport, results: CaseResult[]): string {
   const s = report.summary;
   const lines = [

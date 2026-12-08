@@ -14,6 +14,7 @@ import type { Chunk } from "./chunk.ts";
 
 export const FILINGS_DIR = "data/filings";
 
+/** File locations under the filings directory: raw downloads, chunks, vectors and the manifest. */
 export const paths = (dir = FILINGS_DIR) => ({
   raw: (t: string) => join(dir, "raw", `${t}.htm`),
   rawEx13: (t: string) => join(dir, "raw", `${t}.ex13.htm`),
@@ -54,38 +55,46 @@ export const Manifest = z.object({
 });
 export type Manifest = z.infer<typeof Manifest>;
 
+/** Creates the filings directories. */
 export function ensureDirs(dir = FILINGS_DIR) {
   for (const d of paths(dir).dirs) mkdirSync(d, { recursive: true });
 }
 
+/** The ingest manifest, or undefined before the first ingest. */
 export function readManifest(dir = FILINGS_DIR): Manifest | undefined {
   const p = paths(dir).manifest;
   return existsSync(p) ? Manifest.parse(JSON.parse(readFileSync(p, "utf8"))) : undefined;
 }
 
+/** Writes the ingest manifest. */
 export function writeManifest(m: Manifest, dir = FILINGS_DIR) {
   writeFileSync(paths(dir).manifest, JSON.stringify(m, null, 2) + "\n");
 }
 
+/** Writes a ticker's chunks as JSONL. */
 export function writeChunks(ticker: string, chunks: Chunk[], dir = FILINGS_DIR) {
   writeFileSync(paths(dir).chunks(ticker), chunks.map((c) => JSON.stringify(c)).join("\n") + (chunks.length ? "\n" : ""));
 }
 
+/** A ticker's chunks; empty when it has none. */
 export function readChunks(ticker: string, dir = FILINGS_DIR): Chunk[] {
   const p = paths(dir).chunks(ticker);
   if (!existsSync(p)) return [];
   return readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Chunk);
 }
 
+/** Tickers that have a chunk file, sorted. */
 export function chunkTickers(dir = FILINGS_DIR): string[] {
   const d = join(dir, "chunks");
   return existsSync(d) ? readdirSync(d).filter((f) => f.endsWith(".jsonl")).map((f) => f.slice(0, -6)).sort() : [];
 }
 
+/** Every ticker's chunks. */
 export function readAllChunks(dir = FILINGS_DIR): Chunk[] {
   return chunkTickers(dir).flatMap((t) => readChunks(t, dir));
 }
 
+/** Writes a ticker's vectors as one flat float32 file. */
 export function writeVectors(ticker: string, vectors: number[][], dir = FILINGS_DIR) {
   const dim = vectors[0]?.length ?? 0;
   const buf = new Float32Array(vectors.length * dim);
@@ -93,6 +102,7 @@ export function writeVectors(ticker: string, vectors: number[][], dir = FILINGS_
   writeFileSync(paths(dir).vectors(ticker), Buffer.from(buf.buffer));
 }
 
+/** A ticker's vectors from its float32 file, or undefined when missing. */
 export function readVectors(ticker: string, dim: number, dir = FILINGS_DIR): Float32Array[] | undefined {
   const p = paths(dir).vectors(ticker);
   if (!existsSync(p)) return undefined;

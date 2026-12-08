@@ -12,6 +12,7 @@ import { checkCase, checkTestSetShape, loadHeadlineLabels, loadTestSet } from ".
 const set = loadTestSet();
 const src = snapshotFundamentalsSource({ date: set.fundamentalsSnapshot });
 const byTicker = new Map((await src.getAll()).map((r) => [r.ticker, r]));
+/** Fundamentals row for a ticker. */
 const lookup = (t: string) => byTicker.get(t);
 
 const problems = checkTestSetShape(set);

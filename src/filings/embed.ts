@@ -18,6 +18,7 @@ export interface EmbedResult {
   costUsd: number | null;
 }
 
+/** Embeds texts in batches; returns L2-normalised vectors and the tokens used. */
 export async function embedTexts(config: Config, values: string[]): Promise<{ vectors: number[][]; tokens: number }> {
   const model = getEmbeddingModel(config);
   const vectors: number[][] = [];
@@ -30,11 +31,13 @@ export async function embedTexts(config: Config, values: string[]): Promise<{ ve
   return { vectors, tokens };
 }
 
+/** Embeds one search query; returns an L2-normalised vector and the tokens used. */
 export async function embedQuery(config: Config, text: string): Promise<{ vector: number[]; tokens: number }> {
   const res = await embed({ model: getEmbeddingModel(config), value: text, dimensions: config.embedding.dimensions });
   return { vector: l2normalise(res.embedding), tokens: res.usage.tokens };
 }
 
+/** Embeds every chunk of the given tickers and writes their vector files. */
 export async function embedChunks(config: Config, tickers: string[], log: (s: string) => void = (s) => process.stdout.write(s)): Promise<EmbedResult> {
   let chunks = 0, tokens = 0, dimensions = 0;
   for (const t of tickers) {

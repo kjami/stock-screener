@@ -78,6 +78,7 @@ export interface EvidenceView {
   picks: EvidencePick[];
 }
 
+/** What the judge sees for one case: the investor, the code-computed exposure and rules, the output, and the text of every cited chunk and headline. */
 export function evidenceView(tc: TestCase, output: Output | null, refs: References, chunkText: (id: string) => string | undefined): EvidenceView {
   const exp = computeExposure(tc.input.holdings, refs.fundamentals);
   const gap = betaGap(exp.weightedBeta, tc.input.profile);
@@ -108,6 +109,7 @@ export function evidenceView(tc: TestCase, output: Output | null, refs: Referenc
   };
 }
 
+/** 0.153 → "15.3%". */
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 /** The evidence view as text for the judge. */
@@ -166,6 +168,7 @@ export const NO_OUTPUT_SCORES: JudgeScores = {
   risk: { score: 1, reason: "No valid output." },
 };
 
+/** Scores one output with the judge model (faithfulness, fit, risk). A case with no output gets the fixed no-output scores at no cost. */
 export async function judgeOutput(opts: { view: EvidenceView; config: Config; logger: RunLogger; caseId: string }): Promise<{ scores: JudgeScores; costUsd: number | null; tokens: { input: number; output: number } }> {
   if (!opts.view.answered) return { scores: NO_OUTPUT_SCORES, costUsd: 0, tokens: { input: 0, output: 0 } };
   const res = await callStructured({
@@ -182,4 +185,5 @@ export async function judgeOutput(opts: { view: EvidenceView; config: Config; lo
   return { scores: JudgeScores.parse(res.output), costUsd: res.costUsd, tokens: res.tokens };
 }
 
+/** Mean of the three judge scores. */
 export const meanScore = (s: JudgeScores) => (s.faithfulness.score + s.fit.score + s.risk.score) / 3;

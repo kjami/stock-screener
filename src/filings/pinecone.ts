@@ -10,6 +10,7 @@ import { readChunks, readVectors } from "./store.ts";
 
 const BATCH = 200;
 
+/** Creates the Pinecone index if missing (cosine), then upserts each ticker's vectors into its own namespace. */
 export async function upsertToPinecone(
   config: Config,
   embedding: { model: string; dimensions: number },

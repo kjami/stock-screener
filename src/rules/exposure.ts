@@ -29,8 +29,10 @@ export interface Exposure {
   coveredWeight: number;
 }
 
+/** Rounds to dp decimals (4 by default). */
 const round = (x: number, dp = 4) => Math.round(x * 10 ** dp) / 10 ** dp;
 
+/** Sector weights and weighted beta, yield and growth of the holdings. Tickers without fundamentals are listed and left out. */
 export function computeExposure(holdings: Holding[], lookup: (ticker: string) => FundamentalsRow | undefined): Exposure {
   const known: { h: Holding; row: FundamentalsRow }[] = [];
   const unknownTickers: string[] = [];

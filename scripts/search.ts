@@ -24,6 +24,7 @@ const config = await loadConfigFromProcess();
 const query = words.join(" ");
 const stores = values.store === "both" ? (["local", "pinecone"] as const) : ([values.store ?? config.filings.vectorStore] as ("local" | "pinecone")[]);
 
+/** Hits as numbered lines: chunk id, score and the start of the text. */
 const show = (hits: FilingHit[]) =>
   hits.map((h, i) => `  ${i + 1}. ${h.chunkId}  ${h.score.toFixed(4)}  ${h.text.slice(0, 110).replace(/\s+/g, " ")}…`).join("\n");
 
