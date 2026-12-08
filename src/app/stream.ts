@@ -26,7 +26,7 @@ import { createMockModel } from "../testing/mock-model.ts";
 import { addPicks, computeExposure, MAX_SECTOR_WEIGHT } from "../rules/exposure.ts";
 import { betaGap, checkProfile } from "../rules/profile.ts";
 import { InvestorInput, Output, ProfileGap, Recommendation, Ticker, type Profile } from "../schemas/index.ts";
-import { capPerSector, MAX_PER_SECTOR, prepareS1, tallySearch, type SearchTally, S1_INSTRUCTIONS, s1Prompt, SHORTLIST_SIZE, type Candidate, type Evidence } from "../systems/s1.ts";
+import { capPerSector, MAX_PER_SECTOR, newSearchTally, prepareS1, tallySearch, type SearchTally, S1_INSTRUCTIONS, s1Prompt, SHORTLIST_SIZE, type Candidate, type Evidence } from "../systems/s1.ts";
 import { TASK } from "../systems/prompt.ts";
 import { createToolContext, getNews, isToolError, type ExposureResult, type ToolContext } from "../tools/index.ts";
 import { readChunks } from "../filings/store.ts";
@@ -210,12 +210,18 @@ export async function* alternatives(rawInput: unknown, ticker: string, deps: App
 
 // ---------------------------------------------------------------- shared
 
+/**
+ * Provider errors can quote part of the key ("Incorrect API key provided: sk-proj-****abcd"); the
+ * warning goes to every visitor, and the key may be the server's, so key-like tokens are cut to a prefix.
+ */
+export const maskKeys = (s: string) => s.replace(/\b(sk|pk|AIza)[-_A-Za-z0-9*]{6,}/g, "$1-…");
+
 /** A page warning when any 10-K search failed or fell back to keyword-only ranking; null when all went normally. */
 export function searchWarning(t: SearchTally): AppEvent | null {
   if (!t.failed && !t.keywordOnly) return null;
   const parts: string[] = [];
-  if (t.keywordOnly) parts.push(`${t.keywordOnly} of ${t.total} 10-K searches used keyword ranking only because the embedding service was unavailable, so passages may be less relevant than usual`);
-  if (t.failed) parts.push(`${t.failed} of ${t.total} 10-K searches failed${t.firstError ? ` (${t.firstError.slice(0, 140)})` : ""}, so some stocks have no 10-K passages to cite`);
+  if (t.keywordOnly) parts.push(`${t.keywordOnly} of ${t.total} 10-K searches used keyword ranking only because the embedding service was unavailable${t.keywordReason ? ` (${maskKeys(t.keywordReason).slice(0, 160)})` : ""}, so passages may be less relevant than usual`);
+  if (t.failed) parts.push(`${t.failed} of ${t.total} 10-K searches failed${t.firstError ? ` (${maskKeys(t.firstError).slice(0, 140)})` : ""}, so some stocks have no 10-K passages to cite`);
   return { type: "warning", key: "filings", message: `${parts.join(". ")}.` };
 }
 
@@ -358,7 +364,7 @@ export async function* runSystem(id: keyof typeof OTHER_SYSTEMS, rawInput: unkno
   const input = InvestorInput.parse(rawInput);
   const system = OTHER_SYSTEMS[id];
   const queue: AppEvent[] = [];
-  const searches: SearchTally = { total: 0, failed: 0, keywordOnly: 0, firstError: null };
+  const searches = newSearchTally();
   let wake: (() => void) | null = null;
   const push = (e: AppEvent) => {
     queue.push(e);

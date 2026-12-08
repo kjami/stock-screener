@@ -195,7 +195,7 @@ export async function prepareS1(
   if (!candidates.length) throw new Error("shortlist is empty: no stock passes the profile and concentration rules");
 
   const evidence: Evidence = new Map();
-  const searches: SearchTally = { total: 0, failed: 0, keywordOnly: 0, firstError: null };
+  const searches = newSearchTally();
   await Promise.all(
     candidates.map(async ({ row }) => {
       const results = await Promise.all(S1_QUERIES.map((q) => searchFilings(tctx, { ticker: row.ticker, query: q.query, section: q.section, k: q.k })));
@@ -216,6 +216,16 @@ export interface SearchTally {
   failed: number;
   keywordOnly: number;
   firstError: string | null;
+  /** Why the first keyword-only search could not embed its query (the provider's error message). */
+  keywordReason: string | null;
+}
+
+export const newSearchTally = (): SearchTally => ({ total: 0, failed: 0, keywordOnly: 0, firstError: null, keywordReason: null });
+
+/** The embedding error inside a keyword-only search's note, without the note's wrapper text. */
+export function keywordOnlyReason(note: string): string {
+  const m = note.match(/could not be embedded \((.*)\)\)\.?$/s);
+  return m ? m[1]! : note;
 }
 
 export function tallySearch(t: SearchTally, r: FilingsResult | { error: string }): void {
@@ -223,7 +233,10 @@ export function tallySearch(t: SearchTally, r: FilingsResult | { error: string }
   if (isToolError(r)) {
     t.failed++;
     t.firstError ??= r.error;
-  } else if (r.note) t.keywordOnly++;
+  } else if (r.note) {
+    t.keywordOnly++;
+    t.keywordReason ??= keywordOnlyReason(r.note);
+  }
 }
 
 export const s1: System = {
