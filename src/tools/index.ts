@@ -19,6 +19,7 @@ import type { DataSources } from "../data/index.ts";
 import type { FundamentalsRow, NewsItem } from "../data/sources.ts";
 import type { FilingIndex } from "../filings/search.ts";
 import type { RunLogger } from "../log.ts";
+import { screenHeadlines } from "../guardrails/input.ts";
 import { traceTool } from "../observability.ts";
 import { addPicks, checkPortfolioFit, computeExposure, MAX_SECTOR_WEIGHT, PICK_WEIGHT, type Exposure } from "../rules/exposure.ts";
 import { BETA_BAND, betaGap, checkProfile } from "../rules/profile.ts";
@@ -167,6 +168,8 @@ export function searchFilings(ctx: ToolContext, input: SearchFilingsInput): Prom
 export interface NewsResult {
   ticker: string;
   headlines: Pick<NewsItem, "newsId" | "publishedAt" | "headline" | "summary" | "source">[];
+  /** Guardrail I3: headlines dropped because they read like instructions to a model. */
+  screenedOut?: { newsId: string; pattern: string }[];
 }
 
 export function getNews(ctx: ToolContext, ticker: string): Promise<NewsResult | ToolError> {
@@ -174,7 +177,12 @@ export function getNews(ctx: ToolContext, ticker: string): Promise<NewsResult | 
     const t = ticker.toUpperCase();
     if (!ctx.rows.has(t)) throw new Error(`${ticker} is not in the S&P 100 universe`);
     const items = await ctx.data.news.getTopNews(t);
-    return { ticker: t, headlines: items.map(({ newsId, publishedAt, headline, summary, source }) => ({ newsId, publishedAt, headline, summary, source })) };
+    const { kept, dropped } = screenHeadlines(items);
+    return {
+      ticker: t,
+      headlines: kept.map(({ newsId, publishedAt, headline, summary, source }) => ({ newsId, publishedAt, headline, summary, source })),
+      ...(dropped.length ? { screenedOut: dropped } : {}),
+    };
   });
 }
 

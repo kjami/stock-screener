@@ -34,6 +34,7 @@ import { s0 } from "../systems/s0.ts";
 import { s2 } from "../systems/s2.ts";
 import { s3 } from "../systems/s3.ts";
 import type { System } from "../systems/types.ts";
+import { checkInvestorInput, checkTicker, describeReport, enforceOutput, reportHasFindings, type GuardrailReport, type OutputContext } from "../guardrails/index.ts";
 
 /** Most same-sector stocks the alternatives shortlist holds. */
 export const SAME_SECTOR_ALTERNATIVES = 4;
@@ -60,7 +61,7 @@ export type AppEvent =
   | { type: "partial"; output: unknown }
   | { type: "warning"; key: string; message: string }
   | { type: "step"; kind: "llm" | "tool"; actor: string | null; name: string; detail: string; error: string | null; ms: number }
-  | { type: "done"; output: unknown; checks: PickCheck[]; usage: { model: string; inputTokens: number; outputTokens: number; costUsd: number | null; ms: number } }
+  | { type: "done"; output: unknown; checks: PickCheck[]; guardrails: GuardrailReport; usage: { model: string; inputTokens: number; outputTokens: number; costUsd: number | null; ms: number } }
   | { type: "error"; message: string };
 
 export interface ShortlistItem {
@@ -91,13 +92,15 @@ export interface ConsideredStock {
 // ---------------------------------------------------------------- explore (S1)
 
 export async function* explore(rawInput: unknown, deps: AppDeps, caseId: string): AsyncGenerator<AppEvent> {
-  const input = InvestorInput.parse(rawInput);
+  const input = checkInvestorInput(rawInput, universeOf(deps));
   const tctx = await toolContext(deps, caseId);
   yield { type: "stage", message: "Screening the S&P 100 and reading 10-K passages and headlines" };
-  const { exposure, candidates, evidence, searches } = await prepareS1(input, tctx);
+  const { exposure, candidates, evidence, searches, screenedNews } = await prepareS1(input, tctx);
   yield { type: "context", exposure, shortlist: candidates.map(shortlistItem), evidence: evidenceRecord(evidence) };
   const warn = searchWarning(searches);
   if (warn) yield warn;
+  const newsWarn = screenedNewsWarning(screenedNews);
+  if (newsWarn) yield newsWarn;
   yield { type: "stage", message: "AI is choosing picks from the shortlist" };
   yield* streamPicks({
     deps,
@@ -106,6 +109,7 @@ export async function* explore(rawInput: unknown, deps: AppDeps, caseId: string)
     system: `${TASK}\n\n${S1_INSTRUCTIONS}`,
     prompt: s1Prompt(input, exposure, candidates, evidence),
     check: (out) => checkPicks(out.recommendations ?? [], input.profile, candidates, evidence, tctx),
+    guard: (out) => enforceOutput(out, evidenceContext(input, tctx, candidates, evidence, deps)),
     mock: () => ({ recommendations: mockPicks(candidates, evidence), profileGap: mockGap(exposure) }),
   });
 }
@@ -178,8 +182,8 @@ export function consideredText(c: ConsideredStock, profile: Profile): string {
 }
 
 export async function* alternatives(rawInput: unknown, ticker: string, deps: AppDeps, caseId: string): AsyncGenerator<AppEvent> {
-  const input = InvestorInput.parse(rawInput);
-  const t = Ticker.parse(ticker.toUpperCase());
+  const input = checkInvestorInput(rawInput, universeOf(deps));
+  const t = checkTicker(ticker, universeOf(deps));
   const tctx = await toolContext(deps, caseId);
   const row = tctx.rows.get(t);
   if (!row) throw new Error(`${t} has no fundamentals in the snapshot`);
@@ -188,10 +192,12 @@ export async function* alternatives(rawInput: unknown, ticker: string, deps: App
   const considered = consideredStock(input, row, name, tctx.rows, isToolError(news) ? [] : news.headlines.map(({ newsId, publishedAt, headline }) => ({ newsId, publishedAt, headline })));
 
   yield { type: "stage", message: `Checking ${t} against the profile, then finding alternatives` };
-  const { exposure, candidates, evidence, searches } = await prepareS1(input, tctx, (eligible) => alternativesShortlist(eligible, t, row.sector));
+  const { exposure, candidates, evidence, searches, screenedNews } = await prepareS1(input, tctx, (eligible) => alternativesShortlist(eligible, t, row.sector));
   yield { type: "context", exposure, shortlist: candidates.map(shortlistItem), evidence: evidenceRecord(evidence), considered };
   const warn = searchWarning(searches);
   if (warn) yield warn;
+  const newsWarn = screenedNewsWarning(screenedNews);
+  if (newsWarn) yield newsWarn;
   yield { type: "stage", message: "AI alternatives are loading" };
   yield* streamPicks({
     deps,
@@ -200,6 +206,7 @@ export async function* alternatives(rawInput: unknown, ticker: string, deps: App
     system: `${TASK}\n\n${ALTERNATIVES_INSTRUCTIONS}`,
     prompt: `${s1Prompt(input, exposure, candidates, evidence)}\n\n${consideredText(considered, input.profile)}`,
     check: (out) => checkPicks((out.recommendations ?? []).filter((r) => r.ticker !== t), input.profile, candidates, evidence, tctx),
+    guard: (out) => enforceOutput(out, { ...evidenceContext(input, tctx, candidates, evidence, deps), exclude: t }),
     mock: () => ({
       considered: { ticker: t, verdict: `MOCK OUTPUT: ${t} ${considered.rule.pass ? "passes" : "fails"} the ${input.profile} rule${considered.held ? " and is already held" : ""}.` },
       recommendations: mockPicks(candidates, evidence),
@@ -309,6 +316,8 @@ async function* streamPicks<S extends z.ZodType<{ recommendations: unknown[] }>>
   system: string;
   prompt: string;
   check: (out: z.infer<S>) => PickCheck[];
+  /** Output guardrails (O1–O5): what the page gets instead of the raw output. */
+  guard: (out: z.infer<S>) => { output: z.infer<S>; report: GuardrailReport };
   /** Canned answer for API_PROVIDER=mock, so the UI can be tried without a key. */
   mock: () => z.infer<S>;
 }): AsyncGenerator<AppEvent> {
@@ -343,7 +352,9 @@ async function* streamPicks<S extends z.ZodType<{ recommendations: unknown[] }>>
   const tokens = { input: usage.inputTokens ?? 0, output: usage.outputTokens ?? 0 };
   const cost = costUsd(name, tokens.input, tokens.output);
   logger.log({ caseId: opts.caseId, kind: "llm", name, actor: "app", input: { system: opts.system, prompt: opts.prompt }, output, tokens, costUsd: cost, ms });
-  yield { type: "done", output, checks: opts.check(output), usage: { model: name, inputTokens: tokens.input, outputTokens: tokens.output, costUsd: cost, ms } };
+  const guarded = opts.guard(output);
+  logGuardrails(logger, opts.caseId, guarded.report);
+  yield { type: "done", output: guarded.output, checks: opts.check(guarded.output), guardrails: guarded.report, usage: { model: name, inputTokens: tokens.input, outputTokens: tokens.output, costUsd: cost, ms } };
 }
 
 // ---------------------------------------------------------------- the other evaluated systems (S0, S2, S3)
@@ -361,7 +372,7 @@ const clip = (x: unknown, n = 140) => {
  * logged steps (tool calls, model calls) while they work, then the final output with code checks.
  */
 export async function* runSystem(id: keyof typeof OTHER_SYSTEMS, rawInput: unknown, deps: AppDeps, caseId: string): AsyncGenerator<AppEvent> {
-  const input = InvestorInput.parse(rawInput);
+  const input = checkInvestorInput(rawInput, universeOf(deps));
   const system = OTHER_SYSTEMS[id];
   const queue: AppEvent[] = [];
   const searches = newSearchTally();
@@ -415,13 +426,17 @@ export async function* runSystem(id: keyof typeof OTHER_SYSTEMS, rawInput: unkno
   }
   await run;
   if (failure) throw failure instanceof Error ? failure : new Error(String(failure));
-  const out = output as unknown as Output;
+  const raw = output as unknown as Output;
   const totals = base.totals(caseId);
   const rows = new Map((await deps.data.fundamentals.getAll()).map((r) => [r.ticker, r]));
+  const guarded = enforceOutput(raw, await corpusContext(input, raw, rows, deps));
+  logGuardrails(base, caseId, guarded.report);
+  const out = guarded.output;
   yield {
     type: "done",
     output: out,
     checks: await checkAnyPicks(out.recommendations, input.profile, rows, deps),
+    guardrails: guarded.report,
     usage: { model: system.label, inputTokens: totals.tokens.input, outputTokens: totals.tokens.output, costUsd: totals.costUsd, ms: Math.round(performance.now() - t0) },
   };
 }
@@ -442,4 +457,54 @@ export async function checkAnyPicks(recs: Output["recommendations"], profile: Pr
       };
     }),
   );
+}
+
+// ---------------------------------------------------------------- guardrails
+
+const universes = new WeakMap<DataSources, ReadonlySet<string>>();
+/** The universe as a set, built once per data source. */
+export function universeOf(deps: Pick<AppDeps, "data">): ReadonlySet<string> {
+  let u = universes.get(deps.data);
+  if (!u) universes.set(deps.data, (u = new Set(deps.data.universe.members.map((m) => m.ticker))));
+  return u;
+}
+
+/** S1 and alternatives: picks must come from the shortlist and cite only the evidence the model was given. */
+export function evidenceContext(input: InvestorInput, tctx: Pick<ToolContext, "rows">, candidates: Candidate[], evidence: Evidence, deps: Pick<AppDeps, "data">): OutputContext {
+  return {
+    input,
+    fundamentals: (t) => tctx.rows.get(t),
+    universe: universeOf(deps),
+    shortlist: new Set(candidates.map((c) => c.row.ticker)),
+    chunkOk: (t, id, section) => evidence.get(t)?.filings.some((f) => f.chunkId === id && f.section === section) ?? false,
+    newsOk: (t, id) => evidence.get(t)?.news?.some((n) => n.newsId === id) ?? false,
+  };
+}
+
+/** S0, S2, S3: no shortlist; citations must exist in that stock's 10-K chunks and headlines. */
+export async function corpusContext(input: InvestorInput, out: Output, rows: Map<string, FundamentalsRow>, deps: Pick<AppDeps, "data">): Promise<OutputContext> {
+  const tickers = [...new Set(out.recommendations.map((r) => r.ticker))].filter((t) => rows.has(t));
+  const chunks = new Map(tickers.map((t) => [t, new Map(readChunks(t).map((c) => [c.chunkId, c.section]))]));
+  const news = new Map(await Promise.all(tickers.map(async (t) => [t, new Set((await deps.data.news.getTopNews(t).catch(() => [])).map((n) => n.newsId))] as const)));
+  return {
+    input,
+    fundamentals: (t) => rows.get(t),
+    universe: universeOf(deps),
+    chunkOk: (t, id, section) => chunks.get(t)?.get(id) === section,
+    newsOk: (t, id) => news.get(t)?.has(id) ?? false,
+  };
+}
+
+/** Guardrail I3 on the page: headlines held back because they read like instructions to a model. */
+export function screenedNewsWarning(dropped: { ticker: string; newsId: string; pattern: string }[]): AppEvent | null {
+  if (!dropped.length) return null;
+  const which = dropped.map((d) => `${d.ticker} ${d.newsId} (${d.pattern})`).join(", ");
+  return { type: "warning", key: "news-screen", message: `${dropped.length} headline${dropped.length === 1 ? " was" : "s were"} left out because ${dropped.length === 1 ? "it reads" : "they read"} like instructions to an AI rather than news: ${which}.` };
+}
+
+/** One logged step per answer the guardrails changed, so runs/ and the server log show what happened. */
+function logGuardrails(logger: RunLogger, caseId: string, report: GuardrailReport): void {
+  if (!reportHasFindings(report)) return;
+  logger.log({ caseId, kind: "tool", name: "guardrails", actor: "guardrails", input: null, output: report, ms: 0 });
+  for (const line of describeReport(report)) console.log(`[guardrails] ${caseId}: ${line}`);
 }

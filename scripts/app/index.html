@@ -38,6 +38,8 @@
   .steps .d { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
   .steps .e { color: var(--warn); }
   .sysnote { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  ul.guard { margin: 6px 0 0; padding-left: 18px; font-weight: 400; }
+  ul.guard li { margin: 2px 0; }
   .disclaimer { display: flex; gap: 8px; align-items: center; padding: 8px 20px; background: var(--info-soft); color: var(--info); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--line); }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 80px; }
   .row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
@@ -584,12 +586,14 @@ function resultHtml(s, kind) {
     parts.push(`<h3>Profile gap</h3><div class="gap"><span class="tag ${gap > 0 ? "warn" : "ok"}">${gap > 0 ? "gap detected" : "no gap"}</span> Weighted beta ${num(b.weightedBeta, 3)}${gap > 0 ? `, outside the ${PROFILE[current.input.profile].toLowerCase()} band by ${num(gap, 3)}` : ", inside the band"} (computed in code).${working ? ` <span class="muted small">AI explanation follows…</span>` : ""}</div>`);
   }
   const recs = (out.recommendations || []).filter((r) => r && r.ticker);
+  const guard = s.done?.guardrails;
+  if (guard) parts.push(guardrailsHtml(guard));
   if (recs.length) {
     const allOpen = recs.every((r) => OPEN.has(r.ticker));
     parts.push(`<div class="sughead"><h3>${kind === "alternatives" ? "Alternatives" : "Suggestions"} (${recs.length}${working ? "…" : ""})</h3><button class="linkbtn" type="button" id="toggleAll" data-open="${allOpen}">${allOpen ? "Collapse all" : "Expand all"}</button></div>`);
     recs.forEach((r, i) => parts.push(pickHtml(r, s, working && i === recs.length - 1, i)));
   } else if (s.done) {
-    parts.push(`<div class="empty">The AI returned no picks.</div>`);
+    parts.push(`<div class="empty">${guard?.allRemoved ? "No pick passed the guardrails, so none is shown. The reasons are listed above." : "The AI returned no picks."}</div>`);
   }
   if (working && recs.length) parts.push(`<div class="loading" role="status"><span class="spinner"></span>Writing more…</div>`);
 
@@ -600,6 +604,19 @@ function resultHtml(s, kind) {
     parts.push(`<div class="usage">${esc(u.model)} · ${u.inputTokens.toLocaleString()} in / ${u.outputTokens.toLocaleString()} out tokens · ${u.costUsd === null ? "cost unknown" : `$${u.costUsd.toFixed(4)}`} · ${(u.ms / 1000).toFixed(1)} s</div>`);
   }
   return parts.join("");
+}
+
+/** What the output guardrails removed, corrected or flagged; nothing when the answer passed untouched. */
+function guardrailsHtml(g) {
+  const items = [
+    ...g.removedPicks.map((p) => `<li><b>Removed ${esc(p.ticker)}:</b> ${esc(p.reason)}.</li>`),
+    ...g.removedCitations.map((c) => `<li>Removed ${esc(c.kind)} citation <code>${esc(c.id)}</code> from ${esc(c.ticker)}: ${esc(c.reason)}.</li>`),
+    ...g.sentimentUnavailable.map((t) => `<li>${esc(t)}: news sentiment removed, as no cited headline was found.</li>`),
+    ...g.correctedMetrics.map((m) => `<li>${esc(m.ticker)} ${esc(m.field)}: the AI said ${esc(String(m.stated))}, the snapshot has ${esc(String(m.actual))}. The snapshot value is shown.</li>`),
+    ...g.adviceFlags.map((a) => `<li>${esc(a.where)}: wording flagged (${esc(a.phrase)}). This is not financial advice.</li>`),
+  ];
+  if (!items.length) return "";
+  return `<div class="warnbox" role="status"><b>🛡 Guardrails changed this answer</b><ul class="guard">${items.join("")}</ul></div>`;
 }
 
 function pickHtml(r, s, typing, index) {
@@ -882,6 +899,7 @@ function glossaryHtml() {
       ["Citation", "A chip such as <code>KO-1A-0014</code> (10-K passage) or a news ID. Click it to read the exact text the AI relied on. An orange chip means the ID doesn't exist in what the AI was given."],
       ["News sentiment", "The AI's reading of the stock's 5 most recent headlines as a whole: positive, neutral or negative, or unavailable when there are none."],
       ["Code checks", "Three tags added after a pick finishes, computed by code rather than the AI: <b>passes profile rule</b>, <b>from shortlist</b> and <b>citations found</b>. An orange tag means the AI got something wrong."],
+      ["Guardrails", "Code that runs on every answer before it is shown. It removes picks that break the profile rule, the 40% sector limit or the shortlist, removes citations the evidence does not hold, replaces the AI's numbers with the snapshot's, and flags wording that sounds like a promise or personal advice. Headlines that read like instructions to an AI are left out before the AI sees them. Everything it changes is listed in the 🛡 box."],
       ["AI can make mistakes", "The rationale, risks, sentiment and verdict are written by an AI model and may be wrong or incomplete. The numbers and the checks come from code. This is not financial advice."],
     ]],
     ["Data", [
