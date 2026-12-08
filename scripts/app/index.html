@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
 <title>Stock screener · test UI</title>
 <script>(() => { const t = localStorage.getItem("screener.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; })();</script>
 <style>
@@ -10,6 +11,8 @@
     --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e2dd;
     --accent: #2f5bd3; --accent-soft: #e8eefc; --ok: #1f7a4d; --ok-soft: #dcf1e5; --warn: #b4521b; --warn-soft: #fbe7dc;
     --chip: #f0efea; --info: #6a4bc4; --info-soft: #eee8fb;
+    /* The page styles both schemes itself, so browsers must not repaint it (Chrome/Edge "auto dark mode"). */
+    color-scheme: light dark;
   }
   /* Theme: "auto" follows the system; data-theme="light" or "dark" (the switch in the top bar) overrides it. */
   @media (prefers-color-scheme: dark) {
@@ -20,7 +23,8 @@
   :root[data-theme="dark"] { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #9b9a94; --line: #34332f;
       --accent: #7f9ef5; --accent-soft: #263055; --ok: #5fc08d; --ok-soft: #1d3a2b; --warn: #e3935e; --warn-soft: #4a2d1c;
       --chip: #2a2a27; --info: #b39cf0; --info-soft: #2f2747; color-scheme: dark; }
-  :root[data-theme="light"] { color-scheme: light; }
+  /* "only light": a plain "light" lets Chrome/Edge auto dark mode darken the page anyway. */
+  :root[data-theme="light"] { color-scheme: only light; }
   .theme { margin-left: auto; display: inline-flex; gap: 2px; padding: 3px; background: var(--chip); border-radius: 9px; }
   .theme button { border: 0; background: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 600; }
   .theme button.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
